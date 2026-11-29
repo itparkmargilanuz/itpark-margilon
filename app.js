@@ -3,6 +3,7 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const { SITE, COURSES, TEACHERS, ATTENDANCE } = window;
+  const NEWS = Array.isArray(window.NEWS) ? window.NEWS : [];
   const courseById = Object.fromEntries(COURSES.map((c) => [c.id, c]));
 
   /* ---------- matnlar (admin "Saytni tahrirlash" orqali o'zgartiriladi) ---------- */
@@ -49,7 +50,10 @@
       $$("#navLinks a").forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === "#" + e.target.id));
     });
   }, { rootMargin: "-45% 0px -50% 0px" });
-  ["kurslar", "davomat", "ustozlar", "faq", "boglanish"].forEach((id) => sectionObs.observe(document.getElementById(id)));
+  ["kurslar", "davomat", "ustozlar", "yangiliklar", "faq", "boglanish"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) sectionObs.observe(el);
+  });
 
   /* ---------- courses ---------- */
   // Rasm topilmasa — uni olib tashlaymiz, ostidagi pastel muqova ko'rinadi
@@ -91,6 +95,86 @@
     if (card) openEnroll(card.dataset.course);
   });
 
+  /* ---------- news & video ---------- */
+  const UZ_M = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+  const fmtNewsDate = (d) => {
+    if (!d) return "";
+    const dt = new Date(String(d).slice(0, 10) + "T00:00:00");
+    return isNaN(dt) ? String(d) : `${dt.getDate()}-${UZ_M[dt.getMonth()]} ${dt.getFullYear()}`;
+  };
+  const embedUrl = (u) => {
+    if (!u) return "";
+    let m = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+    if (m) return `https://www.youtube.com/embed/${m[1]}?rel=0`;
+    m = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (m) return `https://player.vimeo.com/video/${m[1]}`;
+    return "";
+  };
+  const newsEl = $("#newsList");
+  if (newsEl) {
+    const renderNews = (filter = "all") => {
+      const list = NEWS.filter((n) => filter === "all" || n.kind === filter);
+      if (!list.length) {
+        newsEl.innerHTML = `<div class="news-empty">${tt("news.empty", "Hozircha yangilik va e'lonlar yo'q.")}</div>`;
+        return;
+      }
+      newsEl.innerHTML = list.map((n, i) => {
+        const isAnn = n.kind === "announcement";
+        const hasVid = Boolean(n.video_url);
+        const emb = embedUrl(n.video_url);
+        const media = n.image
+          ? `<div class="cover"><span class="cover__icon">${icon("award")}</span></div>${img(n.image, n.title)}`
+          : hasVid && !emb
+            ? `<video muted preload="metadata" playsinline src="${esc(n.video_url)}"></video>`
+            : `<div class="cover"><span class="cover__icon">${icon(isAnn ? "chat" : "globe")}</span></div>`;
+        return `<article class="news-card" style="animation-delay:${i * 60}ms">
+          <div class="news-card__media" style="--c:${isAnn ? "#f59e0b" : "#10b981"};--soft:${isAnn ? "#fff4d6" : "#e3f7ee"}">
+            ${media}
+            <div class="news-card__badges">
+              <span class="news-card__badge ${isAnn ? "is-ann" : ""}">${isAnn ? tt("news.ann", "E'lon") : tt("news.news", "Yangilik")}</span>
+              ${hasVid ? `<span class="news-card__badge is-vid">🎬 Video</span>` : ""}
+            </div>
+            ${hasVid ? `<button class="news-card__play" data-news="${esc(n.id)}" aria-label="Videoni ko'rish">▶</button>` : ""}
+          </div>
+          <div class="news-card__body">
+            <div class="news-card__date">${esc(fmtNewsDate(n.published_at))}</div>
+            <h3>${esc(n.title)}</h3>
+            <p class="news-card__desc">${esc(n.body)}</p>
+            <div class="news-card__foot">
+              <button class="news-card__more" data-news="${esc(n.id)}">${hasVid ? tt("news.watch", "Ko'rish va o'qish") : tt("news.read", "Batafsil")} <i class="i-arrow"></i></button>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+    };
+    renderNews();
+    $("#newsTabs").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-nfilter]"); if (!b) return;
+      $$("#newsTabs .tab").forEach((t) => t.classList.toggle("is-active", t === b));
+      renderNews(b.dataset.nfilter);
+    });
+    newsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-news]"); if (!btn) return;
+      const n = NEWS.find((x) => String(x.id) === btn.dataset.news); if (!n) return;
+      const emb = embedUrl(n.video_url);
+      let mediaHtml = "";
+      if (n.video_url) {
+        mediaHtml = emb
+          ? `<div class="news-modal__media"><div class="news-modal__embed"><iframe src="${esc(emb)}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div></div>`
+          : `<div class="news-modal__media"><video controls autoplay playsinline preload="metadata" ${n.image ? `poster="${esc(n.image)}"` : ""} src="${esc(n.video_url)}"></video></div>`;
+      } else if (n.image) {
+        mediaHtml = `<div class="news-modal__media"><img src="${esc(n.image)}" alt="${esc(n.title)}" /></div>`;
+      }
+      openModal(`
+        <span class="news-card__badge ${n.kind === "announcement" ? "is-ann" : ""}">${n.kind === "announcement" ? tt("news.ann", "E'lon") : tt("news.news", "Yangilik")}</span>
+        <span class="muted" style="font-size:13px;margin-left:10px;font-weight:700">${esc(fmtNewsDate(n.published_at))}</span>
+        <h3 style="margin-top:12px">${esc(n.title)}</h3>
+        ${mediaHtml}
+        <div class="news-modal__text">${esc(n.body)}</div>
+      `, Boolean(n.video_url || n.image));
+    });
+  }
+
   /* ---------- course select ---------- */
   const courseOptions = (sel) => `<option value="">${esc(T("form.pickCourse", "Kursni tanlang"))}</option>` + COURSES.map((c) => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.title)}</option>`).join("");
   $("#msgCourse").innerHTML = courseOptions();
@@ -130,59 +214,161 @@
   }));
   $("#attForm").addEventListener("submit", (e) => { e.preventDefault(); checkAttendance(); });
 
+  const fmtAttDate = (s) => {
+    if (!s) return "";
+    const str = String(s).trim();
+    const m = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/);
+    if (!m) return str;
+    return `${m[3]}.${m[2]}.${m[1]}${m[4] ? " " + m[4] : ""}`;
+  };
+  const fmtAttShort = (s) => {
+    if (!s) return "";
+    const m = String(s).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}.${m[2]}` : "";
+  };
+
   async function checkAttendance() {
     const code = attCode.value.trim().toUpperCase().replace(/\s+/g, "");
-    let rec = ATTENDANCE[code];
+    let records = [];
     if (window.sb && code) {
       attResult.innerHTML = `<div class="att__empty"><div class="att__empty-icon"><i class="i-search"></i></div><p>${tt("att.loading", "Tekshirilmoqda...")}</p></div>`;
       const types = [attType, attType === "student" ? "teacher" : "student"];
-      rec = null;
       for (const tp of types) {
         const { data, error } = await window.sb.rpc("check_attendance", { p_code: code, p_type: tp });
-        if (error) { attResult.innerHTML = `<div class="res res--error"><div class="att__empty-icon">!</div><b>${tt("att.netErr", "Server bilan aloqa yo'q")}</b><p style="margin-top:8px;font-size:14px">${tt("att.netErr2", "Birozdan so'ng qayta urinib ko'ring.")}</p></div>`; return; }
-        if (data && data[0]) { rec = { ...data[0], group: data[0].grp, course: data[0].course_id, log: data[0].log || [] }; break; }
+        if (error) {
+          attResult.innerHTML = `<div class="res res--error"><div class="att__empty-icon">!</div><b>${tt("att.netErr", "Server bilan aloqa yo'q")}</b><p style="margin-top:8px;font-size:14px">${tt("att.netErr2", "Birozdan so'ng qayta urinib ko'ring.")}</p></div>`;
+          return;
+        }
+        if (data && data.length) {
+          records = data.map((d) => ({
+            ...d,
+            group: d.grp,
+            course: d.course_id,
+            log: d.log || [],
+            log_dates: d.log_dates || [],
+          }));
+          break;
+        }
       }
     }
-    if (!code || !rec || rec.type !== attType) {
+    if (!records.length && code && ATTENDANCE[code]) {
+      const demo = ATTENDANCE[code];
+      if (demo.records && demo.records.length) {
+        records = demo.records.map((r) => ({ ...demo, ...r, group: r.group || r.grp, log: r.log || [], log_dates: r.log_dates || [] }));
+      } else {
+        records = [{ ...demo, group: demo.group || demo.grp, log: demo.log || [], log_dates: demo.log_dates || [] }];
+      }
+    }
+    const matched = records.filter((r) => r.type === attType);
+    if (!code || !matched.length) {
       attField.classList.remove("is-error"); void attField.offsetWidth; attField.classList.add("is-error");
-      const hint = rec && rec.type !== attType ? tt("att.wrongType", "Bu kod boshqa turga tegishli — yuqoridan to'g'ri turni (O'quvchi / Ustoz) tanlang.") : tt("att.notFoundHint", "Kodni tekshirib, qayta urinib ko'ring yoki administratorga murojaat qiling.");
+      const wrongType = records.some((r) => r.type !== attType);
+      const hint = wrongType ? tt("att.wrongType", "Bu kod boshqa turga tegishli — yuqoridan to'g'ri turni (O'quvchi / Ustoz) tanlang.") : tt("att.notFoundHint", "Kodni tekshirib, qayta urinib ko'ring yoki administratorga murojaat qiling.");
       attResult.innerHTML = `<div class="res res--error"><div class="att__empty-icon">✕</div><b>${code ? tt("att.notFound", "Kod topilmadi") : tt("att.enterCode", "Kodni kiriting")}</b><p style="margin-top:8px;font-size:14px">${hint}</p></div>`;
       return;
     }
-    const total = rec.log.length || 1;
-    const came = rec.log.filter((s) => s === 1).length;
-    const missed = rec.log.filter((s) => s === 0).length;
-    const excused = rec.log.filter((s) => s === 2).length;
-    const pct = Math.round(((came + excused) / total) * 100);
-    const course = courseById[rec.course];
-    const isT = rec.type === "teacher";
-    const good = pct >= 85;
-    attResult.innerHTML = `<div class="res">
-      <div class="res__head">
-        <span class="res__av">${esc(initials(rec.name))}</span>
-        <div><b>${esc(rec.name)}</b><small>${esc(course ? course.title : "")} · ${esc(rec.group)}</small></div>
-        <span class="res__tag">${isT ? tt("att.teacher", "Ustoz") : tt("att.student", "O'quvchi")} · ${esc(code)}</span>
-      </div>
-      <div class="res__main">
-        <div class="ring" style="--p:0">
-          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" class="ring__val" style="stroke:${good ? "var(--em)" : "var(--amber)"}"/></svg>
-          <div class="ring__label"><b data-pct>0%</b><small>${tt("dash.ring", "davomat")}</small></div>
-        </div>
-        <div class="res__nums">
-          <div><small>${tt("res.total", "Jami darslar")}</small><b>${total}</b></div>
-          <div><small>${isT ? tt("res.held", "O'tkazdi") : tt("dash.came", "Keldi")}</small><b class="ok">${came}</b></div>
-          <div><small>${tt("dash.missed", "Kelmadi")}</small><b class="bad">${missed}</b></div>
-          <div><small>${tt("res.excused", "Sababli")}</small><b class="warn">${excused}</b></div>
-        </div>
-      </div>
-      <div class="res__label"><span>${tt("res.last", "Oxirgi darslar")}</span><span>${total} ${tt("res.pcs", "ta")}</span></div>
-      <div class="res__grid">${rec.log.map((s, i) => `<span class="s${s}" style="animation-delay:${i * 25}ms" title="${i + 1}-dars">${i + 1}</span>`).join("")}</div>
-      <div class="res__legend"><span><i style="background:#9fe6c6"></i>${tt("dash.came", "Keldi")}</span><span><i style="background:#f5b5b5"></i>${tt("dash.missed", "Kelmadi")}</span><span><i style="background:#f8dc8c"></i>${tt("res.excused", "Sababli")}</span></div>
-      <div class="res__msg ${good ? "" : "is-warn"}">${good ? (isT ? tt("res.goodT", "Ajoyib! Barcha darslar o'z vaqtida o'tkazilmoqda.") : tt("res.good", "Zo'r natija! Shu tarzda davom eting 💪")) : tt("res.warn", "Davomat 85% dan past. Qoldirilgan darslarni ustoz bilan to'ldirib oling.")}</div>
-    </div>`;
-    const ring = $(".res .ring", attResult), label = $("[data-pct]", attResult);
-    requestAnimationFrame(() => requestAnimationFrame(() => ring.style.setProperty("--p", pct)));
-    animateNum(label, pct, "%", 1200);
+
+    const renderCard = (idx) => {
+      const rec = matched[idx] || matched[0];
+      const total = rec.log.length || 0;
+      const came = rec.log.filter((s) => s === 1).length;
+      const missed = rec.log.filter((s) => s === 0).length;
+      const excused = rec.log.filter((s) => s === 2).length;
+      const pct = total ? Math.round(((came + excused) / total) * 100) : 0;
+      const course = courseById[rec.course];
+      const isT = rec.type === "teacher";
+      const good = pct >= 85;
+
+      const courseTabsHtml = matched.length > 1 ? `
+        <div class="att__courses">
+          <span class="att__courses-label">O'quvchi biriktirilgan fanlar (${matched.length} ta fan):</span>
+          <div class="att__courses-list">
+            ${matched.map((r, i) => {
+              const c = courseById[r.course];
+              const title = c ? c.title : (r.course || "Kurs " + (i + 1));
+              return `<button type="button" class="att__cbtn ${i === idx ? "is-active" : ""}" data-cidx="${i}">
+                <span class="att__cdot" style="background:${c ? c.color : "var(--em)"}"></span>
+                <b>${esc(title)}</b>
+                <small>${esc(r.group || "")}</small>
+              </button>`;
+            }).join("")}
+          </div>
+        </div>` : "";
+
+      const gridHtml = total ? rec.log.map((s, i) => {
+        const rawDate = rec.log_dates && rec.log_dates[i];
+        const shortD = rawDate ? fmtAttShort(rawDate) : "";
+        const fullD = rawDate ? fmtAttDate(rawDate) : `${i + 1}-dars`;
+        const stName = s === 1 ? (isT ? "O'tkazdi" : "Keldi") : s === 0 ? "Kelmadi" : "Sababli";
+        return `<span class="s${s}${shortD ? " has-d" : ""}" style="animation-delay:${i * 20}ms" title="${i + 1}-dars · ${fullD} (${stName})">
+          <b>${i + 1}</b>
+          ${shortD ? `<small>${shortD}</small>` : ""}
+        </span>`;
+      }).join("") : `<span class="muted" style="font-size:13px;grid-column:1/-1">Hali darslar belgilanmagan</span>`;
+
+      const historyHtml = total ? `
+        <details class="res__history" ${isT || matched.length === 1 ? "open" : ""}>
+          <summary><span>📅 Darslar sanasi va vaqti ro'yxati (${total} ta dars)</span></summary>
+          <div class="res__tlist">
+            ${rec.log.map((s, i) => {
+              const rawDate = rec.log_dates && rec.log_dates[i];
+              const dateStr = rawDate ? fmtAttDate(rawDate) : `${i + 1}-dars sanasi belgilanmagan`;
+              const stName = s === 1 ? (isT ? "O'tkazildi" : "Keldi") : s === 0 ? "Kelmadi" : "Sababli";
+              return `<div class="res__trow s${s}">
+                <span class="res__tnum">${i + 1}-dars</span>
+                <span class="res__tdate">📅 ${esc(dateStr)}</span>
+                <span class="res__tstat">${s === 1 ? "✓ " + stName : s === 0 ? "✗ " + stName : "• " + stName}</span>
+              </div>`;
+            }).reverse().join("")}
+          </div>
+        </details>` : "";
+
+      attResult.innerHTML = `
+        ${courseTabsHtml}
+        <div class="res">
+          <div class="res__head">
+            <span class="res__av">${esc(initials(rec.name))}</span>
+            <div>
+              <b>${esc(rec.name)}</b>
+              <div class="res__course-tag">
+                <span class="muted">${isT ? "Guruh / yo'nalish:" : "Fan / kurs:"}</span>
+                <b>${esc(course ? course.title : rec.course || "—")}</b>
+                <small>(${esc(rec.group || "")})</small>
+              </div>
+            </div>
+            <span class="res__tag">${isT ? tt("att.teacher", "Ustoz") : tt("att.student", "O'quvchi")} · ${esc(code)}</span>
+          </div>
+          <div class="res__main">
+            <div class="ring" style="--p:0">
+              <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" class="ring__val" style="stroke:${good ? "var(--em)" : "var(--amber)"}"/></svg>
+              <div class="ring__label"><b data-pct>0%</b><small>${tt("dash.ring", "davomat")}</small></div>
+            </div>
+            <div class="res__nums">
+              <div><small>${tt("res.total", "Jami darslar")}</small><b>${total}</b></div>
+              <div><small>${isT ? tt("res.held", "O'tkazdi") : tt("dash.came", "Keldi")}</small><b class="ok">${came}</b></div>
+              <div><small>${tt("dash.missed", "Kelmadi")}</small><b class="bad">${missed}</b></div>
+              <div><small>${tt("res.excused", "Sababli")}</small><b class="warn">${excused}</b></div>
+            </div>
+          </div>
+          <div class="res__label"><span>${tt("res.last", "Oxirgi darslar")}</span><span>${total} ${tt("res.pcs", "ta")}</span></div>
+          <div class="res__grid">${gridHtml}</div>
+          <div class="res__legend"><span><i style="background:#9fe6c6"></i>${tt("dash.came", "Keldi")}</span><span><i style="background:#f5b5b5"></i>${tt("dash.missed", "Kelmadi")}</span><span><i style="background:#f8dc8c"></i>${tt("res.excused", "Sababli")}</span></div>
+          ${historyHtml}
+          <div class="res__msg ${good ? "" : "is-warn"}">${good ? (isT ? tt("res.goodT", "Ajoyib! Barcha darslar o'z vaqtida o'tkazilmoqda.") : tt("res.good", "Zo'r natija! Shu tarzda davom eting 💪")) : tt("res.warn", "Davomat 85% dan past. Qoldirilgan darslarni ustoz bilan to'ldirib oling.")}</div>
+        </div>`;
+
+      const ring = $(".res .ring", attResult), label = $("[data-pct]", attResult);
+      requestAnimationFrame(() => requestAnimationFrame(() => ring.style.setProperty("--p", pct)));
+      animateNum(label, pct, "%", 1200);
+
+      $$("[data-cidx]", attResult).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          renderCard(+btn.dataset.cidx);
+        });
+      });
+    };
+
+    renderCard(0);
   }
 
   /* ---------- counters & reveal ---------- */
@@ -249,8 +435,9 @@
   /* ---------- modal ---------- */
   const modal = $("#modal"), modalBody = $("#modalBody");
   let lastFocus;
-  const openModal = (html) => {
+  const openModal = (html, wide = false) => {
     lastFocus = document.activeElement;
+    $(".modal__box", modal).classList.toggle("is-wide", wide);
     modalBody.innerHTML = html;
     modal.classList.add("is-open"); modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
@@ -259,6 +446,7 @@
   };
   const closeModal = () => {
     modal.classList.remove("is-open"); modal.setAttribute("aria-hidden", "true");
+    modalBody.innerHTML = "";
     document.body.style.overflow = "";
     lastFocus && lastFocus.focus();
   };

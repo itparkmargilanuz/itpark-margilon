@@ -58,8 +58,10 @@ create table if not exists public.attendance (
   course_id text references public.courses(id) on delete set null,
   grp text,
   log smallint[] not null default '{}',   -- 1 keldi, 0 kelmadi, 2 sababli
+  log_dates text[] not null default '{}',
   updated_at timestamptz default now()
 );
+alter table public.attendance add column if not exists log_dates text[] not null default '{}';
 
 -- ---------- ARIZALAR ----------
 create table if not exists public.leads (
@@ -122,11 +124,12 @@ create policy "admin read"    on public.admins for select using (public.is_admin
 -- =====================================================================
 --  FUNKSIYALAR
 -- =====================================================================
--- Saytdagi davomat tekshiruvi: faqat bitta kod bo'yicha natija qaytaradi
+-- Saytdagi davomat tekshiruvi: kod bo'yicha natija qaytaradi
+drop function if exists public.check_attendance(text, text);
 create or replace function public.check_attendance(p_code text, p_type text)
-returns table (code text, type text, name text, course_id text, grp text, log smallint[])
+returns table (code text, type text, name text, course_id text, grp text, log smallint[], log_dates text[])
 language sql stable security definer set search_path = public as $$
-  select a.code, a.type, a.name, a.course_id, a.grp, a.log
+  select a.code, a.type, a.name, a.course_id, a.grp, a.log, coalesce(a.log_dates, '{}'::text[])
   from public.attendance a
   where a.code = upper(trim(p_code)) and a.type = p_type
   limit 1;

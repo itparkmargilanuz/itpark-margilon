@@ -1,32 +1,46 @@
-# Admin panelni ulash (Supabase) — 5 daqiqa
+# Admin panelni ulash (Supabase) — Qadam-baqadam
 
-1. **Loyiha yarating:** https://supabase.com → *Start your project* → GitHub bilan kiring →
-   *New project*. Nomi: `itpark-margilon`, Region: *Central EU (Frankfurt)*.
-   Database parolini o'ylab toping va saqlab qo'ying.
-2. **Bazani yarating:** chap menyuda *SQL Editor* → *New query* → `supabase/schema.sql`
-   faylining hammasini joylang → **Run**. ("Success" chiqishi kerak.)
-3. **Admin foydalanuvchi:** *Authentication → Users → Add user → Create new user*.
-   Email va parol kiriting, **Auto Confirm User** belgisini qo'ying → *Create user*.
-4. **Uni admin qiling:** *SQL Editor* → yangi so'rov:
-   `insert into public.admins (email) values ('SIZNING@EMAIL.UZ');` → Run.
-5. **Begonalar ro'yxatdan o'tmasin:** *Authentication → Sign In / Providers → Email* →
-   **Allow new users to sign up** ni o'chiring → Save.
-6. **Kalitlar:** *Project Settings → API Keys* (yoki yuqoridagi *Connect* tugmasi):
-   **Project URL** va **anon public** (yoki *publishable*) kalitni `config.js` ga yozing.
-   ⚠️ `service_role` / `secret` kalitni hech qachon saytga qo'ymang.
+Barcha jadvallar, ustunlar, xavfsizlik (RLS) qoidalari va funksiyalar to'liq ishlaydigan bitta faylga jamlandi: `supabase/FULL_SETUP.sql`.
 
-Admin panel manzili: `https://xurshidbek003.github.io/itpark-margilon/admin/`
+---
 
-## CRM (guruhlar, o'quvchilar, davomat, avtomatik sertifikatlar)
+### A. Yangi o'rnatish (yoki to'liq bir martalik sozlash):
+1. **Loyiha yarating:** https://supabase.com → *Start your project* → GitHub bilan kiring → *New project*. (Masalan: `itpark-margilon`, Region: *Central EU Frankfurt*).
+2. **Bazani yaratish (Eng muhim qadam):**
+   - Chap menyuda **SQL Editor** → **New query** ni bosing.
+   - `supabase/FULL_SETUP.sql` faylining barcha kodini ko'chirib o'tkazing va **Run** tugmasini bosing.
+   - *Success* chiqishi kerak. Bu barcha jadvallar (news, groups, students, marks, attendance, certificates), ustunlar, storage va funksiyalarni avtomatik yaratadi.
+3. **Admin foydalanuvchi:**
+   - *Authentication → Users → Add user → Create new user*.
+   - Email va parol kiriting, **Auto Confirm User** ga belgi qo'ying → *Create user*.
+4. **Uni admin ro'yxatiga kiritish:**
+   - *SQL Editor* → yangi so'rov:
+     ```sql
+     insert into public.admins (email) values ('SIZNING_EMAILINGIZ@gmail.com') on conflict do nothing;
+     ```
+   - **Run** ni bosing.
+5. **Begonalar ro'yxatdan o'tmasin:**
+   - *Authentication → Sign In / Providers → Email* → **Allow new users to sign up** ni o'chiring → Save.
+6. **Kalitlar:**
+   - *Project Settings → API Keys* (yoki *Connect* tugmasi):
+   - **Project URL** va **anon public** kalitni `config.js` fayliga yozing.
+   - ⚠️ `service_role` (secret) kalitni HECH QACHON saytga qo'ymang!
 
-7. *SQL Editor* → *New query* → `supabase/crm.sql` faylining hammasini joylang → **Run**.
-   (`schema.sql` va `sertifikat.sql` dan keyin. Qayta ishga tushirish xavfsiz.)
-8. **(Ixtiyoriy) Har kecha avtomatik tekshirish:** *Database → Extensions* → `pg_cron` ni yoqing,
-   so'ng *SQL Editor*da:
-   `select cron.schedule('itpark-finish-groups', '5 19 * * *', 'select public._finish_due_groups()');`
-   Bu qadamsiz ham ishlaydi: admin panelga har kirilganda muddati tugagan guruhlar tekshiriladi.
+---
 
-**Ish tartibi:** Kurs → Guruh (kurs, ustoz, muddat, dars kunlari) → guruhga o'quvchi qo'shish →
-"Davomat olish" → tugash sanasidan keyingi kuni guruh avtomatik yakunlanadi va har bir o'quvchiga
-sertifikat **"Tasdiqlash kutilmoqda"** holatida yaratiladi → *Sertifikatlar* bo'limida tasdiqlang →
-sertifikat faollashadi (QR orqali tekshiriladi, PDF/PNG yuklab olinadi).
+### B. Agar avval o'rnatilgan bo'lsa (Mavjud bazani yangilash):
+Agar sizda eski baza bo'lsa va admin panelda *"jadval/funksiya topilmadi"* xabari chiqsa:
+- *SQL Editor* → yangi so'rov oching va `supabase/updates.sql` (yoki `supabase/FULL_SETUP.sql`) faylini qo'yib **Run** ni bosing.
+- Bu mavjud ma'lumotlaringizni o'chirmagan holda:
+  - `attendance` jadvaliga `log_dates` sana ustunini qo'shadi;
+  - `groups` jadvalidagi `teacher_id` ni har ikki bo'limdagi ustozlarga moslashtiradi;
+  - `news` jadvali va RLS qoidalarini yaratadi;
+  - `check_attendance` funksiyasini ko'p fanli va sanali formatga yangilaydi.
+
+---
+
+### CRM va Guruhlar ish tartibi:
+1. **Kurs** → **Guruh** (kurs, ustoz, muddat, dars kunlari tanlanadi). Ustoz ro'yxatida ham *Ustozlar*, ham *Ustozlar davomati* bo'limidagi mutaxassislar chiqadi.
+2. Guruhga o'quvchi qo'shish → **Davomat olish**.
+3. Tugash sanasidan keyingi kuni guruh avtomatik yakunlanadi va har bir o'quvchiga sertifikat *"Tasdiqlash kutilmoqda"* holatida yaratiladi.
+4. *Sertifikatlar* bo'limida tasdiqlangach sertifikat faollashadi (QR kod orqali tekshiriladi, familiya-ism va kurs nomi bilan PDF/PNG yuklab olinadi).

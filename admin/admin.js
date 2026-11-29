@@ -24,11 +24,16 @@
     const m = (e && (e.message || e.error_description)) || String(e);
     if (/Invalid login/i.test(m)) return "Login yoki parol noto'g'ri";
     if (/Email not confirmed/i.test(m)) return "Email tasdiqlanmagan (Supabase'da foydalanuvchini 'Auto Confirm User' bilan yarating)";
+    if (/Password should be at least/i.test(m)) return "Yangi parol kamida 6 ta belgidan iborat bo'lishi kerak";
+    if (/New password should be different/i.test(m)) return "Yangi parol joriy paroldan farq qilishi kerak";
     if (/certificates_group_student_uq/i.test(m)) return "Bu o'quvchiga shu guruh bo'yicha sertifikat allaqachon yaratilgan";
     if (/duplicate key/i.test(m)) return "Bunday ID/kod allaqachon mavjud";
     if (/row-level security|not allowed|permission/i.test(m)) return "Ruxsat yo'q — hisobingiz admins jadvalida borligini tekshiring";
     if (/Failed to fetch|NetworkError/i.test(m)) return "Internet yoki server bilan aloqa yo'q";
-    if (/Could not find the (table|function)|does not exist|schema cache/i.test(m)) return "Bazada CRM jadvallari yo'q — Supabase SQL Editor'da supabase/crm.sql faylini ishga tushiring";
+    if (/Could not find the table 'public\.(news)'|relation "public\.news" does not exist/i.test(m)) return "Bazada 'news' jadvali yo'q — Supabase SQL Editor'da supabase/news.sql (yoki FULL_SETUP.sql) faylini Run qiling";
+    if (/Could not find the table 'public\.(groups|students|group_students|marks)'|relation "public\.(groups|students|group_students|marks)" does not exist/i.test(m)) return "Bazada CRM jadvallari yo'q — Supabase SQL Editor'da supabase/crm.sql (yoki FULL_SETUP.sql) faylini Run qiling";
+    if (/Could not find the table 'public\.(certificates)'|relation "public\.certificates" does not exist/i.test(m)) return "Bazada sertifikatlar jadvali yo'q — Supabase SQL Editor'da supabase/sertifikat.sql (yoki FULL_SETUP.sql) faylini Run qiling";
+    if (/Could not find the (table|function)|does not exist|schema cache/i.test(m)) return "Bazada kerakli jadval yoki funksiya topilmadi — Supabase SQL Editor'da supabase/FULL_SETUP.sql (yoki updates.sql) faylini ishga tushiring";
     return m;
   };
   async function q(builder) {
@@ -60,6 +65,23 @@
   // sanalar (mahalliy vaqt bo'yicha YYYY-MM-DD)
   const iso = (d) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
   const today = () => iso(new Date());
+  const nowStamp = () => {
+    const d = new Date();
+    const hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    return `${iso(d)} ${hm}`;
+  };
+  const fmtAttDate = (s) => {
+    if (!s) return "";
+    const str = String(s).trim();
+    const m = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}:\d{2}))?/);
+    if (!m) return str;
+    return `${m[3]}.${m[2]}.${m[1]}${m[4] ? " " + m[4] : ""}`;
+  };
+  const fmtAttShort = (s) => {
+    if (!s) return "";
+    const m = String(s).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}.${m[2]}` : "";
+  };
   const parseDay = (s) => new Date(String(s).slice(0, 10) + "T00:00:00");
   const addDays = (s, n) => { const d = parseDay(s); d.setDate(d.getDate() + n); return iso(d); };
   const addMonths = (s, m) => { const d = parseDay(s), day = d.getDate(); d.setMonth(d.getMonth() + m); if (d.getDate() < day) d.setDate(0); return iso(d); };
@@ -119,29 +141,46 @@
           <div class="imgpick__prev">${val ? `<img src="${esc(imgUrl(val))}" alt="" />` : "Rasm yo'q"}</div>
           <div class="imgpick__ctl"><input class="input" name="${f.name}" value="${esc(val)}" placeholder="Rasm manzili yoki pastdan yuklang" />
           <label class="btn btn--ghost btn--sm">⬆ Rasm yuklash<input type="file" accept="image/*" /></label></div></div>${help}</div>`;
-      case "log": return `<div class="field"><span>${esc(f.label)}</span><div class="logbox" data-log='${JSON.stringify(val || [])}'></div>
-          <div class="logbtns"><button type="button" class="btn btn--sm s1" data-add="1">+ Keldi</button><button type="button" class="btn btn--sm s0" data-add="0">+ Kelmadi</button><button type="button" class="btn btn--sm s2" data-add="2">+ Sababli</button><button type="button" class="btn btn--sm btn--ghost" data-pop>↶ Oxirgisini o'chirish</button></div>
-          <small>Katakchani bosib holatini almashtiring: keldi → kelmadi → sababli.</small></div>`;
+      case "video": return `<div class="field"><span>${esc(f.label)}</span><div class="vidpick" data-folder="${f.folder}">
+          <div class="vidpick__prev">${val ? "Video biriktirilgan" : "Video yo'q"}</div>
+          <div class="vidpick__ctl"><input class="input" name="${f.name}" value="${esc(val)}" placeholder="Video URL (MP4/YouTube/Vimeo) yoki fayl yuklang" />
+          <label class="btn btn--ghost btn--sm">🎬 Video yuklash<input type="file" accept="video/mp4,video/webm,video/quicktime,video/ogg,.mp4,.webm,.mov,.ogg" /></label></div></div>${help}</div>`;
+      case "log": return `<div class="field"><span>${esc(f.label)}</span><div class="logbox" data-log='${JSON.stringify(val || [])}' data-dates='${JSON.stringify(f.dates || [])}'></div>
+          <div class="logbtns"><input type="date" class="input" data-logdate value="${today()}" title="Dars sanasi" /><button type="button" class="btn btn--sm s1" data-add="1">+ Keldi</button><button type="button" class="btn btn--sm s0" data-add="0">+ Kelmadi</button><button type="button" class="btn btn--sm s2" data-add="2">+ Sababli</button><button type="button" class="btn btn--sm btn--ghost" data-pop>↶ Oxirgisini o'chirish</button></div>
+          <small>Katakchani bosib holatini almashtiring: keldi → kelmadi → sababli. Sana maydoni orqali yangi dars sanasini tanlang.</small></div>`;
       default: return `<label class="field"><span>${esc(f.label)}</span><input type="${f.type === "tags" ? "text" : (f.type || "text")}" name="${f.name}" value="${esc(Array.isArray(val) ? val.join(", ") : val)}" placeholder="${esc(f.placeholder || "")}" ${req} ${dis} />${help}</label>`;
     }
   }
   function formModal({ title, fields, values = {}, onSave, onOpen }) {
-    const body = fields.map((f) => f.group ? `<div class="grid${f.group.length}">${f.group.map((g) => fieldHtml(g, values[g.name])).join("")}</div>` : fieldHtml(f, values[f.name])).join("");
+    const body = fields.map((f) => f.group ? `<div class="grid${f.group.length}">${f.group.map((g) => fieldHtml(g, values[g.name])).join("")}</div>` : fieldHtml(f.type === "log" ? { ...f, dates: values.log_dates || [] } : f, values[f.name])).join("");
     openModal(`<h3>${esc(title)}</h3><form id="mForm" novalidate>${body}<div class="modal__foot"><button type="button" class="btn btn--ghost" data-close>Bekor qilish</button><button class="btn btn--primary" type="submit">Saqlash</button></div></form>`);
     const form = $("#mForm");
     const flat = fields.flatMap((f) => f.group || [f]);
     // davomat muharriri
     $$(".logbox", form).forEach((box) => {
       const log = JSON.parse(box.dataset.log || "[]");
+      const dates = JSON.parse(box.dataset.dates || "[]");
+      while (dates.length < log.length) dates.push("");
       const draw = () => {
-        box.innerHTML = log.length ? log.map((s, i) => `<button type="button" class="s${s}" data-i="${i}" title="${i + 1}-dars">${i + 1}</button>`).join("") : `<span class="muted" style="font-size:13px;align-self:center">Hali darslar yo'q</span>`;
+        box.innerHTML = log.length ? log.map((s, i) => {
+          const dt = dates[i] ? fmtAttDate(dates[i]) : "";
+          const sd = dates[i] ? fmtAttShort(dates[i]) : "";
+          return `<button type="button" class="s${s}${sd ? " has-date" : ""}" data-i="${i}" title="${i + 1}-dars${dt ? " · " + esc(dt) : ""}">${i + 1}${sd ? `<small>${esc(sd)}</small>` : ""}</button>`;
+        }).join("") : `<span class="muted" style="font-size:13px;align-self:center">Hali darslar yo'q</span>`;
         box.dataset.log = JSON.stringify(log);
+        box.dataset.dates = JSON.stringify(dates);
       };
       draw();
       box.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (!b) return; const i = +b.dataset.i; log[i] = log[i] === 1 ? 0 : log[i] === 0 ? 2 : 1; draw(); });
       const wrap = box.parentElement;
-      $$("[data-add]", wrap).forEach((b) => (b.onclick = () => { log.push(+b.dataset.add); draw(); }));
-      $("[data-pop]", wrap).onclick = () => { log.pop(); draw(); };
+      const dateInp = $("[data-logdate]", wrap);
+      $$("[data-add]", wrap).forEach((b) => (b.onclick = () => {
+        log.push(+b.dataset.add);
+        const picked = dateInp && dateInp.value ? dateInp.value : today();
+        dates.push(picked === today() ? nowStamp() : picked);
+        draw();
+      }));
+      $("[data-pop]", wrap).onclick = () => { log.pop(); dates.pop(); draw(); };
     });
     // rasm yuklash
     $$(".imgpick", form).forEach((pick) => {
@@ -162,11 +201,50 @@
         input.value = url; setPrev(url); toast("Rasm yuklandi");
       });
     });
+    // video yuklash
+    $$(".vidpick", form).forEach((pick) => {
+      const input = $("input.input", pick), prev = $(".vidpick__prev", pick);
+      const isEmbed = (u) => /(youtube\.com|youtu\.be|vimeo\.com)/i.test(u);
+      const setPrev = (u) => {
+        const v = String(u || "").trim();
+        if (!v) { prev.innerHTML = "Video yo'q"; return; }
+        if (isEmbed(v)) { prev.innerHTML = `🔗 Tashqi video havola: <span class="mono">${esc(v)}</span>`; return; }
+        prev.innerHTML = `<video controls preload="metadata" src="${esc(imgUrl(v))}"></video>`;
+      };
+      setPrev(input.value);
+      input.addEventListener("change", () => setPrev(input.value));
+      $("input[type=file]", pick).addEventListener("change", async (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const okTypes = ["video/mp4", "video/webm", "video/quicktime", "video/ogg"];
+        const ext = (file.name.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (!okTypes.includes(file.type) && !["mp4", "webm", "mov", "ogg"].includes(ext)) {
+          toast("Faqat MP4, WebM, MOV yoki OGG video formatlari qo'llab-quvvatlanadi", true);
+          return;
+        }
+        if (file.size > 50 * 1024 * 1024) {
+          toast("Video hajmi 50 MB dan kichik bo'lishi kerak", true);
+          return;
+        }
+        const safeExt = ext || "mp4";
+        const path = `${pick.dataset.folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${safeExt}`;
+        busy(true); prev.innerHTML = "Video yuklanmoqda...";
+        const { error } = await sb.storage.from("media").upload(path, file, { cacheControl: "31536000", upsert: false, contentType: file.type || "video/mp4" });
+        busy(false);
+        if (error) { toast(errText(error), true); setPrev(input.value); return; }
+        const url = sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+        input.value = url; setPrev(url); toast("Video yuklandi");
+      });
+    });
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const out = {}; let bad = null;
       for (const f of flat) {
-        if (f.type === "log") { out[f.name] = JSON.parse($(".logbox", form).dataset.log || "[]"); continue; }
+        if (f.type === "log") {
+          const lb = $(".logbox", form);
+          out[f.name] = JSON.parse(lb.dataset.log || "[]");
+          out.log_dates = JSON.parse(lb.dataset.dates || "[]");
+          continue;
+        }
         if (f.type === "days") { out[f.name] = $$(`input[name="${f.name}"]:checked`, form).map((i) => +i.value); if (f.required && !out[f.name].length) bad = bad || f.label; continue; }
         const el = form.elements[f.name]; if (!el || f.disabled) continue;
         let v = f.type === "check" ? el.checked : el.value.trim();
@@ -216,7 +294,7 @@
   const VIEWS = {
     stat: ["Statistika", viewStat], leads: ["Arizalar", viewLeads], courses: ["Kurslar", viewCourses],
     teachers: ["Ustozlar", viewTeachers], groups: ["Guruhlar", viewGroups], group: ["Guruh", viewGroup], students: ["O'quvchilar", viewStudents],
-    attendance: ["Ustozlar davomati", viewAttendance], certs: ["Sertifikatlar", viewCerts], settings: ["Sozlamalar", viewSettings],
+    news: ["Yangiliklar va e'lonlar", viewNews], attendance: ["Ustozlar davomati", viewAttendance], certs: ["Sertifikatlar", viewCerts], settings: ["Sozlamalar", viewSettings],
   };
   function route() {
     if ($("#app").hidden) return;
@@ -230,7 +308,10 @@
     $("#view").onclick = null;
     $("#view").innerHTML = `<div class="empty">Yuklanmoqda...</div>`;
     $("#app").classList.remove("is-nav");
-    VIEWS[key][1](arg && decodeURIComponent(arg)).catch(() => { $("#view").innerHTML = `<div class="card empty"><b>Ma'lumot yuklanmadi</b>Sahifani yangilab ko'ring.</div>`; });
+    VIEWS[key][1](arg && decodeURIComponent(arg)).catch((err) => {
+      const msg = errText(err);
+      $("#view").innerHTML = `<div class="card empty"><b>Ma'lumot yuklanmadi</b><p style="margin-top:6px">${esc(msg)}</p><p class="muted" style="margin-top:10px;font-size:13px">Supabase SQL Editor'da <code>supabase/FULL_SETUP.sql</code> (yoki <code>updates.sql</code>) faylini Run qiling.</p></div>`;
+    });
   }
   addEventListener("hashchange", route);
   $("#burger").addEventListener("click", () => $("#app").classList.toggle("is-nav"));
@@ -255,9 +336,58 @@
     } catch (_) { /* crm.sql hali ishga tushirilmagan bo'lishi mumkin */ }
     updateCertCount().catch(() => {});
   }
-  async function loadTeachers() { state.teachers = await q(sb.from("teachers").select("id,name,role,course_id,active").order("sort")); return state.teachers; }
-  const teacherOpts = () => ({ "": "— tanlanmagan —", ...Object.fromEntries((state.teachers || []).map((t) => [t.id, t.name + (t.role ? " · " + t.role : "")])) });
-  const teacherName = (id) => ((state.teachers || []).find((t) => t.id === id) || {}).name || "—";
+  async function loadTeachers() {
+    let tRes = [], aRes = [];
+    try {
+      tRes = await q(sb.from("teachers").select("id,name,role,course_id,active").order("sort"));
+    } catch (_) { tRes = []; }
+    try {
+      const a = await sb.from("attendance").select("code,name,course_id,grp").eq("type", "teacher").order("name");
+      if (!a.error && a.data) aRes = a.data;
+    } catch (_) { aRes = []; }
+
+    const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const list = [...(tRes || [])];
+    const map = new Map();
+    list.forEach((t) => map.set(norm(t.name), t));
+
+    for (const a of aRes) {
+      const k = norm(a.name);
+      if (k && map.has(k)) {
+        const t = map.get(k);
+        t.attendance_code = a.code;
+        if (!t.role && a.grp) t.role = a.grp;
+      } else if (k) {
+        const item = {
+          id: "att:" + a.code,
+          name: a.name,
+          role: a.grp ? `${a.code} · ${a.grp}` : a.code,
+          course_id: a.course_id,
+          attendance_code: a.code,
+          active: true,
+          _fromAtt: true,
+        };
+        map.set(k, item);
+        list.push(item);
+      }
+    }
+    state.teachers = list;
+    return state.teachers;
+  }
+  const teacherOpts = () => {
+    const opts = { "": "— tanlanmagan —" };
+    for (const t of state.teachers || []) {
+      const tag = t._fromAtt ? ` [Davomat: ${t.attendance_code}]` : t.attendance_code ? ` [${t.attendance_code}]` : "";
+      const role = t.role ? ` · ${t.role}` : "";
+      opts[t.id] = `${t.name}${role}${tag}`;
+    }
+    return opts;
+  };
+  const teacherName = (id) => {
+    if (!id) return "—";
+    const t = (state.teachers || []).find((x) => x.id === id || x.attendance_code === id || (x._fromAtt && x.id === "att:" + id) || (typeof id === "string" && id.startsWith("att:") && x.attendance_code === id.slice(4)));
+    return t ? t.name : "—";
+  };
   const courseOf = (id) => state.courses.find((c) => c.id === id) || {};
 
   /* ================= STATISTIKA ================= */
@@ -519,11 +649,24 @@
       const list = rows.filter((r) => (!tv || r.type === tv) && (!cv || r.course_id === cv) && (!qv || (r.code + " " + r.name).toLowerCase().includes(qv)));
       $("#atb").innerHTML = list.length ? list.map((r) => {
         const p = pctOf(r.log);
+        const dts = r.log_dates || [];
+        const items = (r.log || []).map((s, idx) => {
+          const d = dts[idx] ? fmtAttDate(dts[idx]) : `${idx + 1}-dars`;
+          const stName = s === 1 ? "Keldi" : s === 0 ? "Kelmadi" : "Sababli";
+          return `<i class="s${s}" title="${idx + 1}-dars · ${d} · ${stName}"></i>`;
+        });
+        const lastDate = dts.filter(Boolean).pop();
         return `<tr>
         <td><b style="font-family:ui-monospace,monospace">${esc(r.code)}</b><span class="sub">${r.type === "teacher" ? "Ustoz" : "O'quvchi"}</span></td>
         <td>${esc(r.name)}</td>
         <td>${esc(courseName(r.course_id))}<span class="sub">${esc(r.grp || "")}</span></td>
-        <td><div class="minilog">${(r.log || []).slice(-30).map((s) => `<i class="s${s}"></i>`).join("") || '<span class="muted">—</span>'}</div><span class="sub">${(r.log || []).length} ta dars</span></td>
+        <td>
+          <div class="minilog">${items.slice(-30).join("") || '<span class="muted">—</span>'}</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:3px;flex-wrap:wrap">
+            <span class="sub">${(r.log || []).length} ta dars${lastDate ? ` · Oxirgi sana: <b>${fmtAttDate(lastDate)}</b>` : ""}</span>
+            ${(r.log || []).length ? `<button class="btn btn--ghost btn--sm" data-history="${esc(r.code)}" style="padding:2px 7px;font-size:11px" title="Barcha darslar sanasini ko'rish">📅 Sanalar tarixi</button>` : ""}
+          </div>
+        </td>
         <td class="num"><span class="pct ${p >= 85 ? "good" : "bad"}">${p}%</span></td>
         <td><div class="actions"><button class="icon-btn" data-mark="1" data-code="${esc(r.code)}" title="Keldi">✓</button><button class="icon-btn" data-mark="0" data-code="${esc(r.code)}" title="Kelmadi">✗</button><button class="icon-btn" data-edit="${esc(r.code)}" title="Tahrirlash">✏️</button><button class="icon-btn del" data-del="${esc(r.code)}" title="O'chirish">🗑</button></div></td></tr>`;
       }).join("") : `<tr><td colspan="6"><div class="empty"><b>Yozuvlar yo'q</b>"+ Yangi" tugmasi orqali o'quvchi yoki ustoz qo'shing.</div></td></tr>`;
@@ -535,11 +678,40 @@
       onSave: async (v) => { await q(sb.from("attendance").insert(v)); toast("Qo'shildi"); viewAttendance(); },
     });
     $("#atb").onclick = async (e) => {
+      const hist = e.target.closest("[data-history]");
+      if (hist) {
+        const r = rows.find((x) => x.code === hist.dataset.history);
+        if (!r) return;
+        const dts = r.log_dates || [];
+        const ST_LABEL = { 1: ["Keldi", "s1"], 0: ["Kelmadi", "s0"], 2: ["Sababli", "s2"] };
+        openModal(`<h3>Davomat sanalari tarixi — ${esc(r.name)} (${esc(r.code)})</h3>
+          <p class="muted" style="margin-bottom:14px">${esc(courseName(r.course_id))}${r.grp ? " · " + esc(r.grp) : ""}</p>
+          <div class="table-wrap" style="max-height:60vh;overflow-y:auto">
+            <table><thead><tr><th>#</th><th>Dars sanasi va vaqti</th><th>Holat</th></tr></thead>
+            <tbody>
+              ${(r.log || []).length ? (r.log || []).map((s, i) => `<tr>
+                <td class="muted">${i + 1}</td>
+                <td><b>${dts[i] ? fmtAttDate(dts[i]) : `<span class="muted">Sana belgilanmagan (${i + 1}-dars)</span>`}</b></td>
+                <td><span class="pill ${ST_LABEL[s] ? ST_LABEL[s][1] : ""}">${ST_LABEL[s] ? ST_LABEL[s][0] : s}</span></td>
+              </tr>`).reverse().join("") : `<tr><td colspan="3"><div class="empty">Hali darslar belgilanmagan</div></td></tr>`}
+            </tbody></table>
+          </div>
+          <div class="modal__foot"><button class="btn btn--primary" data-close>Yopish</button></div>`);
+        return;
+      }
       const mk = e.target.closest("[data-mark]"), ed = e.target.closest("[data-edit]"), dl = e.target.closest("[data-del]");
       if (mk) {
-        const r = rows.find((x) => x.code === mk.dataset.code); const log = [...(r.log || []), +mk.dataset.mark];
-        await q(sb.from("attendance").update({ log, updated_at: new Date().toISOString() }).eq("code", r.code)); r.log = log; draw();
-        toast(`${r.name}: ${mk.dataset.mark === "1" ? "keldi" : "kelmadi"} deb belgilandi`);
+        const r = rows.find((x) => x.code === mk.dataset.code);
+        const log = [...(r.log || []), +mk.dataset.mark];
+        const log_dates = [...(r.log_dates || [])];
+        while (log_dates.length < (r.log || []).length) log_dates.push("");
+        const stamp = nowStamp();
+        log_dates.push(stamp);
+        await q(sb.from("attendance").update({ log, log_dates, updated_at: new Date().toISOString() }).eq("code", r.code));
+        r.log = log;
+        r.log_dates = log_dates;
+        draw();
+        toast(`${r.name}: ${mk.dataset.mark === "1" ? "keldi" : "kelmadi"} deb belgilandi (${fmtAttDate(stamp)})`);
       }
       if (ed) {
         const r = rows.find((x) => x.code === ed.dataset.edit);
@@ -595,6 +767,26 @@
       onSave: async (v) => {
         delete v.months;
         if (v.end_date < v.start_date) { toast("Tugash sanasi boshlanish sanasidan oldin bo'lishi mumkin emas", true); throw new Error("dates"); }
+        if (v.teacher_id && String(v.teacher_id).startsWith("att:")) {
+          const code = v.teacher_id.slice(4);
+          const attT = (state.teachers || []).find((t) => t.id === v.teacher_id);
+          try {
+            const { data: ex } = await sb.from("teachers").select("id").ilike("name", (attT ? attT.name : code).trim()).maybeSingle();
+            if (ex && ex.id) {
+              v.teacher_id = ex.id;
+            } else if (attT) {
+              const { data: ins } = await sb.from("teachers").insert({
+                name: attT.name,
+                role: attT.role || "Ustoz",
+                course_id: attT.course_id || v.course_id || null,
+                active: false
+              }).select("id").maybeSingle();
+              if (ins && ins.id) v.teacher_id = ins.id;
+            }
+          } catch (_) {
+            // agar groups.teacher_id text bo'lsa, xatosiz saqlanadi
+          }
+        }
         if (isNew) {
           const row = await q(sb.from("groups").insert(v).select().single());
           toast("Guruh yaratildi — endi o'quvchilarni qo'shing");
@@ -1108,6 +1300,84 @@
     };
   }
 
+  /* ================= YANGILIKLAR VA E'LONLAR ================= */
+  const NKIND = { news: "Yangilik", announcement: "E'lon" };
+  const newsFields = () => [
+    { group: [{ name: "kind", label: "Turi", type: "select", options: NKIND, required: true }, { name: "published_at", label: "Sana", type: "date", required: true }] },
+    { name: "title", label: "Sarlavha", required: true, placeholder: "Masalan: Yangi guruhlarga qabul boshlandi" },
+    { name: "body", label: "Matn / tavsif", type: "textarea", rows: 5, required: true, placeholder: "Yangilik yoki e'lonning to'liq matni..." },
+    { name: "image", label: "Rasm (ixtiyoriy)", type: "image", folder: "news", help: "Tavsiya: 1200×800 px, 5 MB gacha" },
+    { name: "video_url", label: "Video (ixtiyoriy)", type: "video", folder: "news-videos", help: "MP4, WebM, MOV, OGG (50 MB gacha) yoki YouTube / Vimeo havolasi" },
+    { name: "active", label: "Saytda ko'rsatilsin", type: "check" },
+  ];
+  async function viewNews() {
+    let rows = [];
+    try {
+      rows = await q(sb.from("news").select("*").order("published_at", { ascending: false }).order("created_at", { ascending: false }));
+    } catch (_) {
+      $("#view").innerHTML = `<div class="card empty"><b>Yangiliklar jadvali topilmadi</b>Supabase SQL Editor'da <code>supabase/news.sql</code> faylini ishga tushiring.</div>`;
+      return;
+    }
+    actions(`<button class="btn btn--primary" id="addNews">+ Yangi e'lon / yangilik</button>`);
+    $("#view").innerHTML = `<div class="card">
+      <div class="toolbar">
+        <input class="input" id="nq" placeholder="🔍 Sarlavha yoki matn bo'yicha qidirish" />
+        <select class="input" id="nk"><option value="">Barchasi</option><option value="news">Yangiliklar</option><option value="announcement">E'lonlar</option></select>
+        <span class="muted" id="ncount" style="margin-left:auto;font-size:13px;font-weight:700"></span>
+      </div>
+      <div id="nlist"></div>
+    </div>`;
+    const draw = () => {
+      const qv = $("#nq").value.trim().toLowerCase(), kv = $("#nk").value;
+      const list = rows.filter((r) => (!kv || r.kind === kv) && (!qv || `${r.title} ${r.body}`.toLowerCase().includes(qv)));
+      $("#ncount").textContent = `${list.length} ta`;
+      $("#nlist").innerHTML = list.length ? `<div class="ents">${list.map((r) => `
+        <div class="ent">
+          <div class="ent__img">${r.video_url ? "🎬" : "📰"}${r.image ? `<img src="${esc(imgUrl(r.image))}" alt="" />` : ""}<span class="pill ${r.active ? "pill--done" : "pill--off"}">${r.active ? "Saytda" : "Yashirin"}</span>${r.video_url ? `<span class="ent__vbadge">🎬 Video</span>` : ""}</div>
+          <div class="ent__body">
+            <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:12px"><span class="pill ${r.kind === "announcement" ? "pill--contacted" : "pill--new"}">${esc(NKIND[r.kind] || r.kind)}</span><span class="muted">${longDay(r.published_at, { day: "numeric", month: "short", year: "numeric" })}</span></div>
+            <h4>${esc(r.title)}</h4>
+            <p style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(r.body || "")}</p>
+          </div>
+          <div class="ent__foot"><span class="muted" style="font-size:12px">${r.video_url ? "Video bor" : r.image ? "Rasmli" : "Matnli"}</span><div class="actions"><button class="icon-btn" data-edit="${r.id}" title="Tahrirlash">✏️</button><button class="icon-btn del" data-del="${r.id}" title="O'chirish">🗑</button></div></div>
+        </div>`).join("")}</div>` : `<div class="empty"><b>Yangiliklar va e'lonlar yo'q</b>"+ Yangi e'lon / yangilik" tugmasi orqali qo'shing.</div>`;
+    };
+    draw();
+    ["#nq", "#nk"].forEach((s) => $(s).addEventListener("input", draw));
+    $("#addNews").onclick = () => formModal({
+      title: "Yangi e'lon / yangilik",
+      fields: newsFields(),
+      values: { kind: "news", published_at: today(), active: true },
+      onSave: async (v) => {
+        await q(sb.from("news").insert({ ...v, body: v.body || "" }));
+        toast("Qo'shildi");
+        viewNews();
+      },
+    });
+    $("#nlist").onclick = async (e) => {
+      const ed = e.target.closest("[data-edit]"), dl = e.target.closest("[data-del]");
+      if (ed) {
+        const r = rows.find((x) => x.id === ed.dataset.edit);
+        formModal({
+          title: "Tahrirlash",
+          fields: newsFields(),
+          values: r,
+          onSave: async (v) => {
+            await q(sb.from("news").update({ ...v, body: v.body || "", updated_at: new Date().toISOString() }).eq("id", r.id));
+            toast("Saqlandi");
+            viewNews();
+          },
+        });
+      }
+      if (dl) {
+        if (!(await confirmDlg("Bu yangilik/e'lon butunlay o'chiriladi. Davom etasizmi?"))) return;
+        await q(sb.from("news").delete().eq("id", dl.dataset.del));
+        toast("O'chirildi");
+        viewNews();
+      }
+    };
+  }
+
   /* ================= SOZLAMALAR ================= */
   async function viewSettings() {
     const rows = await q(sb.from("settings").select("*"));
@@ -1124,6 +1394,15 @@
         ${stats.slice(0, 4).map((s, i) => `<div class="grid3">${fieldHtml({ name: `sv${i}`, label: `${i + 1}. Raqam`, type: "number" }, s.value)}${fieldHtml({ name: `ss${i}`, label: "Belgi (+, %)" }, s.suffix)}${fieldHtml({ name: `sl${i}`, label: "Izoh" }, s.label)}</div>`).join("")}
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn btn--primary" type="submit">Saqlash</button></div>
+    </form>
+    <form id="passForm" class="card" style="margin-top:24px" novalidate autocomplete="off">
+      <div class="card__head"><h3>Xavfsizlik — Parolni o'zgartirish</h3><span class="muted" style="font-size:13px">Parol Supabase Auth orqali shifrlangan (bcrypt) holda saqlanadi</span></div>
+      <div class="grid3">
+        <label class="field"><span>Joriy parol</span><input type="password" name="current_password" required autocomplete="current-password" placeholder="••••••••" /></label>
+        <label class="field"><span>Yangi parol</span><input type="password" name="new_password" required minlength="6" autocomplete="new-password" placeholder="Kamida 6 ta belgi" /></label>
+        <label class="field"><span>Yangi parolni tasdiqlash</span><input type="password" name="confirm_password" required minlength="6" autocomplete="new-password" placeholder="Yangi parolni qayta kiriting" /></label>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn--primary" type="submit">Parolni yangilash</button></div>
     </form>`;
     $("#setForm").addEventListener("submit", async (e) => {
       e.preventDefault(); const f = e.target.elements;
@@ -1132,6 +1411,33 @@
       const now = new Date().toISOString();
       await q(sb.from("settings").upsert([{ key: "site", value: siteV, updated_at: now }, { key: "stats", value: statsV, updated_at: now }]));
       toast("Sozlamalar saqlandi");
+    });
+    $("#passForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const f = e.target, el = f.elements;
+      const cur = el.current_password.value;
+      const nw = el.new_password.value;
+      const cf = el.confirm_password.value;
+      if (!cur) { toast("Joriy parolni kiriting", true); return; }
+      if (nw.length < 6) { toast("Yangi parol kamida 6 ta belgidan iborat bo'lishi kerak", true); return; }
+      if (nw !== cf) { toast("Yangi parol va tasdiqlash mos kelmadi", true); return; }
+      if (nw === cur) { toast("Yangi parol joriy paroldan farq qilishi kerak", true); return; }
+      const btn = $("button[type=submit]", f);
+      btn.disabled = true; busy(true);
+      try {
+        const { data: { user }, error: uErr } = await sb.auth.getUser();
+        if (uErr || !user || !user.email) throw uErr || new Error("Foydalanuvchi aniqlanmadi");
+        const { error: vErr } = await sb.auth.signInWithPassword({ email: user.email, password: cur });
+        if (vErr) { toast("Joriy parol noto'g'ri", true); return; }
+        const { error: upErr } = await sb.auth.updateUser({ password: nw });
+        if (upErr) throw upErr;
+        f.reset();
+        toast("Parol muvaffaqiyatli o'zgartirildi");
+      } catch (err) {
+        toast(errText(err), true);
+      } finally {
+        busy(false); btn.disabled = false;
+      }
     });
   }
 

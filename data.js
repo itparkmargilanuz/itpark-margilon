@@ -66,11 +66,121 @@ window.TEACHERS = [
 ];
 
 // Davomat bazasi (demo). status: 1 = keldi, 0 = kelmadi, 2 = sababli
+// Bir o'quvchi bir nechta kurs/fan bo'yicha qatnashishi mumkin (records massivida)
 window.ATTENDANCE = {
-  "MG-1001": { type: "student", name: "Diyora Xasanova", course: "it", group: "IT-24 (ertalab)", log: [1,1,1,0,1,1,1,1,2,1,1,1,1,0,1,1] },
-  "MG-1002": { type: "student", name: "Bekzod Ergashev", course: "en", group: "EN-B1 (kechki)", log: [1,1,0,1,1,1,0,1,1,1,1,1] },
-  "MG-1003": { type: "student", name: "Shahzoda Mirzayeva", course: "ko", group: "KO-2 (ertalab)", log: [1,1,1,1,1,1,1,1,1,1,2,1] },
-  "MG-1004": { type: "student", name: "Ulug'bek Nazarov", course: "math", group: "MATH-11 (tushlik)", log: [1,0,0,1,1,0,1,1,0,1,1,1,0,1] },
-  "UST-101": { type: "teacher", name: "Azizbek Karimov", course: "it", group: "IT-24, IT-25", log: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1] },
-  "UST-102": { type: "teacher", name: "Madina Yusupova", course: "en", group: "EN-B1, EN-IELTS", log: [1,1,1,1,1,1,1,1,1,1,1,1,1,1] },
+  "MG-1001": {
+    type: "student",
+    name: "Diyora Xasanova",
+    records: [
+      {
+        course: "it",
+        group: "IT-24 (ertalab)",
+        log: [1,1,1,0,1,1,1,1,2,1,1,1,1,0,1,1],
+        log_dates: [
+          "2026-11-02 09:15", "2026-11-04 09:10", "2026-11-06 09:20", "2026-11-09 09:05",
+          "2026-11-11 09:12", "2026-11-13 09:18", "2026-11-16 09:10", "2026-11-18 09:14",
+          "2026-11-20 09:15", "2026-11-23 09:08", "2026-11-25 09:12", "2026-11-27 09:11",
+          "2026-11-29 09:16", "2026-12-01 09:10", "2026-12-03 09:15", "2026-12-05 09:12"
+        ]
+      },
+      {
+        course: "en",
+        group: "EN-B2 (kechki)",
+        log: [1,1,1,1,1,0,1,1,1,1,1,1],
+        log_dates: [
+          "2026-11-03 17:30", "2026-11-05 17:32", "2026-11-07 17:28", "2026-11-10 17:35",
+          "2026-11-12 17:30", "2026-11-14 17:29", "2026-11-17 17:31", "2026-11-19 17:30",
+          "2026-11-21 17:33", "2026-11-24 17:30", "2026-11-26 17:32", "2026-11-28 17:30"
+        ]
+      }
+    ]
+  },
+  "MG-1002": {
+    type: "student",
+    name: "Bekzod Ergashev",
+    course: "en",
+    group: "EN-B1 (kechki)",
+    log: [1,1,0,1,1,1,0,1,1,1,1,1],
+    log_dates: [
+      "2026-11-03 16:00", "2026-11-05 16:05", "2026-11-07 16:00", "2026-11-10 16:10",
+      "2026-11-12 16:00", "2026-11-14 16:02", "2026-11-17 16:00", "2026-11-19 16:05",
+      "2026-11-21 16:00", "2026-11-24 16:00", "2026-11-26 16:00", "2026-11-28 16:05"
+    ]
+  },
+  "MG-1003": {
+    type: "student",
+    name: "Shahzoda Mirzayeva",
+    course: "ko",
+    group: "KO-2 (ertalab)",
+    log: [1,1,1,1,1,1,1,1,1,1,2,1],
+    log_dates: [
+      "2026-11-02 10:00", "2026-11-04 10:00", "2026-11-06 10:05", "2026-11-09 10:00",
+      "2026-11-11 10:00", "2026-11-13 10:10", "2026-11-16 10:00", "2026-11-18 10:05",
+      "2026-11-20 10:00", "2026-11-23 10:00", "2026-11-25 10:00", "2026-11-27 10:00"
+    ]
+  },
+  "MG-1004": {
+    type: "student",
+    name: "Ulug'bek Nazarov",
+    course: "math",
+    group: "MATH-11 (tushlik)",
+    log: [1,0,0,1,1,0,1,1,0,1,1,1,0,1],
+    log_dates: [
+      "2026-11-02 14:00", "2026-11-04 14:00", "2026-11-06 14:05", "2026-11-09 14:00",
+      "2026-11-11 14:00", "2026-11-13 14:00", "2026-11-16 14:10", "2026-11-18 14:00",
+      "2026-11-20 14:00", "2026-11-23 14:00", "2026-11-25 14:05", "2026-11-27 14:00",
+      "2026-11-29 14:00", "2026-12-01 14:00"
+    ]
+  },
+  "UST-101": {
+    type: "teacher",
+    name: "Azizbek Karimov",
+    course: "it",
+    group: "IT-24, IT-25",
+    log: [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1],
+    log_dates: [
+      "2026-11-02 09:00", "2026-11-03 14:00", "2026-11-04 09:00", "2026-11-05 14:00",
+      "2026-11-06 09:00", "2026-11-07 14:00", "2026-11-09 09:00", "2026-11-10 14:00",
+      "2026-11-11 09:00", "2026-11-12 14:00", "2026-11-13 09:00", "2026-11-14 14:00",
+      "2026-11-16 09:00", "2026-11-17 14:00", "2026-11-18 09:00", "2026-11-19 14:00",
+      "2026-11-20 09:00", "2026-11-21 14:00", "2026-11-23 09:00", "2026-11-24 14:00"
+    ]
+  },
+  "UST-102": {
+    type: "teacher",
+    name: "Madina Yusupova",
+    course: "en",
+    group: "EN-B1, EN-IELTS",
+    log: [1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    log_dates: [
+      "2026-11-03 10:00", "2026-11-05 10:00", "2026-11-07 10:00", "2026-11-10 10:00",
+      "2026-11-12 10:00", "2026-11-14 10:00", "2026-11-17 10:00", "2026-11-19 10:00",
+      "2026-11-21 10:00", "2026-11-24 10:00", "2026-11-26 10:00", "2026-11-28 10:00",
+      "2026-11-29 10:00", "2026-11-29 15:30"
+    ]
+  },
 };
+
+// Yangiliklar va e'lonlar (demo — Supabase ulanganda admin paneldan boshqariladi)
+window.NEWS = [
+  {
+    id: "demo-1",
+    kind: "announcement",
+    title: "Yangi IT & Frontend guruhlariga qabul boshlandi",
+    body: "Marg'ilon IT Park o'quv markazida ertalabki va kechki yangi guruhlar ochilmoqda. Birinchi sinov darsi mutlaqo bepul — hoziroq ro'yxatdan o'ting!",
+    published_at: "2026-11-25",
+    image: "images/kurslar/it.jpg",
+    video_url: "",
+    active: true,
+  },
+  {
+    id: "demo-2",
+    kind: "news",
+    title: "IELTS mock test natijalari e'lon qilindi",
+    body: "O'tgan hafta bo'lib o'tgan sinov imtihonida 40 dan ortiq o'quvchilarimiz qatnashib, 6.5–8.0 oralig'ida yuqori natijalarni qayd etishdi.",
+    published_at: "2026-11-20",
+    image: "images/kurslar/ingliz.jpg",
+    video_url: "",
+    active: true,
+  },
+];

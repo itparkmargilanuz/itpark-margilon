@@ -25,7 +25,7 @@ create table if not exists public.groups (
   id uuid primary key default gen_random_uuid(),
   name text not null check (char_length(name) between 1 and 80),
   course_id text references public.courses(id) on delete set null,
-  teacher_id uuid references public.teachers(id) on delete set null,
+  teacher_id text,
   start_date date not null,
   end_date date not null,
   days smallint[] not null default '{1,3,5}',   -- 1 = dushanba ... 7 = yakshanba
@@ -36,6 +36,8 @@ create table if not exists public.groups (
   created_at timestamptz default now(),
   constraint groups_dates_chk check (end_date >= start_date)
 );
+alter table public.groups drop constraint if exists groups_teacher_id_fkey;
+alter table public.groups alter column teacher_id type text using teacher_id::text;
 create index if not exists groups_status_idx on public.groups (status, end_date);
 
 -- ---------- GURUH A'ZOLARI ----------
@@ -189,9 +191,10 @@ grant execute on function public.approve_certificates(uuid[]) to authenticated;
 -- =====================================================================
 --  SAYTDAGI TEKSHIRUVLAR
 -- =====================================================================
--- Davomat: avval CRM o'quvchilaridan (oxirgi/faol guruhi bo'yicha), topilmasa eski jadvaldan
+-- Davomat: avval CRM o'quvchilaridan (barcha guruh/kurslari bo'yicha), topilmasa eski jadvaldan
+drop function if exists public.check_attendance(text, text);
 create or replace function public.check_attendance(p_code text, p_type text)
-returns table (code text, type text, name text, course_id text, grp text, log smallint[])
+returns table (code text, type text, name text, course_id text, grp text, log smallint[], log_dates text[])
 language plpgsql stable security definer set search_path = public as $$
 #variable_conflict use_column
 begin
@@ -199,17 +202,18 @@ begin
     return query
       select s.code, 'student'::text, s.full_name, g.course_id, g.name,
         coalesce((select array_agg(m.status order by m.day) from public.marks m
-                  where m.group_id = g.id and m.student_id = s.id), '{}'::smallint[])
+                  where m.group_id = g.id and m.student_id = s.id), '{}'::smallint[]),
+        coalesce((select array_agg(m.day::text order by m.day) from public.marks m
+                  where m.group_id = g.id and m.student_id = s.id), '{}'::text[])
       from public.students s
       join public.group_students gs on gs.student_id = s.id
       join public.groups g on g.id = gs.group_id
       where s.code = upper(trim(p_code))
-      order by (g.status = 'active') desc, g.start_date desc
-      limit 1;
+      order by (g.status = 'active') desc, g.start_date desc;
     if found then return; end if;
   end if;
   return query
-    select a.code, a.type, a.name, a.course_id, a.grp, a.log
+    select a.code, a.type, a.name, a.course_id, a.grp, a.log, coalesce(a.log_dates, '{}'::text[])
     from public.attendance a
     where a.code = upper(trim(p_code)) and a.type = p_type
     limit 1;

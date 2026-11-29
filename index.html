@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- NAV -->
@@ -24,6 +24,7 @@
         <a href="#kurslar" data-t="nav.courses">Kurslar</a>
         <a href="#davomat" data-t="nav.attendance">Davomat</a>
         <a href="#ustozlar" data-t="nav.teachers">Ustozlar</a>
+        <a href="#yangiliklar" data-t="nav.news">Yangiliklar</a>
         <a href="#faq" data-t="nav.faq">Savollar</a>
         <a href="#boglanish" data-t="nav.contact">Bog'lanish</a>
       </nav>
@@ -173,6 +174,24 @@
       </div>
     </section>
 
+    <!-- NEWS & ANNOUNCEMENTS -->
+    <section class="section" id="yangiliklar">
+      <div class="container">
+        <div class="section__head">
+          <div>
+            <span class="eyebrow" data-t="news.eyebrow">04 — Yangiliklar va e'lonlar</span>
+            <h2 class="h2"><span data-t="news.title1">Markaz hayotidagi</span> <em data-t="news.title2">so'nggi yangiliklar</em></h2>
+          </div>
+          <div class="tabs" role="tablist" id="newsTabs">
+            <button class="tab is-active" data-nfilter="all" data-t="news.tabAll">Barchasi</button>
+            <button class="tab" data-nfilter="news" data-t="news.tabNews">Yangiliklar</button>
+            <button class="tab" data-nfilter="announcement" data-t="news.tabAnn">E'lonlar</button>
+          </div>
+        </div>
+        <div class="news-grid" id="newsList" data-managed="Yangiliklar"></div>
+      </div>
+    </section>
+
     <!-- TESTIMONIALS -->
     <section class="section section--tint">
       <div class="container">
@@ -243,7 +262,7 @@
         <img class="brand__mark" src="images/logo.png" alt="IT Park" width="40" height="40" />
         <span class="brand__text"><b data-t="brand.name">IT Park</b><small data-t="brand.city">Marg'ilon</small></span>
       </a>
-      <nav><a href="#kurslar" data-t="nav.courses">Kurslar</a><a href="#davomat" data-t="nav.attendance">Davomat</a><a href="#ustozlar" data-t="nav.teachers">Ustozlar</a><a href="#boglanish" data-t="nav.contact">Bog'lanish</a></nav>
+      <nav><a href="#kurslar" data-t="nav.courses">Kurslar</a><a href="#davomat" data-t="nav.attendance">Davomat</a><a href="#ustozlar" data-t="nav.teachers">Ustozlar</a><a href="#yangiliklar" data-t="nav.news">Yangiliklar</a><a href="#boglanish" data-t="nav.contact">Bog'lanish</a></nav>
       <small>© <span id="year"></span> <span data-t="footer.copy">IT Park Marg'ilon. Barcha huquqlar himoyalangan.</span></small>
     </div>
   </footer>
@@ -261,7 +280,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="config.js?v=4"></script>
-  <script src="data.js?v=4"></script>
-  <script src="loader.js?v=4"></script>
+  <script src="data.js?v=6"></script>
+  <script src="loader.js?v=6"></script>
 </body>
 </html>

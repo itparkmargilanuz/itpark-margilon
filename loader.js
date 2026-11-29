@@ -22,6 +22,13 @@
       if (t.data) window.TEACHERS = t.data.map((x) => ({ ...x, course: x.course_id }));
       window.ATTENDANCE = {}; // davomat endi faqat server orqali tekshiriladi
       window.DATA_SOURCE = "supabase";
+      try {
+        const nw = await withTimeout(
+          sb.from("news").select("*").eq("active", true).order("published_at", { ascending: false }).order("created_at", { ascending: false }),
+          3500
+        );
+        if (!nw.error && Array.isArray(nw.data)) window.NEWS = nw.data;
+      } catch (_) { /* news.sql hali ishga tushirilmagan bo'lishi mumkin */ }
     } catch (e) {
       console.warn("Supabase'dan ma'lumot olinmadi, data.js ishlatiladi:", e.message || e);
       window.sb = null;
@@ -46,7 +53,7 @@
 
   const editMode = new URLSearchParams(location.search).has("edit");
   const s = document.createElement("script");
-  s.src = "app.js?v=4";
+  s.src = "app.js?v=6";
   if (editMode) s.onload = () => { const e = document.createElement("script"); e.src = "editor.js?v=4"; document.body.appendChild(e); };
   document.body.appendChild(s);
 })();
