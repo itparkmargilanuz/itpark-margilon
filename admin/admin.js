@@ -33,6 +33,7 @@
     if (/Could not find the table 'public\.(news)'|relation "public\.news" does not exist/i.test(m)) return "Bazada 'news' jadvali yo'q — Supabase SQL Editor'da supabase/news.sql (yoki FULL_SETUP.sql) faylini Run qiling";
     if (/Could not find the table 'public\.(groups|students|group_students|marks)'|relation "public\.(groups|students|group_students|marks)" does not exist/i.test(m)) return "Bazada CRM jadvallari yo'q — Supabase SQL Editor'da supabase/crm.sql (yoki FULL_SETUP.sql) faylini Run qiling";
     if (/Could not find the table 'public\.(certificates)'|relation "public\.certificates" does not exist/i.test(m)) return "Bazada sertifikatlar jadvali yo'q — Supabase SQL Editor'da supabase/sertifikat.sql (yoki FULL_SETUP.sql) faylini Run qiling";
+    if (/Could not find the table 'public\.(payments|teacher_accounts|teacher_sessions)'|relation "public\.(payments|teacher_accounts|teacher_sessions)" does not exist|admin_list_teacher_accounts/i.test(m)) return "Bazada yangi jadvallar (payments / teacher_accounts) yo'q — Supabase SQL Editor'da supabase/updates.sql (yoki FULL_SETUP.sql) faylini Run qiling";
     if (/Could not find the (table|function)|does not exist|schema cache/i.test(m)) return "Bazada kerakli jadval yoki funksiya topilmadi — Supabase SQL Editor'da supabase/FULL_SETUP.sql (yoki updates.sql) faylini ishga tushiring";
     return m;
   };
@@ -62,9 +63,60 @@
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
     a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
+  let xlsxPromise = null;
+  const loadXLSX = () => {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    if (xlsxPromise) return xlsxPromise;
+    const loadSrc = (src) => new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = () => window.XLSX ? res(window.XLSX) : rej(new Error("XLSX load failed"));
+      s.onerror = () => rej(new Error("XLSX script error"));
+      document.head.appendChild(s);
+    });
+    xlsxPromise = loadSrc("https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js")
+      .catch(() => loadSrc("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"));
+    return xlsxPromise;
+  };
+  async function downloadXLSX(filename, sheets) {
+    busy(true);
+    try {
+      const XLSX = await loadXLSX();
+      const wb = XLSX.utils.book_new();
+      sheets.forEach(({ name, rows }) => {
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        const colWidths = [];
+        rows.forEach((r) => r.forEach((v, i) => {
+          const len = String(v ?? "").length;
+          colWidths[i] = Math.min(48, Math.max(colWidths[i] || 10, len + 3));
+        }));
+        ws["!cols"] = colWidths.map((wch) => ({ wch }));
+        XLSX.utils.book_append_sheet(wb, ws, String(name || "Hisobot").slice(0, 31));
+      });
+      XLSX.writeFile(wb, filename.endsWith(".xlsx") ? filename : filename + ".xlsx");
+      toast("Excel (.xlsx) fayl yuklab olindi");
+    } catch (e) {
+      toast("Excel (.xlsx) yuklab bo'lmadi: " + (e.message || e), true);
+    } finally {
+      busy(false);
+    }
+  }
   // sanalar (mahalliy vaqt bo'yicha YYYY-MM-DD)
   const iso = (d) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
   const today = () => iso(new Date());
+  const currentMonth = () => today().slice(0, 7);
+  const fmtMonth = (ym) => {
+    if (!ym || !/^\d{4}-\d{2}$/.test(String(ym))) return String(ym || "—");
+    const [y, m] = String(ym).split("-");
+    const mn = UZ_M[+m - 1] || m;
+    return `${mn[0].toUpperCase() + mn.slice(1)} ${y}`;
+  };
+  const fmtDateDMY = (d) => {
+    if (!d) return "—";
+    const m = String(d).slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}.${m[2]}.${m[1]}` : String(d);
+  };
+  const parseDigits = (s) => { const d = String(s || "").replace(/\D/g, ""); return d ? Number(d) : null; };
   const nowStamp = () => {
     const d = new Date();
     const hm = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
@@ -274,7 +326,7 @@
     }
     $("#auth").hidden = true; $("#app").hidden = false;
     $("#userEmail").textContent = session.user.email;
-    loadCourses().then(updateLeadsCount).catch(() => {});
+    loadCourses().then(() => Promise.all([updateLeadsCount(), updateDebtorsCount()])).catch(() => {});
     await runAutoFinish();
     route();
   }
@@ -293,7 +345,9 @@
   /* ---------------- router ---------------- */
   const VIEWS = {
     stat: ["Statistika", viewStat], leads: ["Arizalar", viewLeads], courses: ["Kurslar", viewCourses],
-    teachers: ["Ustozlar", viewTeachers], groups: ["Guruhlar", viewGroups], group: ["Guruh", viewGroup], students: ["O'quvchilar", viewStudents],
+    teachers: ["Ustozlar", viewTeachers], "teacher-accounts": ["Ustozlar kabineti", viewTeacherAccounts],
+    groups: ["Guruhlar", viewGroups], group: ["Guruh", viewGroup], students: ["O'quvchilar", viewStudents],
+    payments: ["O'quvchilar to'lovlari", viewPayments], debtors: ["Qarzdorlar", viewDebtors], finance: ["Moliyaviy hisobot", viewFinance],
     news: ["Yangiliklar va e'lonlar", viewNews], attendance: ["Ustozlar davomati", viewAttendance], certs: ["Sertifikatlar", viewCerts], settings: ["Sozlamalar", viewSettings],
   };
   function route() {
@@ -327,6 +381,13 @@
   async function updateCertCount() {
     const { count, error } = await sb.from("certificates").select("id", { count: "exact", head: true }).eq("status", "pending");
     $("#certsCount").textContent = !error && count ? count : "";
+  }
+  async function updateDebtorsCount() {
+    try {
+      const { count, error } = await sb.from("payments").select("id", { count: "exact", head: true }).or("status.eq.debtor,debt_amount.gt.0");
+      const el = $("#debtorsCount");
+      if (el) el.textContent = !error && count ? count : "";
+    } catch (_) { /* payments jadvali hali yaratilmagan bo'lishi mumkin */ }
   }
   // muddati tugagan guruhlarni yakunlab, sertifikatlarni avtomatik yaratish
   async function runAutoFinish() {
@@ -621,7 +682,11 @@
         formModal({ title: "Ustozni tahrirlash", fields: teacherFields(), values: t, onSave: async (v) => { await q(sb.from("teachers").update(v).eq("id", t.id)); toast("Saqlandi"); viewTeachers(); } });
       }
       if (dl) {
-        if (!(await confirmDlg("Ustoz ma'lumotlari o'chiriladi."))) return;
+        if (!(await confirmDlg("Ustoz ma'lumotlari va kabinet kirishi o'chiriladi."))) return;
+        try {
+          const { data: acc } = await sb.from("teacher_accounts").select("id").eq("teacher_ref", dl.dataset.del).maybeSingle();
+          if (acc && acc.id) await sb.rpc("admin_delete_teacher_account", { p_id: acc.id });
+        } catch (_) { /* ixtiyoriy */ }
         await q(sb.from("teachers").delete().eq("id", dl.dataset.del)); toast("O'chirildi"); viewTeachers();
       }
     };
@@ -741,12 +806,14 @@
     if (isNew && v0.course_id && !v0.months) v0.months = firstNum(courseOf(v0.course_id).duration);
     if (isNew && v0.months && !v0.end_date) v0.end_date = addDays(addMonths(v0.start_date, +v0.months), -1);
     if (isNew && v0.course_id && !v0.teacher_id) v0.teacher_id = ((state.teachers || []).find((t) => t.course_id === v0.course_id) || {}).id || "";
+    if (isNew && v0.course_id && v0.fee == null) v0.fee = parseDigits(courseOf(v0.course_id).price);
     formModal({
       title: isNew ? "Yangi guruh" : "Guruhni tahrirlash",
       values: v0,
       fields: [
         { group: [{ name: "course_id", label: "Kurs", type: "select", required: true, options: courseOpts("— kursni tanlang —") }, { name: "name", label: "Guruh nomi", required: true, placeholder: "IT-25 (ertalab)" }] },
         { group: [{ name: "teacher_id", label: "Ustoz", type: "select", options: teacherOpts() }, { name: "room", label: "Xona", placeholder: "2-xona" }] },
+        { name: "fee", label: "Standart oylik to'lov summasi (so'm)", type: "number", placeholder: "Masalan: 450000", help: "Oddiy (chegirmasiz) o'quvchilar uchun avtomatik belgilanadi" },
         { type: "sub", label: "Davomiyligi" },
         { group: [{ name: "start_date", label: "Boshlanish sanasi", type: "date", required: true }, { name: "months", label: "Davomiyligi (oy)", type: "number", placeholder: "8" }, { name: "end_date", label: "Tugash sanasi", type: "date", required: true }] },
         { type: "hint", label: "Oy sonini kiritsangiz, tugash sanasi avtomatik hisoblanadi. Tugash sanasidan keyingi kuni guruh avtomatik yakunlanadi va o'quvchilarga sertifikat yaratiladi (tasdiqlaganingizdan keyin faollashadi)." },
@@ -762,6 +829,7 @@
           const c = courseOf(E.course_id.value);
           if (!E.months.value && firstNum(c.duration)) { E.months.value = firstNum(c.duration); calc(); }
           if (!E.teacher_id.value) { const t = (state.teachers || []).find((x) => x.course_id === c.id); if (t) E.teacher_id.value = t.id; }
+          if (!E.fee.value && parseDigits(c.price)) E.fee.value = parseDigits(c.price);
         });
       },
       onSave: async (v) => {
@@ -835,14 +903,19 @@
     await Promise.all([state.courses.length ? null : loadCourses(), loadTeachers()]);
     const [g, members, marks, certs] = await Promise.all([
       q(sb.from("groups").select("*").eq("id", id).maybeSingle()),
-      fetchAll(() => sb.from("group_students").select("joined_at, students(*)").eq("group_id", id)),
+      fetchAll(() => sb.from("group_students").select("*, students(*)").eq("group_id", id)),
       fetchAll(() => sb.from("marks").select("student_id,day,status").eq("group_id", id).order("day")),
       q(sb.from("certificates").select("id,number,status,revoked,student_id").eq("group_id", id)),
     ]);
     if (!g) { $("#view").innerHTML = `<div class="card empty"><b>Guruh topilmadi</b><a class="link" href="#groups">← Guruhlar ro'yxatiga qaytish</a></div>`; return; }
     const c = courseOf(g.course_id), p = groupProgress(g);
     $("#viewTitle").textContent = g.name;
-    const studs = members.filter((m) => m.students).map((m) => ({ ...m.students, joined_at: m.joined_at })).sort((a, b) => a.full_name.localeCompare(b.full_name));
+    const studs = members.filter((m) => m.students).map((m) => ({
+      ...m.students,
+      joined_at: m.joined_at,
+      has_discount: Boolean(m.has_discount),
+      custom_fee: m.custom_fee,
+    })).sort((a, b) => a.full_name.localeCompare(b.full_name));
     const mk = new Map(marks.map((m) => [m.student_id + "|" + m.day, m.status]));
     const certBy = Object.fromEntries(certs.map((x) => [x.student_id, x]));
     const pctFor = (sid) => { const l = marks.filter((m) => m.student_id === sid); return l.length ? Math.round(l.filter((m) => m.status !== 0).length / l.length * 100) : null; };
@@ -860,12 +933,13 @@
           <div><small>Ustoz</small><b>${esc(teacherName(g.teacher_id))}</b></div>
           <div><small>Muddat</small><b>${longDay(g.start_date, { day: "numeric", month: "short", year: "numeric" })} — ${longDay(g.end_date, { day: "numeric", month: "short", year: "numeric" })}</b></div>
           <div><small>Jadval</small><b>${esc(daysText(g))}${g.time ? " · " + esc(g.time) : ""}</b></div>
+          <div><small>Standart to'lov</small><b>${g.fee != null ? num(g.fee) + " so'm" : "Kiritilmagan"}</b></div>
           <div><small>Darslar</small><b>${passed.length} / ${planned.length} o'tildi</b></div>
           <div><small>Holat</small><b><span class="pill ${g.status === "active" ? "pill--done" : "pill--off"}">${GSTATUS[g.status]}</span></b></div>
         </div>
         <div class="prog" style="margin-top:16px"><i style="width:${p.pct}%"></i></div>
       </div>
-      <div class="seg tabs" id="gTabs">${[["att", "✅ Davomat olish"], ["students", `👥 O'quvchilar · ${studs.length}`], ["journal", "📒 Jurnal"]].map(([k, t]) => `<button data-t="${k}" class="${k === tab ? "is-active" : ""}">${t}</button>`).join("")}</div>
+      <div class="seg tabs" id="gTabs">${[["att", "✅ Davomat olish"], ["students", `👥 O'quvchilar · ${studs.length}`], ["journal", "📒 Jurnal"], ["payments", "💳 To'lovlar"]].map(([k, t]) => `<button data-t="${k}" class="${k === tab ? "is-active" : ""}">${t}</button>`).join("")}</div>
       <div id="gBody"></div>`;
     $("#gTabs").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) { state.gTab = b.dataset.t; viewGroup(id); } };
     $("#gEdit").onclick = () => groupModal({ group: g });
@@ -889,27 +963,82 @@
     if (tab === "students") {
       body.innerHTML = studs.length ? `<div class="card">
         <div class="card__head"><h3>O'quvchilar ro'yxati</h3><button class="btn btn--primary btn--sm" id="gAdd">+ O'quvchi qo'shish</button></div>
-        <div class="table-wrap"><table><thead><tr><th>#</th><th>Kod</th><th>Ism / telefon</th><th>Ota-ona</th><th>Qo'shilgan</th><th class="num">Davomat</th><th>Sertifikat</th><th></th></tr></thead><tbody>
-        ${studs.map((s, i) => { const pc = pctFor(s.id), ct = certBy[s.id]; return `<tr>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Kod</th><th>Ism / telefon</th><th>Ota-ona</th><th>To'lov tarifi</th><th>Qo'shilgan</th><th class="num">Davomat</th><th>Sertifikat</th><th></th></tr></thead><tbody>
+        ${studs.map((s, i) => {
+          const pc = pctFor(s.id), ct = certBy[s.id];
+          const feeVal = s.has_discount ? (s.custom_fee ?? 0) : (g.fee ?? 0);
+          return `<tr>
           <td class="muted">${i + 1}</td>
           <td><b class="mono">${esc(s.code)}</b></td>
           <td><b>${esc(s.full_name)}</b>${s.phone ? `<a class="sub" href="tel:${esc(s.phone.replace(/\s/g, ""))}">${esc(s.phone)}</a>` : ""}</td>
           <td>${s.parent_phone ? `<a href="tel:${esc(s.parent_phone.replace(/\s/g, ""))}">${esc(s.parent_phone)}</a>` : '<span class="muted">—</span>'}</td>
+          <td>${s.has_discount ? `<span class="pill pill--discount">Chegirmali</span><span class="sub">${num(feeVal)} so'm</span>` : `<span class="muted">Standart · ${num(feeVal)} so'm</span>`}</td>
           <td style="white-space:nowrap">${longDay(s.joined_at, { day: "numeric", month: "short", year: "numeric" })}</td>
           <td class="num">${pc == null ? '<span class="muted">—</span>' : `<span class="pct ${pc >= 85 ? "good" : "bad"}">${pc}%</span>`}</td>
           <td>${ct ? `<a href="#certs" class="pill ${CSTATUS[certState(ct)][1]}">${CSTATUS[certState(ct)][0]}</a>` : '<span class="muted">—</span>'}</td>
-          <td><div class="actions"><button class="icon-btn" data-sedit="${s.id}" title="Tahrirlash">✏️</button><button class="icon-btn del" data-rm="${s.id}" title="Guruhdan chiqarish">✕</button></div></td></tr>`; }).join("")}
+          <td><div class="actions"><button class="icon-btn" data-disc="${s.id}" title="Chegirma / to'lov summasi">🏷</button><button class="icon-btn" data-sedit="${s.id}" title="Tahrirlash">✏️</button><button class="icon-btn del" data-rm="${s.id}" title="Guruhdan chiqarish">✕</button></div></td></tr>`;
+        }).join("")}
         </tbody></table></div></div>` : noStuds;
       if ($("#gAdd")) $("#gAdd").onclick = openAdd;
       body.onclick = async (e) => {
         if (e.target.closest("#gAdd0")) return openAdd();
-        const ed = e.target.closest("[data-sedit]"), rm = e.target.closest("[data-rm]");
+        const dc = e.target.closest("[data-disc]"), ed = e.target.closest("[data-sedit]"), rm = e.target.closest("[data-rm]");
+        if (dc) {
+          const s = studs.find((x) => x.id === dc.dataset.disc);
+          return discountModal(s, g, () => viewGroup(id));
+        }
         if (ed) studentModal({ student: studs.find((s) => s.id === ed.dataset.sedit), onSaved: () => viewGroup(id) });
         if (rm) {
           const s = studs.find((x) => x.id === rm.dataset.rm);
           if (!(await confirmDlg(`${s.full_name} guruhdan chiqariladi va shu guruhdagi davomat belgilari o'chadi. O'quvchining o'zi ro'yxatda qoladi.`, "Ha, chiqarish"))) return;
           await q(sb.from("group_students").delete().eq("group_id", g.id).eq("student_id", s.id)); toast("Guruhdan chiqarildi"); viewGroup(id);
         }
+      };
+      return;
+    }
+
+    /* --- Guruh to'lovlari --- */
+    if (tab === "payments") {
+      if (!studs.length) { body.innerHTML = noStuds; body.onclick = (e) => { if (e.target.closest("#gAdd0")) openAdd(); }; return; }
+      const month = state.payMonth || currentMonth();
+      let payRows = [];
+      try {
+        payRows = await q(sb.from("payments").select("*").eq("group_id", g.id).eq("month", month));
+      } catch (err) {
+        body.innerHTML = `<div class="card empty"><b>To'lovlar jadvali topilmadi</b><p style="margin-top:6px">${esc(errText(err))}</p></div>`;
+        return;
+      }
+      const payByStu = Object.fromEntries((payRows || []).map((x) => [x.student_id, x]));
+      const items = studs.map((s) => buildPaymentItem({ group: g, student: s, membership: s, payment: payByStu[s.id], month }));
+      body.innerHTML = `<div class="card">
+        <div class="card__head">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <h3>Guruh to'lovlari — ${esc(fmtMonth(month))}</h3>
+            <input type="month" class="input" id="gpMonth" value="${esc(month)}" style="width:auto" />
+          </div>
+          <button class="btn btn--ghost btn--sm" id="gpXlsx">⬇ Excel (.xlsx)</button>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>O'quvchi</th><th>Tarif / Summa</th><th>To'langan</th><th>Holat</th><th>Qarz</th><th>To'lov berilgan sana</th><th>Bazaga kiritilgan sana</th><th></th></tr></thead><tbody>
+        ${items.map((it) => `<tr class="${it.hasDebt ? "debt-row" : ""}">
+          <td><b>${esc(it.student.full_name)}</b><span class="sub mono">${esc(it.student.code)}</span></td>
+          <td><b>${num(it.expected)} so'm</b><span class="sub">${it.hasDiscount ? '<span class="pill pill--discount" style="padding:2px 7px;font-size:11px">Chegirmali</span>' : "Standart"}</span></td>
+          <td><b>${it.payment ? num(it.paid) + " so'm" : "—"}</b></td>
+          <td><span class="pill ${PSTATUS[it.status][1]}">${PSTATUS[it.status][0]}</span></td>
+          <td>${it.hasDebt ? `<b style="color:#b84343">${num(it.debt)} so'm</b>${it.debtMonths ? `<span class="sub">${esc(it.debtMonths)}</span>` : ""}` : '<span class="muted">—</span>'}</td>
+          <td style="white-space:nowrap">${it.paidAt ? fmtDateDMY(it.paidAt) : '<span class="muted">—</span>'}</td>
+          <td style="white-space:nowrap">${it.enteredAt ? fmtDateDMY(it.enteredAt) : '<span class="muted">—</span>'}</td>
+          <td><div class="actions"><button class="btn btn--primary btn--sm" data-gpay="${it.student.id}">${it.payment ? "✏️ Tahrirlash" : "+ Kiritish"}</button></div></td>
+        </tr>`).join("")}
+        </tbody></table></div>
+      </div>`;
+      $("#gpMonth").onchange = (e) => { if (e.target.value) { state.payMonth = e.target.value; viewGroup(id); } };
+      $("#gpXlsx").onclick = () => exportPaymentsXLSX(`tolovlar-${g.name}-${month}.xlsx`, items);
+      body.onclick = (e) => {
+        const pb = e.target.closest("[data-gpay]");
+        if (!pb) return;
+        const s = studs.find((x) => x.id === pb.dataset.gpay);
+        if (!s) return;
+        paymentModal({ group: g, student: s, membership: s, month, existingPayment: payByStu[s.id], onSaved: () => viewGroup(id) });
       };
       return;
     }
@@ -1339,7 +1468,7 @@
             <h4>${esc(r.title)}</h4>
             <p style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(r.body || "")}</p>
           </div>
-          <div class="ent__foot"><span class="muted" style="font-size:12px">${r.video_url ? "Video bor" : r.image ? "Rasmli" : "Matnli"}</span><div class="actions"><button class="icon-btn" data-edit="${r.id}" title="Tahrirlash">✏️</button><button class="icon-btn del" data-del="${r.id}" title="O'chirish">🗑</button></div></div>
+          <div class="ent__foot"><span class="muted" style="font-size:12px">${r.video_url ? "Video bor" : r.image ? "Rasmli" : "Matnli"}</span><div class="actions"><button class="icon-btn" data-copynews="${r.id}" title="Havolani nusxalash">🔗</button><button class="icon-btn" data-edit="${r.id}" title="Tahrirlash">✏️</button><button class="icon-btn del" data-del="${r.id}" title="O'chirish">🗑</button></div></div>
         </div>`).join("")}</div>` : `<div class="empty"><b>Yangiliklar va e'lonlar yo'q</b>"+ Yangi e'lon / yangilik" tugmasi orqali qo'shing.</div>`;
     };
     draw();
@@ -1355,6 +1484,13 @@
       },
     });
     $("#nlist").onclick = async (e) => {
+      const cp = e.target.closest("[data-copynews]");
+      if (cp) {
+        const u = new URL("../?news=" + encodeURIComponent(cp.dataset.copynews) + "#yangiliklar", location.href).href;
+        try { await navigator.clipboard.writeText(u); toast("Yangilik havolasi nusxalandi"); }
+        catch (_) { toast(u); }
+        return;
+      }
       const ed = e.target.closest("[data-edit]"), dl = e.target.closest("[data-del]");
       if (ed) {
         const r = rows.find((x) => x.id === ed.dataset.edit);
@@ -1386,9 +1522,10 @@
     while (stats.length < 4) stats.push({ value: 0, suffix: "", label: "" });
     $("#view").innerHTML = `<form id="setForm" novalidate>
       <div class="card"><div class="card__head"><h3>Aloqa ma'lumotlari</h3></div>
-        <div class="grid2">${fieldHtml({ name: "phone", label: "Telefon" }, site.phone)}${fieldHtml({ name: "hours", label: "Ish vaqti" }, site.hours)}</div>
-        ${fieldHtml({ name: "address", label: "Manzil" }, site.address)}
+        <div class="grid3">${fieldHtml({ name: "phone", label: "Telefon 1" }, site.phone)}${fieldHtml({ name: "phone2", label: "Telefon 2 (pastki qism va aloqada)" }, site.phone2 || "")}${fieldHtml({ name: "hours", label: "Ish vaqti" }, site.hours)}</div>
+        <div class="grid2">${fieldHtml({ name: "address", label: "Manzil" }, site.address)}${fieldHtml({ name: "mapUrl", label: "Joylashuv (Google / Yandex Maps havolasi)", placeholder: "https://maps.google.com/..." }, site.mapUrl || "")}</div>
         <div class="grid3">${fieldHtml({ name: "googleForm", label: "Google Form havolasi" }, site.googleForm)}${fieldHtml({ name: "telegram", label: "Telegram havolasi" }, site.telegram)}${fieldHtml({ name: "instagram", label: "Instagram havolasi" }, site.instagram)}</div>
+        <div class="grid2">${fieldHtml({ name: "youtube", label: "YouTube havolasi" }, site.youtube || "")}${fieldHtml({ name: "facebook", label: "Facebook havolasi" }, site.facebook || "")}</div>
       </div>
       <div class="card"><div class="card__head"><h3>Bosh sahifadagi raqamlar</h3><span class="muted" style="font-size:13px">Saytdagi 4 ta statistika kartasi</span></div>
         ${stats.slice(0, 4).map((s, i) => `<div class="grid3">${fieldHtml({ name: `sv${i}`, label: `${i + 1}. Raqam`, type: "number" }, s.value)}${fieldHtml({ name: `ss${i}`, label: "Belgi (+, %)" }, s.suffix)}${fieldHtml({ name: `sl${i}`, label: "Izoh" }, s.label)}</div>`).join("")}
@@ -1406,7 +1543,7 @@
     </form>`;
     $("#setForm").addEventListener("submit", async (e) => {
       e.preventDefault(); const f = e.target.elements;
-      const siteV = { ...site }; ["phone", "hours", "address", "googleForm", "telegram", "instagram"].forEach((k) => (siteV[k] = f[k].value.trim()));
+      const siteV = { ...site }; ["phone", "phone2", "hours", "address", "mapUrl", "googleForm", "telegram", "instagram", "youtube", "facebook"].forEach((k) => (siteV[k] = f[k].value.trim()));
       const statsV = [0, 1, 2, 3].map((i) => ({ value: Number(f[`sv${i}`].value) || 0, suffix: f[`ss${i}`].value.trim(), label: f[`sl${i}`].value.trim() })).filter((s) => s.label);
       const now = new Date().toISOString();
       await q(sb.from("settings").upsert([{ key: "site", value: siteV, updated_at: now }, { key: "stats", value: statsV, updated_at: now }]));
@@ -1439,6 +1576,793 @@
         busy(false); btn.disabled = false;
       }
     });
+  }
+
+  /* ================= TO'LOVLAR, QARZDORLAR VA MOLIYAVIY HISOBOT ================= */
+  const PSTATUS = {
+    paid: ["To'liq to'ladi (berdi)", "pill--paid"],
+    unpaid: ["To'lamadi (bermadi)", "pill--unpaid"],
+    debtor: ["Qarzdor", "pill--debtor"],
+    no_debt: ["Qarzi yo'q", "pill--nodebt"],
+    unmarked: ["Belgilanmagan", "pill--unmarked"],
+  };
+
+  function buildPaymentItem({ group, student, membership, payment, month }) {
+    const c = courseOf(group.course_id);
+    const hasDiscount = payment ? Boolean(payment.has_discount) : Boolean(membership && membership.has_discount);
+    const stdFee = Number(group.fee || 0);
+    const customFee = membership && membership.custom_fee != null ? Number(membership.custom_fee) : null;
+    const expected = payment ? Number(payment.expected_amount || 0) : (hasDiscount ? (customFee ?? 0) : stdFee);
+    const paid = payment ? Number(payment.paid_amount || 0) : 0;
+    const status = payment ? payment.status : "unmarked";
+    const isSettled = status === "paid" || status === "no_debt";
+    const debt = isSettled ? 0 : Number((payment && payment.debt_amount) || 0);
+    const debtMonths = isSettled ? "" : String((payment && payment.debt_months) || "").trim();
+    const hasDebt = !isSettled && (status === "debtor" || debt > 0 || Boolean(debtMonths));
+    return {
+      group,
+      course: c,
+      student,
+      membership,
+      payment,
+      month: (payment && payment.month) || month,
+      hasDiscount,
+      expected,
+      paid,
+      status,
+      debt,
+      debtMonths,
+      hasDebt,
+      paidAt: payment ? payment.paid_at : null,
+      enteredAt: payment ? payment.entered_at : null,
+      note: payment ? payment.note : "",
+    };
+  }
+
+  function exportPaymentsXLSX(filename, items) {
+    const headers = [
+      "O'quvchi", "Guruh", "Fan", "Belgilangan summa (so'm)", "Chegirma holati",
+      "To'langan summa (so'm)", "To'lov holati", "Qarz summasi (so'm)",
+      "Qarzdor oylar", "To'lov berilgan sana", "Bazaga kiritilgan sana",
+    ];
+    const rows = items.map((it) => [
+      `${it.student.full_name} (${it.student.code || ""})`,
+      it.group ? it.group.name : "—",
+      it.course && it.course.title ? it.course.title : "—",
+      it.expected,
+      it.hasDiscount ? "Chegirmali" : "Oddiy (standart)",
+      it.payment ? it.paid : 0,
+      (PSTATUS[it.status] && PSTATUS[it.status][0]) || it.status,
+      it.debt,
+      it.debtMonths || "—",
+      it.paidAt ? fmtDateDMY(it.paidAt) : "—",
+      it.enteredAt ? fmtDateDMY(it.enteredAt) : "—",
+    ]);
+    return downloadXLSX(filename, [{ name: "To'lovlar", rows: [headers, ...rows] }]);
+  }
+
+  async function discountModal(student, group, onSaved) {
+    const stdFee = Number(group.fee || 0);
+    formModal({
+      title: `To'lov tarifi — ${student.full_name}`,
+      values: {
+        has_discount: Boolean(student.has_discount),
+        custom_fee: student.custom_fee != null ? student.custom_fee : stdFee,
+      },
+      fields: [
+        { type: "hint", label: `Guruh: ${group.name}. Standart guruh summasi: ${num(stdFee)} so'm. Chegirmali o'quvchi belgilansa, to'lov summasi admin tomonidan qo'lda kiritiladi.` },
+        { name: "has_discount", label: "Chegirmali o'quvchi", type: "check" },
+        { name: "custom_fee", label: "Chegirmali oylik summa (so'm)", type: "number", placeholder: "Masalan: 250000" },
+      ],
+      onOpen: (form) => {
+        const E = form.elements;
+        const sync = () => {
+          const on = E.has_discount.checked;
+          E.custom_fee.disabled = !on;
+          if (!on) E.custom_fee.value = stdFee;
+        };
+        E.has_discount.addEventListener("change", sync);
+        sync();
+      },
+      onSave: async (v) => {
+        const payload = {
+          has_discount: Boolean(v.has_discount),
+          custom_fee: v.has_discount ? Number(v.custom_fee || 0) : null,
+        };
+        await q(sb.from("group_students").update(payload).eq("group_id", group.id).eq("student_id", student.id));
+        toast("To'lov tarifi saqlandi");
+        onSaved && onSaved();
+      },
+    });
+  }
+
+  function recentMonthLabels(refMonth, count = 6) {
+    const [y0, m0] = String(refMonth || currentMonth()).split("-").map(Number);
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const d = new Date(y0, m0 - 1 - i, 1);
+      const ym = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      out.push(fmtMonth(ym));
+    }
+    return out;
+  }
+
+  async function paymentModal({ group, student, membership, month, existingPayment = null, onSaved } = {}) {
+    const c = courseOf(group.course_id);
+    const stdFee = Number(group.fee || 0);
+    const initDisc = existingPayment ? Boolean(existingPayment.has_discount) : Boolean(membership && membership.has_discount);
+    const initExpected = existingPayment
+      ? Number(existingPayment.expected_amount || 0)
+      : (initDisc ? Number((membership && membership.custom_fee) ?? 0) : stdFee);
+    const initStatus = existingPayment ? existingPayment.status : "paid";
+    const initPaid = existingPayment ? Number(existingPayment.paid_amount || 0) : "";
+    const initDebt = existingPayment ? Number(existingPayment.debt_amount || 0) : "";
+    const initDebtMonths = existingPayment ? (existingPayment.debt_months || "") : "";
+    const initPaidAt = existingPayment ? (existingPayment.paid_at || "") : ""; // Qo'lda tanlanadi — avtomatik qo'yilmaydi!
+    const enteredAtText = existingPayment ? fmtDateDMY(existingPayment.entered_at) : `${fmtDateDMY(today())} (avtomatik yoziladi)`;
+    const monthChips = recentMonthLabels(month, 6);
+
+    openModal(`<h3>To'lovni kiritish — ${esc(student.full_name)}</h3>
+      <div class="pay-box">
+        <div><b>Guruh:</b> ${esc(group.name)} · <b>Fan:</b> ${esc(c.title || "—")} · <b>Oy:</b> ${esc(fmtMonth(month))}</div>
+        <div style="margin-top:4px;color:var(--muted);font-size:12.5px">Guruh standart summasi: <b>${num(stdFee)} so'm</b> · Bazaga kiritilgan sana: <b>${esc(enteredAtText)}</b></div>
+      </div>
+      <form id="payForm" novalidate>
+        <label class="field field--check"><input type="checkbox" name="has_discount" ${initDisc ? "checked" : ""} /> Chegirmali o'quvchi (to'lov summasini qo'lda kiritish)</label>
+        <div class="grid2">
+          <label class="field"><span>Belgilangan aniq summa (so'm)</span><input type="number" name="expected_amount" min="0" value="${esc(initExpected)}" required /><small id="expHint"></small></label>
+          <label class="field"><span>To'lov holati</span><select name="status">
+            <option value="paid" ${initStatus === "paid" ? "selected" : ""}>To'liq to'ladi (berdi)</option>
+            <option value="unpaid" ${initStatus === "unpaid" ? "selected" : ""}>To'lamadi (bermadi)</option>
+            <option value="debtor" ${initStatus === "debtor" ? "selected" : ""}>Qarzdor</option>
+            <option value="no_debt" ${initStatus === "no_debt" ? "selected" : ""}>Qarzi yo'q</option>
+          </select></label>
+        </div>
+        <div class="grid2">
+          <label class="field"><span>Qancha to'lagani (so'm)</span><input type="number" name="paid_amount" min="0" value="${esc(initPaid)}" placeholder="0" /></label>
+          <label class="field"><span>O'quvchi to'lov bergan sana (kun, oy, yil)</span><input type="date" name="paid_at" value="${esc(initPaidAt)}" /><small>Admin tomonidan qo'lda belgilanadi (avtomatik qo'yilmaydi)</small></label>
+        </div>
+        <div id="debtBox" class="pay-box" style="background:#fff9f9;border-color:#f5dada">
+          <div class="grid2">
+            <label class="field" style="margin-bottom:6px"><span>Qarzdorlik summasi (so'm)</span><input type="number" name="debt_amount" min="0" value="${esc(initDebt)}" placeholder="Masalan: 150000" /></label>
+            <label class="field" style="margin-bottom:6px"><span>Qaysi oy(lar) uchun qarzdorlik</span><input type="text" name="debt_months" value="${esc(initDebtMonths)}" placeholder="Masalan: Dekabr 2026" /></label>
+          </div>
+          <div class="month-chips" id="mChips">${monthChips.map((m) => `<button type="button" class="month-chip" data-mchip="${esc(m)}">${esc(m)}</button>`).join("")}</div>
+          <small style="display:block;color:var(--muted);font-size:12px;margin-top:8px">Eslatma: Sababli dars qoldirilganda to'langan summa belgilangan summadan kam bo'lishi mumkin — «To'liq to'ladi» yoki «Qarzi yo'q» belgilansa, qolgan farq avtomatik qarz bo'lib qolmaydi.</small>
+        </div>
+        <label class="field"><span>Izoh (ixtiyoriy)</span><textarea name="note" rows="2" placeholder="Masalan: 2 ta sababli dars ayirildi">${esc(existingPayment ? (existingPayment.note || "") : "")}</textarea></label>
+        <div class="modal__foot"><button type="button" class="btn btn--ghost" data-close>Bekor qilish</button><button class="btn btn--primary" type="submit">Saqlash</button></div>
+      </form>`);
+
+    const form = $("#payForm"), E = form.elements;
+    const syncDisc = () => {
+      const disc = E.has_discount.checked;
+      E.expected_amount.readOnly = !disc;
+      if (!disc) {
+        E.expected_amount.value = stdFee;
+        $("#expHint").textContent = "Oddiy o'quvchi — guruh standart summasi avtomatik qo'yildi";
+      } else {
+        $("#expHint").textContent = "Chegirmali o'quvchi — summani qo'lda kiriting";
+      }
+    };
+    const syncStatus = () => {
+      const st = E.status.value;
+      const settled = st === "paid" || st === "no_debt";
+      $("#debtBox").style.opacity = settled ? "0.45" : "1";
+      E.debt_amount.disabled = settled;
+      E.debt_months.disabled = settled;
+      $$("[data-mchip]", form).forEach((b) => (b.disabled = settled));
+      if (settled) {
+        E.debt_amount.value = "";
+        E.debt_months.value = "";
+      }
+    };
+    const syncChips = () => {
+      const cur = E.debt_months.value.split(",").map((s) => s.trim()).filter(Boolean);
+      $$("[data-mchip]", form).forEach((b) => b.classList.toggle("is-on", cur.includes(b.dataset.mchip)));
+    };
+    E.has_discount.addEventListener("change", syncDisc);
+    E.status.addEventListener("change", syncStatus);
+    E.debt_months.addEventListener("input", syncChips);
+    $("#mChips").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-mchip]");
+      if (!b || b.disabled) return;
+      const lbl = b.dataset.mchip;
+      const cur = E.debt_months.value.split(",").map((s) => s.trim()).filter(Boolean);
+      const idx = cur.indexOf(lbl);
+      if (idx >= 0) cur.splice(idx, 1); else cur.push(lbl);
+      E.debt_months.value = cur.join(", ");
+      syncChips();
+    });
+    syncDisc();
+    syncStatus();
+    syncChips();
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const hasDiscount = E.has_discount.checked;
+      const expected = Math.max(0, Number(E.expected_amount.value || 0));
+      let status = E.status.value;
+      const paid = Math.max(0, Number(E.paid_amount.value || 0));
+      const paidAt = E.paid_at.value ? E.paid_at.value : null;
+      const settled = status === "paid" || status === "no_debt";
+      const debtAmount = settled ? 0 : Math.max(0, Number(E.debt_amount.value || 0));
+      const debtMonths = settled ? null : (E.debt_months.value.trim() || null);
+
+      if ((status === "paid" || paid > 0) && !paidAt) {
+        toast("O'quvchi to'lov bergan sanani (kun, oy, yil) qo'lda belgilang", true);
+        E.paid_at.focus();
+        return;
+      }
+      if (status === "debtor" && debtAmount <= 0 && !debtMonths) {
+        toast("Qarzdorlik summasi yoki qarzdor oylarni kiriting", true);
+        E.debt_amount.focus();
+        return;
+      }
+
+      const btn = $("button[type=submit]", form);
+      btn.disabled = true;
+      try {
+        await q(sb.from("group_students").update({
+          has_discount: hasDiscount,
+          custom_fee: hasDiscount ? expected : null,
+        }).eq("group_id", group.id).eq("student_id", student.id));
+
+        const payload = {
+          group_id: group.id,
+          student_id: student.id,
+          month,
+          expected_amount: expected,
+          has_discount: hasDiscount,
+          paid_amount: paid,
+          status,
+          debt_amount: debtAmount,
+          debt_months: debtMonths,
+          paid_at: paidAt,
+          entered_at: existingPayment && existingPayment.entered_at ? existingPayment.entered_at : today(),
+          note: E.note.value.trim() || null,
+          updated_at: new Date().toISOString(),
+        };
+        await q(sb.from("payments").upsert(payload, { onConflict: "group_id,student_id,month" }));
+        toast("To'lov ma'lumotlari saqlandi");
+        closeModal();
+        updateDebtorsCount();
+        onSaved && onSaved();
+      } catch (_) {
+        /* xato toastda ko'rsatildi */
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  async function debtorDetailModal(item, allStudentPayments, onEdit) {
+    const history = (allStudentPayments || []).filter((p) => p.student_id === item.student.id && (!item.group || p.group_id === item.group.id))
+      .sort((a, b) => String(b.month).localeCompare(String(a.month)));
+    openModal(`<h3>${esc(item.student.full_name)} — To'lov va qarzdorlik</h3>
+      <div class="detail-grid">
+        <div class="detail-box"><small>O'quvchi kodi</small><b class="mono">${esc(item.student.code || "—")}</b></div>
+        <div class="detail-box"><small>Telefon</small><b>${item.student.phone ? esc(item.student.phone) : "—"}</b></div>
+        <div class="detail-box"><small>Guruh / Fan</small><b>${esc(item.group ? item.group.name : "—")} · ${esc(item.course && item.course.title ? item.course.title : "—")}</b></div>
+        <div class="detail-box"><small>Belgilangan summa</small><b>${num(item.expected)} so'm ${item.hasDiscount ? "(Chegirmali)" : "(Standart)"}</b></div>
+        <div class="detail-box ${item.hasDebt ? "is-danger" : "is-ok"}"><small>Qarzdorlik summasi</small><b>${item.hasDebt ? num(item.debt) + " so'm" : "Qarzi yo'q"}</b></div>
+        <div class="detail-box ${item.hasDebt ? "is-danger" : ""}"><small>Qarzdor oylar</small><b>${esc(item.debtMonths || (item.status === "unmarked" ? fmtMonth(item.month) + " (belgilanmagan)" : "—"))}</b></div>
+        <div class="detail-box"><small>O'quvchi to'lov bergan sana</small><b>${item.paidAt ? fmtDateDMY(item.paidAt) : "—"}</b></div>
+        <div class="detail-box"><small>Bazaga kiritilgan sana</small><b>${item.enteredAt ? fmtDateDMY(item.enteredAt) : "—"}</b></div>
+      </div>
+      ${item.note ? `<div class="pay-box"><b>Izoh:</b> ${esc(item.note)}</div>` : ""}
+      <h4 style="margin:14px 0 10px;font-size:15px">Barcha oylar bo'yicha to'lovlar tarixi</h4>
+      <div class="table-wrap" style="max-height:40vh;overflow-y:auto">
+        <table><thead><tr><th>Oy</th><th>Belgilangan</th><th>To'langan</th><th>Holat</th><th>Qarz</th><th>To'lov sanasi</th><th>Kiritilgan sana</th></tr></thead>
+        <tbody>${history.length ? history.map((h) => {
+          const settled = h.status === "paid" || h.status === "no_debt";
+          const dVal = settled ? 0 : Number(h.debt_amount || 0);
+          return `<tr>
+            <td><b>${esc(fmtMonth(h.month))}</b></td>
+            <td>${num(h.expected_amount)} so'm</td>
+            <td><b>${num(h.paid_amount)} so'm</b></td>
+            <td><span class="pill ${PSTATUS[h.status][1]}">${PSTATUS[h.status][0]}</span></td>
+            <td>${dVal > 0 ? `<b style="color:#b84343">${num(dVal)} so'm</b>${h.debt_months ? `<span class="sub">${esc(h.debt_months)}</span>` : ""}` : "—"}</td>
+            <td>${h.paid_at ? fmtDateDMY(h.paid_at) : "—"}</td>
+            <td>${h.entered_at ? fmtDateDMY(h.entered_at) : "—"}</td>
+          </tr>`;
+        }).join("") : `<tr><td colspan="7"><div class="empty" style="padding:20px">Hali to'lov yozuvlari kiritilmagan</div></td></tr>`}</tbody></table>
+      </div>
+      <div class="modal__foot">
+        <button class="btn btn--ghost" data-close>Yopish</button>
+        <button class="btn btn--primary" id="dmEdit">💳 To'lovni kiritish / tahrirlash</button>
+      </div>`, true);
+    $("#dmEdit").onclick = () => { closeModal(); onEdit && onEdit(); };
+  }
+
+  async function loadPaymentDataset() {
+    if (!state.courses.length) await loadCourses();
+    const [groups, memberships, payments] = await Promise.all([
+      q(sb.from("groups").select("*").order("start_date", { ascending: false })),
+      fetchAll(() => sb.from("group_students").select("*, students(*)")),
+      fetchAll(() => sb.from("payments").select("*").order("month", { ascending: false })),
+    ]);
+    return { groups, memberships, payments };
+  }
+
+  /* ================= TO'LOVLAR MENYUSI ================= */
+  async function viewPayments() {
+    const { groups, memberships, payments } = await loadPaymentDataset();
+    const month = state.payMonth || currentMonth();
+    const gMap = Object.fromEntries(groups.map((g) => [g.id, g]));
+    const payMap = new Map(payments.filter((p) => p.month === month).map((p) => [`${p.group_id}|${p.student_id}`, p]));
+    const allItems = memberships.filter((m) => m.students && gMap[m.group_id]).map((m) => {
+      const g = gMap[m.group_id];
+      return buildPaymentItem({ group: g, student: m.students, membership: m, payment: payMap.get(`${g.id}|${m.student_id}`), month });
+    }).sort((a, b) => a.student.full_name.localeCompare(b.student.full_name));
+
+    actions(`<input type="month" class="input" id="pMonth" value="${esc(month)}" style="width:auto" /><button class="btn btn--ghost" id="pXlsx">⬇ Excel (.xlsx)</button>`);
+    $("#view").innerHTML = `<div class="card">
+      <div class="toolbar">
+        <input class="input" id="pq" placeholder="🔍 O'quvchi, kod yoki guruh" />
+        <select class="input" id="pg"><option value="">Barcha guruhlar</option>${groups.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select>
+        <select class="input" id="pc"><option value="">Barcha fanlar</option>${state.courses.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("")}</select>
+        <select class="input" id="ps">
+          <option value="">Barcha holatlar</option>
+          <option value="unmarked">Belgilanmagan</option>
+          <option value="paid">To'liq to'ladi (berdi)</option>
+          <option value="unpaid">To'lamadi (bermadi)</option>
+          <option value="debtor">Qarzdor</option>
+          <option value="no_debt">Qarzi yo'q</option>
+        </select>
+        <span class="muted" id="pCount" style="margin-left:auto;font-size:13px;font-weight:700"></span>
+      </div>
+      <div class="table-wrap"><table><thead><tr><th>O'quvchi</th><th>Guruh / Fan</th><th>Belgilangan summa</th><th>To'langan</th><th>Holat</th><th>Qarz</th><th>To'lov sanasi</th><th>Kiritilgan sana</th><th></th></tr></thead><tbody id="ptb"></tbody></table></div>
+    </div>`;
+
+    let shown = [];
+    const draw = () => {
+      const qv = $("#pq").value.trim().toLowerCase(), gv = $("#pg").value, cv = $("#pc").value, sv = $("#ps").value;
+      shown = allItems.filter((it) => (!gv || it.group.id === gv) && (!cv || it.group.course_id === cv) && (!sv || it.status === sv) && (!qv || `${it.student.full_name} ${it.student.code} ${it.group.name}`.toLowerCase().includes(qv)));
+      $("#pCount").textContent = `${shown.length} ta`;
+      $("#ptb").innerHTML = shown.length ? shown.map((it, idx) => `<tr class="${it.hasDebt ? "debt-row" : ""}">
+        <td><b>${esc(it.student.full_name)}</b><span class="sub mono">${esc(it.student.code || "")}</span></td>
+        <td><a class="link" href="#group/${it.group.id}">${esc(it.group.name)}</a><span class="sub">${esc(it.course && it.course.title ? it.course.title : "—")}</span></td>
+        <td><b>${num(it.expected)} so'm</b><span class="sub">${it.hasDiscount ? '<span class="pill pill--discount" style="padding:2px 7px;font-size:11px">Chegirmali</span>' : "Oddiy (standart)"}</span></td>
+        <td><b>${it.payment ? num(it.paid) + " so'm" : "—"}</b></td>
+        <td><span class="pill ${PSTATUS[it.status][1]}">${PSTATUS[it.status][0]}</span></td>
+        <td>${it.hasDebt ? `<b style="color:#b84343">${num(it.debt)} so'm</b>${it.debtMonths ? `<span class="sub">${esc(it.debtMonths)}</span>` : ""}` : '<span class="muted">—</span>'}</td>
+        <td style="white-space:nowrap">${it.paidAt ? fmtDateDMY(it.paidAt) : '<span class="muted">—</span>'}</td>
+        <td style="white-space:nowrap">${it.enteredAt ? fmtDateDMY(it.enteredAt) : '<span class="muted">—</span>'}</td>
+        <td><div class="actions"><button class="icon-btn" data-pdet="${idx}" title="Batafsil">👁</button><button class="btn btn--primary btn--sm" data-pedit="${idx}">${it.payment ? "✏️" : "+ To'lov"}</button></div></td>
+      </tr>`).join("") : `<tr><td colspan="9"><div class="empty"><b>Yozuvlar topilmadi</b>Guruhlarga o'quvchi biriktirilgach to'lovlar shu yerda ko'rinadi.</div></td></tr>`;
+    };
+    draw();
+    $("#pMonth").onchange = (e) => { if (e.target.value) { state.payMonth = e.target.value; viewPayments(); } };
+    ["#pq", "#pg", "#pc", "#ps"].forEach((s) => $(s).addEventListener("input", draw));
+    $("#pXlsx").onclick = () => exportPaymentsXLSX(`tolovlar-${month}.xlsx`, shown);
+    $("#ptb").onclick = (e) => {
+      const ed = e.target.closest("[data-pedit]"), dt = e.target.closest("[data-pdet]");
+      if (ed) {
+        const it = shown[+ed.dataset.pedit];
+        if (it) paymentModal({ group: it.group, student: it.student, membership: it.membership, month, existingPayment: it.payment, onSaved: viewPayments });
+      }
+      if (dt) {
+        const it = shown[+dt.dataset.pdet];
+        if (it) debtorDetailModal(it, payments, () => paymentModal({ group: it.group, student: it.student, membership: it.membership, month, existingPayment: it.payment, onSaved: viewPayments }));
+      }
+    };
+  }
+
+  /* ================= QARZDORLAR MENYUSI ================= */
+  async function viewDebtors() {
+    const { groups, memberships, payments } = await loadPaymentDataset();
+    const month = state.debtMonth || currentMonth();
+    const gMap = Object.fromEntries(groups.map((g) => [g.id, g]));
+    const mMap = new Map(memberships.map((m) => [`${m.group_id}|${m.student_id}`, m]));
+    const payByMonth = new Map(payments.filter((p) => p.month === month).map((p) => [`${p.group_id}|${p.student_id}`, p]));
+
+    // 1. Barcha oylar bo'yicha aniq qarzdorlar (doimo ko'rinib turadi)
+    const activeDebtorItems = [];
+    const debtorKeys = new Set();
+    for (const p of payments) {
+      const settled = p.status === "paid" || p.status === "no_debt";
+      const isDebtor = !settled && (p.status === "debtor" || Number(p.debt_amount || 0) > 0 || Boolean(String(p.debt_months || "").trim()));
+      if (!isDebtor) continue;
+      const g = gMap[p.group_id], m = mMap.get(`${p.group_id}|${p.student_id}`);
+      if (!g || !m || !m.students) continue;
+      activeDebtorItems.push(buildPaymentItem({ group: g, student: m.students, membership: m, payment: p, month: p.month }));
+      if (p.month === month) debtorKeys.add(`${p.group_id}|${p.student_id}`);
+    }
+
+    // 2. Tanlangan oyda hali belgilanmagan yoki to'lamagan guruh o'quvchilari
+    const currentMonthItems = [];
+    for (const m of memberships) {
+      const g = gMap[m.group_id];
+      if (!g || !m.students) continue;
+      const key = `${g.id}|${m.student_id}`;
+      const p = payByMonth.get(key);
+      const it = buildPaymentItem({ group: g, student: m.students, membership: m, payment: p, month });
+      if (!debtorKeys.has(key)) currentMonthItems.push(it);
+    }
+
+    const totalDebtSum = activeDebtorItems.reduce((a, b) => a + b.debt, 0);
+    const unmarkedCount = currentMonthItems.filter((x) => x.status === "unmarked").length;
+    const unpaidCount = currentMonthItems.filter((x) => x.status === "unpaid").length;
+
+    actions(`<input type="month" class="input" id="dMonth" value="${esc(month)}" style="width:auto" /><button class="btn btn--ghost" id="dXlsx">⬇ Excel (.xlsx)</button>`);
+    $("#view").innerHTML = `
+      <div class="fin-kpis" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi" style="--k:var(--red-soft)"><small>Jami qarzdorlar (barcha oylar)</small><b style="color:#b84343">${activeDebtorItems.length} ta</b><em class="down">Jami qarz: ${num(totalDebtSum)} so'm</em></div>
+        <div class="kpi" style="--k:var(--amber-soft)"><small>${esc(fmtMonth(month))} — belgilanmaganlar</small><b>${unmarkedCount} ta</b><em class="flat">To'lov holati kutilmoqda</em></div>
+        <div class="kpi" style="--k:var(--sky-soft)"><small>${esc(fmtMonth(month))} — to'lamaganlar</small><b>${unpaidCount} ta</b><em class="flat">To'lamadi (bermadi)</em></div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input class="input" id="dq" placeholder="🔍 O'quvchi, kod, guruh yoki oy" />
+          <select class="input" id="dm">
+            <option value="need_action">Qarzdor va belgilanmaganlar</option>
+            <option value="debtors">Faqat aniq qarzdorlar</option>
+            <option value="unmarked">Belgilanmaganlar (${esc(fmtMonth(month))})</option>
+            <option value="unpaid">To'lamaganlar (${esc(fmtMonth(month))})</option>
+            <option value="all">Barcha guruh va o'quvchilar</option>
+          </select>
+          <select class="input" id="dg"><option value="">Barcha guruhlar</option>${groups.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select>
+          <select class="input" id="dc"><option value="">Barcha fanlar</option>${state.courses.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("")}</select>
+          <span class="muted" id="dCount" style="margin-left:auto;font-size:13px;font-weight:700"></span>
+        </div>
+        <p class="muted" style="font-size:12.5px;margin:-6px 0 12px">Batafsil ma'lumot (to'lov sanasi, bazaga kiritilgan sana va tarix) uchun qator ustiga bosing.</p>
+        <div class="table-wrap"><table><thead><tr><th>O'quvchi</th><th>Fan / Kurs · Guruh</th><th>Holat</th><th>Qarz summasi</th><th>Qarzdor oylar</th><th></th></tr></thead><tbody id="dtb"></tbody></table></div>
+      </div>`;
+
+    let shown = [];
+    const draw = () => {
+      const qv = $("#dq").value.trim().toLowerCase(), mode = $("#dm").value, gv = $("#dg").value, cv = $("#dc").value;
+      let base = [];
+      if (mode === "debtors") base = activeDebtorItems;
+      else if (mode === "unmarked") base = currentMonthItems.filter((x) => x.status === "unmarked");
+      else if (mode === "unpaid") base = currentMonthItems.filter((x) => x.status === "unpaid");
+      else if (mode === "all") base = [...activeDebtorItems, ...currentMonthItems];
+      else base = [...activeDebtorItems, ...currentMonthItems.filter((x) => x.status === "unmarked" || x.status === "unpaid")];
+
+      shown = base.filter((it) => (!gv || it.group.id === gv) && (!cv || it.group.course_id === cv) && (!qv || `${it.student.full_name} ${it.student.code} ${it.group.name} ${it.course && it.course.title || ""} ${it.debtMonths} ${fmtMonth(it.month)}`.toLowerCase().includes(qv)));
+      $("#dCount").textContent = `${shown.length} ta`;
+      $("#dtb").innerHTML = shown.length ? shown.map((it, idx) => `<tr class="${it.hasDebt ? "debt-row" : ""}" data-drow="${idx}" style="cursor:pointer">
+        <td><b>${esc(it.student.full_name)}</b><span class="sub mono">${esc(it.student.code || "")}</span></td>
+        <td><b>${esc(it.course && it.course.title ? it.course.title : "—")}</b><span class="sub">${esc(it.group.name)}</span></td>
+        <td><span class="pill ${PSTATUS[it.status][1]}">${PSTATUS[it.status][0]}</span></td>
+        <td>${it.hasDebt ? `<b style="color:#b84343">${num(it.debt)} so'm</b>` : '<span class="muted">—</span>'}</td>
+        <td>${it.debtMonths ? `<b>${esc(it.debtMonths)}</b>` : `<span class="muted">${esc(fmtMonth(it.month))}</span>`}</td>
+        <td><div class="actions"><button class="btn btn--primary btn--sm" data-dedit="${idx}">${it.payment ? "✏️ To'lov" : "+ Belgilash"}</button></div></td>
+      </tr>`).join("") : `<tr><td colspan="6"><div class="empty"><b>Ro'yxat bo'sh</b>Tanlangan filtr bo'yicha qarzdor yoki belgilanmagan o'quvchilar yo'q.</div></td></tr>`;
+    };
+    draw();
+    $("#dMonth").onchange = (e) => { if (e.target.value) { state.debtMonth = e.target.value; viewDebtors(); } };
+    ["#dq", "#dm", "#dg", "#dc"].forEach((s) => $(s).addEventListener("input", draw));
+    $("#dXlsx").onclick = () => exportPaymentsXLSX(`qarzdorlar-${month}.xlsx`, shown);
+    $("#dtb").onclick = (e) => {
+      const ed = e.target.closest("[data-dedit]");
+      if (ed) {
+        const it = shown[+ed.dataset.dedit];
+        if (it) paymentModal({ group: it.group, student: it.student, membership: it.membership, month: it.month, existingPayment: it.payment, onSaved: viewDebtors });
+        return;
+      }
+      const row = e.target.closest("[data-drow]");
+      if (row) {
+        const it = shown[+row.dataset.drow];
+        if (it) debtorDetailModal(it, payments, () => paymentModal({ group: it.group, student: it.student, membership: it.membership, month: it.month, existingPayment: it.payment, onSaved: viewDebtors }));
+      }
+    };
+  }
+
+  /* ================= MOLIYAVIY HISOBOT ================= */
+  async function viewFinance() {
+    const { groups, memberships, payments } = await loadPaymentDataset();
+    const month = state.finMonth || currentMonth();
+    const year = month.slice(0, 4);
+    const janMonth = `${year}-01`;
+    const gMap = Object.fromEntries(groups.map((g) => [g.id, g]));
+    const sMap = Object.fromEntries(memberships.filter((m) => m.students).map((m) => [m.student_id, m.students]));
+
+    const debtOf = (p) => (p.status === "paid" || p.status === "no_debt") ? 0 : Number(p.debt_amount || 0);
+    const monthRows = payments.filter((p) => p.month === month);
+    const ytdRows = payments.filter((p) => p.month >= janMonth && p.month <= month);
+
+    const mIncome = monthRows.reduce((a, p) => a + Number(p.paid_amount || 0), 0);
+    const mDebt = monthRows.reduce((a, p) => a + debtOf(p), 0);
+    const yIncome = ytdRows.reduce((a, p) => a + Number(p.paid_amount || 0), 0);
+    const yDebt = ytdRows.reduce((a, p) => a + debtOf(p), 0);
+
+    const endM = Number(month.slice(5, 7));
+    const monthlySummary = [];
+    for (let i = 1; i <= endM; i++) {
+      const ym = `${year}-${String(i).padStart(2, "0")}`;
+      const list = ytdRows.filter((p) => p.month === ym);
+      monthlySummary.push({
+        ym,
+        label: fmtMonth(ym),
+        income: list.reduce((a, p) => a + Number(p.paid_amount || 0), 0),
+        debt: list.reduce((a, p) => a + debtOf(p), 0),
+        count: list.length,
+        debtors: list.filter((p) => debtOf(p) > 0 || p.status === "debtor").length,
+      });
+    }
+
+    const byGroup = new Map();
+    for (const p of monthRows) {
+      const g = gMap[p.group_id];
+      const key = p.group_id || "other";
+      if (!byGroup.has(key)) byGroup.set(key, { name: g ? g.name : "Noma'lum guruh", course: g ? courseName(g.course_id) : "—", income: 0, debt: 0, count: 0 });
+      const row = byGroup.get(key);
+      row.income += Number(p.paid_amount || 0);
+      row.debt += debtOf(p);
+      row.count += 1;
+    }
+
+    actions(`<input type="month" class="input" id="fMonth" value="${esc(month)}" style="width:auto" /><button class="btn btn--primary" id="fXlsx">⬇ Excel (.xlsx)</button>`);
+    $("#view").innerHTML = `
+      <div class="fin-kpis">
+        <div class="kpi" style="--k:var(--em-soft)"><small>${esc(fmtMonth(month))} — Jami tushum</small><b style="color:var(--em-dark)">${num(mIncome)} so'm</b><em class="flat">${monthRows.length} ta to'lov yozuvi</em></div>
+        <div class="kpi" style="--k:var(--red-soft)"><small>${esc(fmtMonth(month))} — Jami qarz</small><b style="color:#b84343">${num(mDebt)} so'm</b><em class="flat">Berilmagan (qarzdor) summa</em></div>
+        <div class="kpi" style="--k:var(--sky-soft)"><small>${esc(year)}-yil boshidan (${esc(fmtMonth(janMonth))} — ${esc(fmtMonth(month))}) jami tushum</small><b style="color:#1b6ca8">${num(yIncome)} so'm</b><em class="up">${ytdRows.length} ta jami yozuv</em></div>
+        <div class="kpi" style="--k:var(--amber-soft)"><small>${esc(year)}-yil boshidan shu oygacha jami qarz</small><b style="color:#9a5b0c">${num(yDebt)} so'm</b><em class="flat">Davr bo'yicha jami qarz</em></div>
+      </div>
+      <div class="split">
+        <div class="card">
+          <div class="card__head"><h3>${esc(year)}-yil oylari kesimida (Yanvar — ${esc(fmtMonth(month))})</h3></div>
+          <div class="table-wrap"><table><thead><tr><th>Oy</th><th class="num">Jami tushum</th><th class="num">Jami qarz</th><th class="num">Yozuvlar</th></tr></thead>
+          <tbody>${monthlySummary.map((m) => `<tr style="${m.ym === month ? "background:var(--em-soft)" : ""}">
+            <td><b>${esc(m.label)}</b></td>
+            <td class="num"><b style="color:var(--em-dark)">${num(m.income)} so'm</b></td>
+            <td class="num">${m.debt ? `<b style="color:#b84343">${num(m.debt)} so'm</b>` : "0 so'm"}</td>
+            <td class="num">${m.count}</td>
+          </tr>`).join("")}
+          <tr style="border-top:2px solid var(--line);font-weight:800">
+            <td>JAMI (Yil boshidan)</td>
+            <td class="num" style="color:var(--em-dark)">${num(yIncome)} so'm</td>
+            <td class="num" style="color:#b84343">${num(yDebt)} so'm</td>
+            <td class="num">${ytdRows.length}</td>
+          </tr></tbody></table></div>
+        </div>
+        <div class="card">
+          <div class="card__head"><h3>${esc(fmtMonth(month))} — Guruhlar kesimida</h3></div>
+          <div class="table-wrap"><table><thead><tr><th>Guruh / Fan</th><th class="num">Tushum</th><th class="num">Qarz</th><th class="num">Yozuvlar</th></tr></thead>
+          <tbody>${byGroup.size ? [...byGroup.values()].map((r) => `<tr>
+            <td><b>${esc(r.name)}</b><span class="sub">${esc(r.course)}</span></td>
+            <td class="num"><b style="color:var(--em-dark)">${num(r.income)} so'm</b></td>
+            <td class="num">${r.debt ? `<b style="color:#b84343">${num(r.debt)} so'm</b>` : "0 so'm"}</td>
+            <td class="num">${r.count}</td>
+          </tr>`).join("") : `<tr><td colspan="4"><div class="empty">Bu oy uchun to'lovlar kiritilmagan</div></td></tr>`}</tbody></table></div>
+        </div>
+      </div>`;
+
+    $("#fMonth").onchange = (e) => { if (e.target.value) { state.finMonth = e.target.value; viewFinance(); } };
+    $("#fXlsx").onclick = () => {
+      const summarySheet = {
+        name: "Umumiy hisobot",
+        rows: [
+          ["Ko'rsatkich", "Summa (so'm)", "Izoh"],
+          [`${fmtMonth(month)} — Jami tushum`, mIncome, `${monthRows.length} ta yozuv`],
+          [`${fmtMonth(month)} — Jami qarz`, mDebt, "Tanlangan oy bo'yicha qarz"],
+          [`Yil boshidan (${fmtMonth(janMonth)} — ${fmtMonth(month)}) jami tushum`, yIncome, `${ytdRows.length} ta yozuv`],
+          [`Yil boshidan (${fmtMonth(janMonth)} — ${fmtMonth(month)}) jami qarz`, yDebt, "Davr bo'yicha jami qarz"],
+        ],
+      };
+      const monthsSheet = {
+        name: "Oylar kesimida",
+        rows: [
+          ["Oy", "Jami tushum (so'm)", "Jami qarz (so'm)", "Yozuvlar soni", "Qarzdorlar soni"],
+          ...monthlySummary.map((m) => [m.label, m.income, m.debt, m.count, m.debtors]),
+          ["JAMI (Yil boshidan)", yIncome, yDebt, ytdRows.length, ""],
+        ],
+      };
+      const detailSheet = {
+        name: "Tanlangan oy to'lovlari",
+        rows: [
+          ["O'quvchi", "Guruh", "Fan", "Belgilangan summa", "Chegirma holati", "To'langan summa", "Holat", "Qarz summasi", "Qarzdor oylar", "To'lov berilgan sana", "Bazaga kiritilgan sana"],
+          ...monthRows.map((p) => {
+            const g = gMap[p.group_id];
+            const st = sMap[p.student_id];
+            return [
+              st ? `${st.full_name} (${st.code})` : p.student_id,
+              g ? g.name : "—",
+              g ? courseName(g.course_id) : "—",
+              Number(p.expected_amount || 0),
+              p.has_discount ? "Chegirmali" : "Oddiy",
+              Number(p.paid_amount || 0),
+              (PSTATUS[p.status] && PSTATUS[p.status][0]) || p.status,
+              debtOf(p),
+              p.debt_months || "—",
+              p.paid_at ? fmtDateDMY(p.paid_at) : "—",
+              p.entered_at ? fmtDateDMY(p.entered_at) : "—",
+            ];
+          }),
+        ],
+      };
+      downloadXLSX(`moliyaviy-hisobot-${month}.xlsx`, [summarySheet, monthsSheet, detailSheet]);
+    };
+  }
+
+  /* ================= USTOZLAR KABINETI (LOGIN VA PAROLLAR) ================= */
+  async function viewTeacherAccounts() {
+    await Promise.all([loadCourses(), loadTeachers()]);
+    let accounts = [];
+    try {
+      accounts = await q(sb.rpc("admin_list_teacher_accounts"));
+    } catch (err) {
+      $("#view").innerHTML = `<div class="card empty"><b>Ustozlar kabineti jadvallari topilmadi</b><p style="margin-top:6px">${esc(errText(err))}</p></div>`;
+      return;
+    }
+    const groups = await q(sb.from("groups").select("id,name,teacher_id,status"));
+    const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+    const accByRef = Object.fromEntries((accounts || []).map((a) => [a.teacher_ref, a]));
+    const accByName = Object.fromEntries((accounts || []).map((a) => [norm(a.teacher_name), a]));
+
+    const rows = (state.teachers || []).map((t) => {
+      const acc = accByRef[t.id] || accByName[norm(t.name)] || null;
+      const gCount = groups.filter((g) => g.teacher_id === t.id || (t.attendance_code && (g.teacher_id === t.attendance_code || g.teacher_id === "att:" + t.attendance_code))).length;
+      return { teacher: t, acc, gCount };
+    });
+    // teacher_accounts da bo'lib state.teachers da ko'rinmaganlari bo'lsa ham qo'shamiz
+    for (const a of (accounts || [])) {
+      if (!rows.some((r) => r.acc && r.acc.id === a.id)) {
+        const gCount = groups.filter((g) => g.teacher_id === a.teacher_ref || (a.att_code && (g.teacher_id === a.att_code || g.teacher_id === "att:" + a.att_code))).length;
+        rows.push({ teacher: { id: a.teacher_ref, name: a.teacher_name, course_id: a.course_id, attendance_code: a.att_code }, acc: a, gCount });
+      }
+    }
+
+    const noAccCount = rows.filter((r) => !r.acc).length;
+    actions(`
+      ${noAccCount ? `<button class="btn btn--ghost" id="seedAccs">🔄 Barchasiga login yaratish (${noAccCount})</button>` : ""}
+      <button class="btn btn--ghost" id="addSubjectBtn">+ Yangi fan</button>
+      <button class="btn btn--primary" id="addTeacherAcc">+ Yangi ustoz va login</button>
+    `);
+
+    $("#view").innerHTML = `
+      <div class="tplhint">👩‍🏫 Ustozlar uchun alohida kirish oynasi: <a class="link" href="../teacher/" target="_blank" rel="noopener"><b>../teacher/</b> ↗</a> — Har bir ustoz o'z login/paroli bilan kirib faqat o'z guruhidagi o'quvchilar davomatini belgilay oladi. Bloklangan ustozlar darhol tizimdan uziladi.</div>
+      <div class="card">
+        <div class="toolbar">
+          <input class="input" id="taq" placeholder="🔍 Ustoz ismi, login yoki fan" />
+          <select class="input" id="tas">
+            <option value="">Barcha holatlar</option>
+            <option value="active">Faol kabinet</option>
+            <option value="blocked">Bloklangan</option>
+            <option value="none">Login yaratilmagan</option>
+          </select>
+          <span class="muted" id="taCount" style="margin-left:auto;font-size:13px;font-weight:700"></span>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Ustoz</th><th>Fan / Kurs</th><th>Guruhlar</th><th>Login</th><th>Kabinet holati</th><th>Oxirgi kirish</th><th></th></tr></thead><tbody id="tatb"></tbody></table></div>
+      </div>`;
+
+    let list = [];
+    const draw = () => {
+      const qv = $("#taq").value.trim().toLowerCase(), sv = $("#tas").value;
+      list = rows.filter((r) => {
+        const st = !r.acc ? "none" : r.acc.active ? "active" : "blocked";
+        if (sv && st !== sv) return false;
+        const cTitle = courseName(r.teacher.course_id || (r.acc && r.acc.course_id));
+        return !qv || `${r.teacher.name} ${r.acc ? r.acc.login : ""} ${cTitle}`.toLowerCase().includes(qv);
+      });
+      $("#taCount").textContent = `${list.length} ta ustoz`;
+      $("#tatb").innerHTML = list.length ? list.map((r, idx) => {
+        const a = r.acc;
+        const cTitle = courseName(r.teacher.course_id || (a && a.course_id));
+        const pill = !a
+          ? `<span class="pill pill--unmarked">Login yaratilmagan</span>`
+          : a.active
+            ? `<span class="pill pill--done">Faol</span>`
+            : `<span class="pill pill--rejected">Bloklangan</span>`;
+        return `<tr>
+          <td><b>${esc(r.teacher.name)}</b>${r.teacher.role ? `<span class="sub">${esc(r.teacher.role)}</span>` : ""}</td>
+          <td>${esc(cTitle)}</td>
+          <td><b>${r.gCount}</b> ta guruh</td>
+          <td>${a ? `<b class="mono">${esc(a.login)}</b>` : '<span class="muted">—</span>'}</td>
+          <td>${pill}</td>
+          <td style="white-space:nowrap">${a && a.last_login_at ? fmtDate(a.last_login_at) : '<span class="muted">—</span>'}</td>
+          <td><div class="actions">
+            <button class="btn btn--ghost btn--sm" data-taedit="${idx}">🔑 ${a ? "Login / Parol" : "Login yaratish"}</button>
+            ${a ? `<button class="btn btn--sm ${a.active ? "btn--danger" : "btn--primary"}" data-tatog="${a.id}" data-act="${a.active ? "0" : "1"}">${a.active ? "⛔ Bloklash" : "✅ Faollashtirish"}</button>` : ""}
+            ${a ? `<button class="icon-btn del" data-tadel="${a.id}" title="Loginni o'chirish">🗑</button>` : ""}
+          </div></td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="7"><div class="empty"><b>Ustozlar topilmadi</b></div></td></tr>`;
+    };
+    draw();
+    ["#taq", "#tas"].forEach((s) => $(s).addEventListener("input", draw));
+
+    const openAccModal = (row) => {
+      const t = row.teacher, a = row.acc;
+      const defLogin = a ? a.login : (String(t.name || "ustoz").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "") || "ustoz");
+      formModal({
+        title: `${t.name} — Kabinet login va paroli`,
+        values: { login: defLogin, password: "", active: a ? a.active : true },
+        fields: [
+          { type: "hint", label: a ? "Parolni o'zgartirish uchun yangi parol kiriting. O'zgartirmaslik uchun bo'sh qoldiring." : "Yangi ustoz kabineti uchun login va parol belgilang." },
+          { group: [{ name: "login", label: "Login", required: true, placeholder: "masalan: azizbek" }, { name: "password", label: a ? "Yangi parol (ixtiyoriy)" : "Parol", required: !a, placeholder: "Kamida 4 ta belgi" }] },
+          { name: "active", label: "Kabinet faol (bloklanmagan)", type: "check" },
+        ],
+        onSave: async (v) => {
+          await q(sb.rpc("admin_save_teacher_account", {
+            p_teacher_ref: t.id,
+            p_teacher_name: t.name,
+            p_att_code: t.attendance_code || null,
+            p_course_id: t.course_id || null,
+            p_login: v.login,
+            p_password: v.password || "",
+            p_active: Boolean(v.active),
+          }));
+          toast("Ustoz kabineti saqlandi");
+          viewTeacherAccounts();
+        },
+      });
+    };
+
+    if ($("#seedAccs")) $("#seedAccs").onclick = async () => {
+      const n = await q(sb.rpc("admin_seed_teacher_accounts"));
+      toast(n ? `${n} ta ustozga login yaratildi (boshlang'ich parol: ustoz123)` : "Yangi login yaratilmadi");
+      viewTeacherAccounts();
+    };
+    $("#addSubjectBtn").onclick = () => formModal({
+      title: "Yangi fan (kurs) qo'shish",
+      fields: courseFields(true),
+      values: { color: "#22c58b", soft: "#e3f7ee", sort: state.courses.length + 1, active: true },
+      onSave: async (v) => { await q(sb.from("courses").insert(v)); toast("Yangi fan qo'shildi"); viewTeacherAccounts(); },
+    });
+    $("#addTeacherAcc").onclick = () => formModal({
+      title: "Yangi fan / ustoz va kabinet loginini yaratish",
+      values: { active_site: true, active_acc: true, cat: "it" },
+      fields: [
+        { type: "hint", label: "Mavjud fanni tanlang yoki kelajakda yangi fan qo'shish uchun pastdagi yangi fan nomini kiriting." },
+        { group: [{ name: "course_id", label: "Mavjud fan (kurs)", type: "select", options: courseOpts("— yoki yangi fan kiriting —") }, { name: "new_course_title", label: "Yangi fan nomi (ixtiyoriy)", placeholder: "Masalan: Grafik dizayn" }] },
+        { group: [{ name: "name", label: "Ustoz ism familiyasi", required: true }, { name: "role", label: "Mutaxassisligi", placeholder: "Masalan: Grafik dizayner" }] },
+        { group: [{ name: "login", label: "Kabinet logini", required: true, placeholder: "masalan: jasur.dizayn" }, { name: "password", label: "Parol", required: true, placeholder: "Kamida 4 ta belgi" }] },
+        { group: [{ name: "active_site", label: "Saytda ustozlar ro'yxatida ko'rinsin", type: "check" }, { name: "active_acc", label: "Kabinet darhol faol bo'lsin", type: "check" }] },
+      ],
+      onSave: async (v) => {
+        let cid = v.course_id || null;
+        if (!cid && v.new_course_title) {
+          const slugBase = v.new_course_title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || ("fan-" + Date.now().toString(36));
+          let slug = slugBase;
+          if (state.courses.some((c) => c.id === slug)) slug = slugBase + "-" + Math.random().toString(36).slice(2, 5);
+          await q(sb.from("courses").insert({ id: slug, title: v.new_course_title, cat: "it", sort: state.courses.length + 1, active: true }));
+          cid = slug;
+        }
+        const tRow = await q(sb.from("teachers").insert({
+          name: v.name,
+          role: v.role || null,
+          course_id: cid,
+          sort: (state.teachers || []).length + 1,
+          active: Boolean(v.active_site),
+        }).select().single());
+        await q(sb.rpc("admin_save_teacher_account", {
+          p_teacher_ref: tRow.id,
+          p_teacher_name: tRow.name,
+          p_att_code: null,
+          p_course_id: cid,
+          p_login: v.login,
+          p_password: v.password,
+          p_active: Boolean(v.active_acc),
+        }));
+        toast("Yangi ustoz va kabinet yaratildi");
+        viewTeacherAccounts();
+      },
+    });
+
+    $("#tatb").onclick = async (e) => {
+      const ed = e.target.closest("[data-taedit]");
+      if (ed) return openAccModal(list[+ed.dataset.taedit]);
+      const tg = e.target.closest("[data-tatog]");
+      if (tg) {
+        const nextActive = tg.dataset.act === "1";
+        if (!nextActive && !(await confirmDlg("Ustozning kabinetga kirish huquqi darhol bloklanadi va barcha faol sessiyalari uziladi. Davom etasizmi?", "Ha, bloklash"))) return;
+        await q(sb.rpc("admin_set_teacher_active", { p_id: tg.dataset.tatog, p_active: nextActive }));
+        toast(nextActive ? "Kabinet faollashtirildi" : "Ustoz kabineti bloklandi");
+        viewTeacherAccounts();
+        return;
+      }
+      const dl = e.target.closest("[data-tadel]");
+      if (dl) {
+        if (!(await confirmDlg("Ustozning kabinet logini va paroli butunlay o'chiriladi. Davom etasizmi?"))) return;
+        await q(sb.rpc("admin_delete_teacher_account", { p_id: dl.dataset.tadel }));
+        toast("Kabinet o'chirildi");
+        viewTeacherAccounts();
+      }
+    };
   }
 
   // rasm yuklanmasa — yashiramiz

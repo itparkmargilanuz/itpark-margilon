@@ -33,9 +33,17 @@ Agar sizda eski baza bo'lsa va admin panelda *"jadval/funksiya topilmadi"* xabar
 - *SQL Editor* → yangi so'rov oching va `supabase/updates.sql` (yoki `supabase/FULL_SETUP.sql`) faylini qo'yib **Run** ni bosing.
 - Bu mavjud ma'lumotlaringizni o'chirmagan holda:
   - `attendance` jadvaliga `log_dates` sana ustunini qo'shadi;
+  - `groups` jadvaliga `fee` (standart to'lov summasi) va `group_students` jadvaliga `has_discount`, `custom_fee` ustunlarini qo'shadi;
+  - `payments` (o'quvchilar to'lovlari va qarzdorlik), `teacher_accounts` va `teacher_sessions` (ustozlar kabineti) jadvallarini yaratadi;
   - `groups` jadvalidagi `teacher_id` ni har ikki bo'limdagi ustozlarga moslashtiradi;
   - `news` jadvali va RLS qoidalarini yaratadi;
-  - `check_attendance` funksiyasini ko'p fanli va sanali formatga yangilaydi.
+  - `check_attendance` va ustozlar kabineti RPC funksiyalarini yaratadi/yangilaydi hamda mavjud ustozlar uchun boshlang'ich loginlar yaratadi (boshlang'ich parol: `ustoz123`, keyin Admin panel → *Ustozlar kabineti* bo'limidan o'zgartiriladi).
+
+---
+
+### Ustozlar kabineti (`/teacher/`):
+- Ustozlar `teacher/` manzilidan shaxsiy login va paroli bilan kirib, faqat o'z guruhlaridagi o'quvchilar davomatini belgilashlari mumkin.
+- Barcha login/parol berish, o'zgartirish, bloklash va yangi fan/ustoz qo'shish ishlari Admin panel → **Ustozlar kabineti** bo'limida amalga oshiriladi.
 
 ---
 

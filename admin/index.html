@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css?v=10" />
+  <link rel="stylesheet" href="admin.css?v=11" />
 </head>
 <body>
   <!-- LOGIN -->
@@ -22,6 +22,7 @@
       <label class="field"><span>Parol</span><input type="password" name="password" required autocomplete="current-password" /></label>
       <div class="auth__err" id="loginErr" role="alert"></div>
       <button class="btn btn--primary btn--block" type="submit">Kirish</button>
+      <a class="auth__back" href="../teacher/" style="color:var(--em-dark)">👩‍🏫 Ustoz kabinetiga kirish →</a>
       <a class="auth__back" href="../">← Saytga qaytish</a>
     </form>
   </section>
@@ -45,9 +46,14 @@
         <div class="side__label">O'quv jarayoni</div>
         <a href="#courses" data-view="courses"><i>📚</i>Kurslar</a>
         <a href="#teachers" data-view="teachers"><i>👩‍🏫</i>Ustozlar</a>
+        <a href="#teacher-accounts" data-view="teacher-accounts"><i>🔐</i>Ustozlar kabineti</a>
         <a href="#groups" data-view="groups"><i>👥</i>Guruhlar</a>
         <a href="#students" data-view="students"><i>🧑‍🎓</i>O'quvchilar</a>
         <a href="#certs" data-view="certs"><i>🎓</i>Sertifikatlar <em class="count count--warn" id="certsCount"></em></a>
+        <div class="side__label">Moliya</div>
+        <a href="#payments" data-view="payments"><i>💳</i>To'lovlar</a>
+        <a href="#debtors" data-view="debtors"><i>⚠️</i>Qarzdorlar <em class="count count--warn" id="debtorsCount"></em></a>
+        <a href="#finance" data-view="finance"><i>💰</i>Moliyaviy hisobot</a>
         <div class="side__label">Boshqa</div>
         <a href="#news" data-view="news"><i>📰</i>Yangiliklar</a>
         <a href="#attendance" data-view="attendance"><i>🗂</i>Ustozlar davomati</a>
@@ -84,6 +90,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="../config.js?v=5"></script>
   <script src="../cert.js?v=7"></script>
-  <script src="admin.js?v=10"></script>
+  <script src="admin.js?v=11"></script>
 </body>
 </html>

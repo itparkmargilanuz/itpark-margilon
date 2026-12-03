@@ -53,7 +53,7 @@
 
   const editMode = new URLSearchParams(location.search).has("edit");
   const s = document.createElement("script");
-  s.src = "app.js?v=6";
+  s.src = "app.js?v=7";
   if (editMode) s.onload = () => { const e = document.createElement("script"); e.src = "editor.js?v=4"; document.body.appendChild(e); };
   document.body.appendChild(s);
 })();

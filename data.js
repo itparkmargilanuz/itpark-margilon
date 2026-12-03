@@ -1,11 +1,15 @@
 // Barcha ma'lumotlar shu yerda — o'zgartirish uchun faqat shu faylni tahrirlang.
 window.SITE = {
   phone: "+998 90 123 45 67",
+  phone2: "",
   address: "Marg'ilon shahri, Mustaqillik ko'chasi, 24-uy",
+  mapUrl: "",
   hours: "Dushanba — Shanba, 09:00 — 19:00",
   googleForm: "https://forms.google.com/",
   telegram: "https://t.me/",
   instagram: "https://instagram.com/",
+  youtube: "https://youtube.com/",
+  facebook: "https://facebook.com/",
 };
 
 // image: kurs rasmi (tavsiya 1200x900 px, .jpg). Fayl bo'lmasa, pastel muqova chiqadi.

@@ -25,9 +25,28 @@
   const initials = (n) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 
   /* ---------- site info ---------- */
-  $$("[data-site]").forEach((el) => (el.textContent = SITE[el.dataset.site] || ""));
-  $$("[data-tel]").forEach((el) => (el.href = "tel:" + SITE.phone.replace(/\s/g, "")));
-  $$("[data-site-href]").forEach((el) => (el.href = SITE[el.dataset.siteHref] || "#"));
+  $$("[data-site]").forEach((el) => {
+    const val = (SITE[el.dataset.site] || "").trim();
+    el.textContent = val;
+    if (el.dataset.site === "phone2") el.hidden = !val;
+  });
+  $$("[data-tel]").forEach((el) => {
+    const k = el.dataset.tel || "phone";
+    const val = (SITE[k] || "").trim();
+    el.href = val ? "tel:" + val.replace(/\s/g, "") : "#";
+  });
+  $$("[data-site-href]").forEach((el) => {
+    const k = el.dataset.siteHref;
+    const val = (SITE[k] || "").trim();
+    el.href = val || "#";
+    if (["telegram", "instagram", "youtube", "facebook"].includes(k)) el.hidden = !val;
+  });
+  const mapHref = () => {
+    const u = (SITE.mapUrl || "").trim();
+    if (u) return u;
+    return "https://maps.google.com/?q=" + encodeURIComponent((SITE.address || "Marg'ilon").trim());
+  };
+  $$("[data-map-link]").forEach((el) => { el.href = mapHref(); });
   $("#year").textContent = new Date().getFullYear();
   if (Array.isArray(window.STATS)) {
     $$(".stat").forEach((el, i) => {
@@ -110,6 +129,56 @@
     if (m) return `https://player.vimeo.com/video/${m[1]}`;
     return "";
   };
+  const newsShareUrl = (id) => {
+    const u = new URL(location.href);
+    u.searchParams.set("news", id);
+    u.hash = "yangiliklar";
+    return u.href;
+  };
+  const copyText = async (txt) => {
+    try {
+      await navigator.clipboard.writeText(txt);
+      return true;
+    } catch (_) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = txt; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand("copy");
+        ta.remove();
+        return ok;
+      } catch (__) { return false; }
+    }
+  };
+  const openNewsItem = (n) => {
+    if (!n) return;
+    const emb = embedUrl(n.video_url);
+    let mediaHtml = "";
+    if (n.video_url) {
+      mediaHtml = emb
+        ? `<div class="news-modal__media"><div class="news-modal__embed"><iframe src="${esc(emb)}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div></div>`
+        : `<div class="news-modal__media"><video controls autoplay playsinline preload="metadata" ${n.image ? `poster="${esc(n.image)}"` : ""} src="${esc(n.video_url)}"></video></div>`;
+    } else if (n.image) {
+      mediaHtml = `<div class="news-modal__media"><img src="${esc(n.image)}" alt="${esc(n.title)}" /></div>`;
+    }
+    const shareUrl = newsShareUrl(n.id);
+    const tgShare = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(n.title)}`;
+    const fbShare = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
+    openModal(`
+      <span class="news-card__badge ${n.kind === "announcement" ? "is-ann" : ""}">${n.kind === "announcement" ? tt("news.ann", "E'lon") : tt("news.news", "Yangilik")}</span>
+      <span class="muted" style="font-size:13px;margin-left:10px;font-weight:700">${esc(fmtNewsDate(n.published_at))}</span>
+      <h3 style="margin-top:12px">${esc(n.title)}</h3>
+      ${mediaHtml}
+      <div class="news-modal__text">${esc(n.body)}</div>
+      <div class="news-modal__share">
+        <button type="button" class="btn btn--ghost btn--sm" data-copy-news="${esc(n.id)}">🔗 Havolani nusxalash</button>
+        <a class="btn btn--ghost btn--sm" href="${esc(tgShare)}" target="_blank" rel="noopener">Telegramda ulashish ↗</a>
+        <a class="btn btn--ghost btn--sm" href="${esc(fbShare)}" target="_blank" rel="noopener">Facebook ↗</a>
+        ${navigator.share ? `<button type="button" class="btn btn--primary btn--sm" data-share-news="${esc(n.id)}">↗ Ulashish</button>` : ""}
+      </div>
+    `, Boolean(n.video_url || n.image));
+  };
+
   const newsEl = $("#newsList");
   if (newsEl) {
     const renderNews = (filter = "all") => {
@@ -127,6 +196,8 @@
           : hasVid && !emb
             ? `<video muted preload="metadata" playsinline src="${esc(n.video_url)}"></video>`
             : `<div class="cover"><span class="cover__icon">${icon(isAnn ? "chat" : "globe")}</span></div>`;
+        const shareUrl = newsShareUrl(n.id);
+        const tgShare = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(n.title)}`;
         return `<article class="news-card" style="animation-delay:${i * 60}ms">
           <div class="news-card__media" style="--c:${isAnn ? "#f59e0b" : "#10b981"};--soft:${isAnn ? "#fff4d6" : "#e3f7ee"}">
             ${media}
@@ -142,6 +213,11 @@
             <p class="news-card__desc">${esc(n.body)}</p>
             <div class="news-card__foot">
               <button class="news-card__more" data-news="${esc(n.id)}">${hasVid ? tt("news.watch", "Ko'rish va o'qish") : tt("news.read", "Batafsil")} <i class="i-arrow"></i></button>
+              <div class="news-card__actions">
+                <button type="button" class="news-share-btn" data-copy-news="${esc(n.id)}" title="Havolani nusxalash" aria-label="Havolani nusxalash">🔗</button>
+                <a class="news-share-btn" href="${esc(tgShare)}" target="_blank" rel="noopener" title="Telegram orqali ulashish" aria-label="Telegram orqali ulashish"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M21.5 4.5 2.8 11.7c-1 .4-1 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-1-.8-1.9-1.9-1.6ZM9.6 14.6l-.4 4 .1-.1L18 7.6Z"/></svg></a>
+                <button type="button" class="news-share-btn" data-share-news="${esc(n.id)}" title="Ulashish" aria-label="Ulashish">↗</button>
+              </div>
             </div>
           </div>
         </article>`;
@@ -155,24 +231,33 @@
     });
     newsEl.addEventListener("click", (e) => {
       const btn = e.target.closest("[data-news]"); if (!btn) return;
-      const n = NEWS.find((x) => String(x.id) === btn.dataset.news); if (!n) return;
-      const emb = embedUrl(n.video_url);
-      let mediaHtml = "";
-      if (n.video_url) {
-        mediaHtml = emb
-          ? `<div class="news-modal__media"><div class="news-modal__embed"><iframe src="${esc(emb)}" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe></div></div>`
-          : `<div class="news-modal__media"><video controls autoplay playsinline preload="metadata" ${n.image ? `poster="${esc(n.image)}"` : ""} src="${esc(n.video_url)}"></video></div>`;
-      } else if (n.image) {
-        mediaHtml = `<div class="news-modal__media"><img src="${esc(n.image)}" alt="${esc(n.title)}" /></div>`;
-      }
-      openModal(`
-        <span class="news-card__badge ${n.kind === "announcement" ? "is-ann" : ""}">${n.kind === "announcement" ? tt("news.ann", "E'lon") : tt("news.news", "Yangilik")}</span>
-        <span class="muted" style="font-size:13px;margin-left:10px;font-weight:700">${esc(fmtNewsDate(n.published_at))}</span>
-        <h3 style="margin-top:12px">${esc(n.title)}</h3>
-        ${mediaHtml}
-        <div class="news-modal__text">${esc(n.body)}</div>
-      `, Boolean(n.video_url || n.image));
+      const n = NEWS.find((x) => String(x.id) === btn.dataset.news);
+      openNewsItem(n);
     });
+    document.addEventListener("click", async (e) => {
+      const cp = e.target.closest("[data-copy-news]");
+      if (cp) {
+        const ok = await copyText(newsShareUrl(cp.dataset.copyNews));
+        toast(ok ? "✓ Havola nusxalandi!" : "Havolani nusxalab bo'lmadi");
+        return;
+      }
+      const sh = e.target.closest("[data-share-news]");
+      if (sh) {
+        const n = NEWS.find((x) => String(x.id) === sh.dataset.shareNews);
+        if (!n) return;
+        const url = newsShareUrl(n.id);
+        if (navigator.share) {
+          try { await navigator.share({ title: n.title, text: n.body.slice(0, 140), url }); return; } catch (_) { /* cancelled or unsupported */ }
+        }
+        const ok = await copyText(url);
+        toast(ok ? "✓ Ulashish havolasi nusxalandi!" : url);
+      }
+    });
+    const sharedId = new URLSearchParams(location.search).get("news");
+    if (sharedId) {
+      const target = NEWS.find((x) => String(x.id) === sharedId);
+      if (target) setTimeout(() => { $("#yangiliklar")?.scrollIntoView({ behavior: "smooth" }); openNewsItem(target); }, 250);
+    }
   }
 
   /* ---------- course select ---------- */

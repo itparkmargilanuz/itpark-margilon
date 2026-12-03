@@ -4,6 +4,8 @@
 --  (Qayta ishga tushirish 100% xavfsiz: mavjud ma'lumotlar o'chirilmaydi.)
 -- =====================================================================
 
+create extension if not exists pgcrypto with schema extensions;
+
 -- ---------- 1. ADMINLAR ----------
 create table if not exists public.admins (
   email text primary key,
@@ -141,6 +143,7 @@ create table if not exists public.groups (
   days smallint[] not null default '{1,3,5}',
   time text,
   room text,
+  fee bigint,
   status text not null default 'active' check (status in ('active', 'finished')),
   finished_at timestamptz,
   created_at timestamptz default now(),
@@ -148,15 +151,67 @@ create table if not exists public.groups (
 );
 alter table public.groups drop constraint if exists groups_teacher_id_fkey;
 alter table public.groups alter column teacher_id type text using teacher_id::text;
+alter table public.groups add column if not exists fee bigint;
 create index if not exists groups_status_idx on public.groups (status, end_date);
 
 create table if not exists public.group_students (
   group_id uuid not null references public.groups(id) on delete cascade,
   student_id uuid not null references public.students(id) on delete cascade,
   joined_at date not null default (now() at time zone 'Asia/Tashkent')::date,
+  has_discount boolean not null default false,
+  custom_fee bigint,
   primary key (group_id, student_id)
 );
+alter table public.group_students add column if not exists has_discount boolean not null default false;
+alter table public.group_students add column if not exists custom_fee bigint;
 create index if not exists group_students_student_idx on public.group_students (student_id);
+
+-- ---------- 9B. TO'LOVLAR VA QARZDORLIK ----------
+create table if not exists public.payments (
+  id uuid primary key default gen_random_uuid(),
+  group_id uuid not null references public.groups(id) on delete cascade,
+  student_id uuid not null references public.students(id) on delete cascade,
+  month text not null check (month ~ '^\d{4}-\d{2}$'),
+  expected_amount bigint not null default 0,
+  has_discount boolean not null default false,
+  paid_amount bigint not null default 0,
+  status text not null default 'unpaid' check (status in ('paid', 'unpaid', 'debtor', 'no_debt')),
+  debt_amount bigint not null default 0,
+  debt_months text,
+  paid_at date,
+  entered_at date not null default (now() at time zone 'Asia/Tashkent')::date,
+  note text check (char_length(coalesce(note, '')) <= 1000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (group_id, student_id, month)
+);
+create index if not exists payments_month_idx on public.payments (month);
+create index if not exists payments_status_idx on public.payments (status);
+create index if not exists payments_student_idx on public.payments (student_id);
+
+-- ---------- 9C. USTOZLAR KABINETI (LOGIN VA PAROLLAR) ----------
+create table if not exists public.teacher_accounts (
+  id uuid primary key default gen_random_uuid(),
+  teacher_ref text not null unique,
+  teacher_name text not null,
+  att_code text,
+  course_id text references public.courses(id) on delete set null,
+  login text not null,
+  password_hash text not null,
+  active boolean not null default true,
+  last_login_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+create unique index if not exists teacher_accounts_login_uq on public.teacher_accounts (lower(trim(login)));
+
+create table if not exists public.teacher_sessions (
+  token text primary key,
+  account_id uuid not null references public.teacher_accounts(id) on delete cascade,
+  expires_at timestamptz not null default (now() + interval '14 days'),
+  created_at timestamptz not null default now()
+);
+create index if not exists teacher_sessions_account_idx on public.teacher_sessions (account_id);
 
 create table if not exists public.marks (
   group_id uuid not null,
@@ -197,10 +252,13 @@ alter table public.groups         enable row level security;
 alter table public.group_students enable row level security;
 alter table public.marks          enable row level security;
 alter table public.news           enable row level security;
+alter table public.payments       enable row level security;
+alter table public.teacher_accounts enable row level security;
+alter table public.teacher_sessions enable row level security;
 
 do $$ declare r record; begin
   for r in select policyname, tablename from pg_policies where schemaname = 'public'
-    and tablename in ('admins','settings','courses','teachers','attendance','leads','visits','certificates','students','groups','group_students','marks','news')
+    and tablename in ('admins','settings','courses','teachers','attendance','leads','visits','certificates','students','groups','group_students','marks','news','payments','teacher_accounts','teacher_sessions')
   loop execute format('drop policy if exists %I on public.%I', r.policyname, r.tablename); end loop;
 end $$;
 
@@ -225,6 +283,8 @@ create policy "admin all"     on public.group_students for all using (public.is_
 create policy "admin all"     on public.marks          for all using (public.is_admin()) with check (public.is_admin());
 create policy "public read"   on public.news           for select using (active or public.is_admin());
 create policy "admin write"   on public.news           for all using (public.is_admin()) with check (public.is_admin());
+create policy "admin all"     on public.payments       for all using (public.is_admin()) with check (public.is_admin());
+create policy "admin read"    on public.teacher_accounts for select using (public.is_admin());
 
 -- ---------- 12. FUNKSIYALAR ----------
 
@@ -391,6 +451,414 @@ begin
 end $$;
 grant execute on function public.approve_certificates(uuid[]) to authenticated;
 
+-- ---------- 12B. USTOZLAR KABINETI FUNKSIYALARI ----------
+
+create or replace function public.admin_list_teacher_accounts()
+returns table (
+  id uuid, teacher_ref text, teacher_name text, att_code text, course_id text,
+  login text, active boolean, last_login_at timestamptz, created_at timestamptz, updated_at timestamptz
+)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  return query
+    select ta.id, ta.teacher_ref, ta.teacher_name, ta.att_code, ta.course_id,
+           ta.login, ta.active, ta.last_login_at, ta.created_at, ta.updated_at
+    from public.teacher_accounts ta
+    order by ta.teacher_name;
+end $$;
+grant execute on function public.admin_list_teacher_accounts() to authenticated;
+
+create or replace function public.admin_save_teacher_account(
+  p_teacher_ref text,
+  p_teacher_name text,
+  p_att_code text,
+  p_course_id text,
+  p_login text,
+  p_password text,
+  p_active boolean default true
+) returns uuid
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_id uuid;
+  v_login text := lower(trim(coalesce(p_login, '')));
+  v_pass text := coalesce(p_password, '');
+  v_ref text := trim(coalesce(p_teacher_ref, ''));
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  if v_ref = '' then raise exception 'teacher_ref required'; end if;
+  if char_length(v_login) < 3 then raise exception 'Login kamida 3 ta belgidan iborat bo''lishi kerak'; end if;
+  if exists (select 1 from public.teacher_accounts where lower(trim(login)) = v_login and teacher_ref <> v_ref) then
+    raise exception 'Bu login allaqachon band';
+  end if;
+
+  select id into v_id from public.teacher_accounts where teacher_ref = v_ref;
+  if v_id is null then
+    if char_length(v_pass) < 4 then raise exception 'Parol kamida 4 ta belgidan iborat bo''lishi kerak'; end if;
+    insert into public.teacher_accounts (teacher_ref, teacher_name, att_code, course_id, login, password_hash, active)
+    values (v_ref, trim(p_teacher_name), nullif(trim(coalesce(p_att_code, '')), ''), nullif(trim(coalesce(p_course_id, '')), ''), v_login, crypt(v_pass, gen_salt('bf')), coalesce(p_active, true))
+    returning id into v_id;
+  else
+    if v_pass <> '' and char_length(v_pass) < 4 then raise exception 'Yangi parol kamida 4 ta belgidan iborat bo''lishi kerak'; end if;
+    update public.teacher_accounts set
+      teacher_name = coalesce(nullif(trim(p_teacher_name), ''), teacher_name),
+      att_code = nullif(trim(coalesce(p_att_code, '')), ''),
+      course_id = nullif(trim(coalesce(p_course_id, '')), ''),
+      login = v_login,
+      password_hash = case when v_pass <> '' then crypt(v_pass, gen_salt('bf')) else password_hash end,
+      active = coalesce(p_active, active),
+      updated_at = now()
+    where id = v_id;
+    if coalesce(p_active, true) = false or v_pass <> '' then
+      delete from public.teacher_sessions where account_id = v_id;
+    end if;
+  end if;
+  return v_id;
+end $$;
+grant execute on function public.admin_save_teacher_account(text, text, text, text, text, text, boolean) to authenticated;
+
+create or replace function public.admin_set_teacher_active(p_id uuid, p_active boolean)
+returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  update public.teacher_accounts set active = p_active, updated_at = now() where id = p_id;
+  if not p_active then
+    delete from public.teacher_sessions where account_id = p_id;
+  end if;
+end $$;
+grant execute on function public.admin_set_teacher_active(uuid, boolean) to authenticated;
+
+create or replace function public.admin_delete_teacher_account(p_id uuid)
+returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  delete from public.teacher_sessions where account_id = p_id;
+  delete from public.teacher_accounts where id = p_id;
+end $$;
+grant execute on function public.admin_delete_teacher_account(uuid) to authenticated;
+
+create or replace function public._seed_existing_teacher_accounts()
+returns int
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  r record;
+  base_login text;
+  cand text;
+  n int;
+  created int := 0;
+begin
+  -- 1. teachers jadvalidagi ustozlar
+  for r in select id::text as ref, name, course_id from public.teachers order by sort, created_at loop
+    if exists (select 1 from public.teacher_accounts where teacher_ref = r.ref) then continue; end if;
+    base_login := trim(both '.' from regexp_replace(lower(coalesce(r.name, '')), '[^a-z0-9]+', '.', 'g'));
+    if char_length(base_login) < 3 then base_login := 'ustoz'; end if;
+    cand := base_login; n := 2;
+    while exists (select 1 from public.teacher_accounts where lower(trim(login)) = cand) loop
+      cand := base_login || n::text; n := n + 1;
+    end loop;
+    insert into public.teacher_accounts (teacher_ref, teacher_name, course_id, login, password_hash, active)
+    values (r.ref, r.name, r.course_id, cand, crypt('ustoz123', gen_salt('bf')), true);
+    created := created + 1;
+  end loop;
+
+  -- 2. attendance jadvalidagi (type = 'teacher') ustozlar
+  for r in select code, name, course_id from public.attendance where type = 'teacher' order by code loop
+    if exists (
+      select 1 from public.teacher_accounts
+      where teacher_ref = ('att:' || r.code)
+         or att_code = r.code
+         or lower(trim(teacher_name)) = lower(trim(r.name))
+    ) then
+      update public.teacher_accounts set att_code = coalesce(att_code, r.code)
+      where lower(trim(teacher_name)) = lower(trim(r.name)) and att_code is null;
+      continue;
+    end if;
+    base_login := trim(both '.' from regexp_replace(lower(coalesce(r.name, r.code)), '[^a-z0-9]+', '.', 'g'));
+    if char_length(base_login) < 3 then base_login := lower(r.code); end if;
+    cand := base_login; n := 2;
+    while exists (select 1 from public.teacher_accounts where lower(trim(login)) = cand) loop
+      cand := base_login || n::text; n := n + 1;
+    end loop;
+    insert into public.teacher_accounts (teacher_ref, teacher_name, att_code, course_id, login, password_hash, active)
+    values ('att:' || r.code, r.name, r.code, r.course_id, cand, crypt('ustoz123', gen_salt('bf')), true);
+    created := created + 1;
+  end loop;
+
+  return created;
+end $$;
+revoke execute on function public._seed_existing_teacher_accounts() from public, anon, authenticated;
+
+create or replace function public.admin_seed_teacher_accounts()
+returns int
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  return public._seed_existing_teacher_accounts();
+end $$;
+grant execute on function public.admin_seed_teacher_accounts() to authenticated;
+
+-- Ichki yordamchi: token orqali faol ustoz hisobini olish
+create or replace function public._teacher_account_by_token(p_token text)
+returns public.teacher_accounts
+language plpgsql security definer set search_path = public as $$
+declare
+  acc public.teacher_accounts;
+begin
+  if p_token is null or trim(p_token) = '' then
+    raise exception 'Tizimga kiring';
+  end if;
+  select ta.* into acc
+  from public.teacher_sessions ts
+  join public.teacher_accounts ta on ta.id = ts.account_id
+  where ts.token = trim(p_token) and ts.expires_at > now();
+  if not found or not acc.active then
+    delete from public.teacher_sessions where token = trim(p_token);
+    raise exception 'Sessiya bekor qilingan yoki hisob bloklangan';
+  end if;
+  return acc;
+end $$;
+revoke execute on function public._teacher_account_by_token(text) from public, anon, authenticated;
+
+-- Ichki yordamchi: guruh ustozga tegishli ekanligini tekshirish
+create or replace function public._teacher_owns_group(acc public.teacher_accounts, g_teacher_id text)
+returns boolean
+language sql stable security definer set search_path = public as $$
+  select g_teacher_id is not null and (
+    g_teacher_id = acc.teacher_ref
+    or (acc.att_code is not null and g_teacher_id in (acc.att_code, 'att:' || acc.att_code))
+    or exists (
+      select 1 from public.teachers t
+      where t.id::text = g_teacher_id
+        and lower(trim(t.name)) = lower(trim(acc.teacher_name))
+    )
+  );
+$$;
+revoke execute on function public._teacher_owns_group(public.teacher_accounts, text) from public, anon, authenticated;
+
+create or replace function public.teacher_login(p_login text, p_password text)
+returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  acc public.teacher_accounts;
+  v_token text;
+begin
+  select * into acc from public.teacher_accounts
+  where lower(trim(login)) = lower(trim(coalesce(p_login, '')))
+  limit 1;
+  if not found then
+    raise exception 'Login yoki parol noto''g''ri';
+  end if;
+  if not acc.active then
+    raise exception 'Sizning hisobingiz admin tomonidan bloklangan';
+  end if;
+  if acc.password_hash <> crypt(coalesce(p_password, ''), acc.password_hash) then
+    raise exception 'Login yoki parol noto''g''ri';
+  end if;
+
+  v_token := encode(gen_random_bytes(32), 'hex');
+  insert into public.teacher_sessions (token, account_id) values (v_token, acc.id);
+  update public.teacher_accounts set last_login_at = now() where id = acc.id;
+
+  return jsonb_build_object(
+    'token', v_token,
+    'teacher_ref', acc.teacher_ref,
+    'name', acc.teacher_name,
+    'login', acc.login,
+    'course_id', acc.course_id
+  );
+end $$;
+grant execute on function public.teacher_login(text, text) to anon, authenticated;
+
+create or replace function public.teacher_me(p_token text)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  acc public.teacher_accounts;
+begin
+  acc := public._teacher_account_by_token(p_token);
+  return jsonb_build_object(
+    'teacher_ref', acc.teacher_ref,
+    'name', acc.teacher_name,
+    'login', acc.login,
+    'course_id', acc.course_id
+  );
+end $$;
+grant execute on function public.teacher_me(text) to anon, authenticated;
+
+create or replace function public.teacher_logout(p_token text)
+returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.teacher_sessions where token = trim(coalesce(p_token, ''));
+end $$;
+grant execute on function public.teacher_logout(text) to anon, authenticated;
+
+create or replace function public.teacher_groups(p_token text)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  acc public.teacher_accounts;
+  res jsonb;
+begin
+  acc := public._teacher_account_by_token(p_token);
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'id', g.id,
+    'name', g.name,
+    'course_id', g.course_id,
+    'course_title', c.title,
+    'course_color', c.color,
+    'course_soft', c.soft,
+    'start_date', g.start_date,
+    'end_date', g.end_date,
+    'days', g.days,
+    'time', g.time,
+    'room', g.room,
+    'status', g.status,
+    'student_count', (select count(*) from public.group_students gs where gs.group_id = g.id)
+  ) order by (g.status = 'active') desc, g.start_date desc), '[]'::jsonb)
+  into res
+  from public.groups g
+  left join public.courses c on c.id = g.course_id
+  where public._teacher_owns_group(acc, g.teacher_id);
+  return res;
+end $$;
+grant execute on function public.teacher_groups(text) to anon, authenticated;
+
+create or replace function public.teacher_group_detail(p_token text, p_group_id uuid)
+returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  acc public.teacher_accounts;
+  g public.groups;
+  c_title text;
+  c_color text;
+begin
+  acc := public._teacher_account_by_token(p_token);
+  select * into g from public.groups where id = p_group_id;
+  if not found or not public._teacher_owns_group(acc, g.teacher_id) then
+    raise exception 'Bu guruhga ruxsat yo''q';
+  end if;
+  select title, color into c_title, c_color from public.courses where id = g.course_id;
+  return jsonb_build_object(
+    'group', jsonb_build_object(
+      'id', g.id,
+      'name', g.name,
+      'course_id', g.course_id,
+      'course_title', c_title,
+      'course_color', c_color,
+      'start_date', g.start_date,
+      'end_date', g.end_date,
+      'days', g.days,
+      'time', g.time,
+      'room', g.room,
+      'status', g.status
+    ),
+    'students', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'id', s.id,
+        'code', s.code,
+        'full_name', s.full_name,
+        'joined_at', gs.joined_at
+      ) order by s.full_name)
+      from public.group_students gs
+      join public.students s on s.id = gs.student_id
+      where gs.group_id = g.id
+    ), '[]'::jsonb),
+    'marks', coalesce((
+      select jsonb_agg(jsonb_build_object(
+        'student_id', m.student_id,
+        'day', m.day,
+        'status', m.status
+      ) order by m.day)
+      from public.marks m
+      where m.group_id = g.id
+    ), '[]'::jsonb)
+  );
+end $$;
+grant execute on function public.teacher_group_detail(text, uuid) to anon, authenticated;
+
+create or replace function public.teacher_save_marks(
+  p_token text,
+  p_group_id uuid,
+  p_day date,
+  p_marks jsonb,
+  p_delete_ids uuid[] default '{}'
+) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  acc public.teacher_accounts;
+  g public.groups;
+  item jsonb;
+  v_sid uuid;
+  v_st smallint;
+begin
+  acc := public._teacher_account_by_token(p_token);
+  select * into g from public.groups where id = p_group_id;
+  if not found or not public._teacher_owns_group(acc, g.teacher_id) then
+    raise exception 'Bu guruhga ruxsat yo''q';
+  end if;
+  if p_day < g.start_date or p_day > (now() at time zone 'Asia/Tashkent')::date then
+    raise exception 'Sana ruxsat etilgan oraliqda emas';
+  end if;
+
+  if p_marks is not null and jsonb_typeof(p_marks) = 'array' then
+    for item in select * from jsonb_array_elements(p_marks) loop
+      v_sid := (item ->> 'student_id')::uuid;
+      v_st := (item ->> 'status')::smallint;
+      if v_st not in (0, 1, 2) then continue; end if;
+      if exists (select 1 from public.group_students where group_id = g.id and student_id = v_sid) then
+        insert into public.marks (group_id, student_id, day, status, updated_at)
+        values (g.id, v_sid, p_day, v_st, now())
+        on conflict (group_id, student_id, day) do update set status = excluded.status, updated_at = now();
+      end if;
+    end loop;
+  end if;
+
+  if p_delete_ids is not null and array_length(p_delete_ids, 1) > 0 then
+    delete from public.marks
+    where group_id = g.id and day = p_day and student_id = any(p_delete_ids);
+  end if;
+end $$;
+grant execute on function public.teacher_save_marks(text, uuid, date, jsonb, uuid[]) to anon, authenticated;
+
+create or replace function public.teacher_toggle_mark(
+  p_token text,
+  p_group_id uuid,
+  p_student_id uuid,
+  p_day date,
+  p_status smallint
+) returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  acc public.teacher_accounts;
+  g public.groups;
+begin
+  acc := public._teacher_account_by_token(p_token);
+  select * into g from public.groups where id = p_group_id;
+  if not found or not public._teacher_owns_group(acc, g.teacher_id) then
+    raise exception 'Bu guruhga ruxsat yo''q';
+  end if;
+  if p_day < g.start_date or p_day > (now() at time zone 'Asia/Tashkent')::date then
+    raise exception 'Sana ruxsat etilgan oraliqda emas';
+  end if;
+  if not exists (select 1 from public.group_students where group_id = g.id and student_id = p_student_id) then
+    raise exception 'O''quvchi bu guruhda topilmadi';
+  end if;
+
+  if p_status is null then
+    delete from public.marks where group_id = g.id and student_id = p_student_id and day = p_day;
+  elsif p_status in (0, 1, 2) then
+    insert into public.marks (group_id, student_id, day, status, updated_at)
+    values (g.id, p_student_id, p_day, p_status, now())
+    on conflict (group_id, student_id, day) do update set status = excluded.status, updated_at = now();
+  end if;
+end $$;
+grant execute on function public.teacher_toggle_mark(text, uuid, uuid, date, smallint) to anon, authenticated;
+
+select public._seed_existing_teacher_accounts();
+
 -- ---------- 13. STORAGE (Media bucket) ----------
 insert into storage.buckets (id, name, public) values ('media', 'media', true)
 on conflict (id) do update set public = true;
@@ -406,7 +874,7 @@ create policy "media admin delete" on storage.objects for delete using (bucket_i
 
 -- ---------- 14. BOSHLANG'ICH MA'LUMOTLAR ----------
 insert into public.settings (key, value) values
-  ('site', '{"phone":"+998 90 123 45 67","address":"Marg''ilon shahri, Mustaqillik ko''chasi, 24-uy","hours":"Dushanba — Shanba, 09:00 — 19:00","googleForm":"https://forms.google.com/","telegram":"https://t.me/","instagram":"https://instagram.com/"}'),
+  ('site', '{"phone":"+998 90 123 45 67","phone2":"","address":"Marg''ilon shahri, Mustaqillik ko''chasi, 24-uy","mapUrl":"","hours":"Dushanba — Shanba, 09:00 — 19:00","googleForm":"https://forms.google.com/","telegram":"https://t.me/","instagram":"https://instagram.com/","youtube":"https://youtube.com/","facebook":"https://facebook.com/"}'),
   ('stats', '[{"value":1200,"suffix":"+","label":"bitiruvchilar"},{"value":25,"suffix":"+","label":"tajribali ustozlar"},{"value":6,"suffix":"","label":"yo''nalishlar"},{"value":94,"suffix":"%","label":"imtihondan o''tish ko''rsatkichi"}]'),
   ('certificate', '{"heading":"CERTIFICATE","done":"kursini muvaffaqiyatli yakunladi","logos":["","",""],"signer":{"name":"Abduganiev Sherdil","title":"Director of \"IT Park Farg''ona\" LLC","image":""}}')
 on conflict (key) do nothing;
