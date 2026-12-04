@@ -176,6 +176,7 @@ create table if not exists public.payments (
   has_discount boolean not null default false,
   paid_amount bigint not null default 0,
   status text not null default 'unpaid' check (status in ('paid', 'unpaid', 'debtor', 'no_debt')),
+  payment_method text not null default 'Naqd',
   debt_amount bigint not null default 0,
   debt_months text,
   paid_at date,
@@ -188,6 +189,7 @@ create table if not exists public.payments (
 create index if not exists payments_month_idx on public.payments (month);
 create index if not exists payments_status_idx on public.payments (status);
 create index if not exists payments_student_idx on public.payments (student_id);
+alter table public.payments add column if not exists payment_method text not null default 'Naqd';
 
 -- ---------- 9C. USTOZLAR KABINETI (LOGIN VA PAROLLAR) ----------
 create table if not exists public.teacher_accounts (
@@ -538,6 +540,33 @@ begin
   delete from public.teacher_accounts where id = p_id;
 end $$;
 grant execute on function public.admin_delete_teacher_account(uuid) to authenticated;
+
+-- Ustozning fan-bog'lanishi o'chirilganda kabinet loginini saqlab qolish uchun:
+-- akkaunt eski teacher_ref dan qolgan fan yozuvining ID siga ko'chiriladi.
+create or replace function public.admin_move_teacher_account(p_from text, p_to text)
+returns uuid
+language plpgsql security definer set search_path = public as $$
+declare
+  v_from uuid;
+  v_to uuid;
+begin
+  if not public.is_admin() then raise exception 'not allowed'; end if;
+  if coalesce(trim(p_from), '') = '' or coalesce(trim(p_to), '') = '' then return null; end if;
+  select id into v_from from public.teacher_accounts where teacher_ref = trim(p_from);
+  if v_from is null then return null; end if;
+  select id into v_to from public.teacher_accounts where teacher_ref = trim(p_to);
+  if v_to is not null then
+    -- Qolgan fan yozuvida allaqachon login bor — dublikat yaratmaymiz.
+    delete from public.teacher_sessions where account_id = v_from;
+    delete from public.teacher_accounts where id = v_from;
+    return v_to;
+  end if;
+  update public.teacher_accounts
+    set teacher_ref = trim(p_to), updated_at = now()
+    where id = v_from;
+  return v_from;
+end $$;
+grant execute on function public.admin_move_teacher_account(text, text) to authenticated;
 
 create or replace function public._seed_existing_teacher_accounts()
 returns int

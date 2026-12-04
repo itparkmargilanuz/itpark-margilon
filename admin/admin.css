@@ -357,3 +357,31 @@ a.pill:hover { filter: brightness(.96); }
 .pay-box b { color: var(--text); }
 @media (max-width: 1100px) { .fin-kpis { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 520px) { .fin-kpis { grid-template-columns: 1fr; } }
+
+/* ================= KO'P FANLI TO'LOV VA USTOZ FANLARI ================= */
+.count-badge { margin-left: auto; display: inline-flex; align-items: center; white-space: nowrap; padding: 8px 14px; border-radius: 999px; background: var(--em-soft); color: var(--em-dark); font-size: 13px; font-weight: 800; }
+.paymonth { margin-bottom: 12px; padding: 12px 14px; border: 1px solid rgba(15,138,95,.18); border-radius: 12px; background: var(--em-soft); }
+.paymonth .field { margin: 0; }
+.paymonth input[type=month] { max-width: 230px; font-weight: 800; }
+.paymonth small { display: block; margin-top: 4px; }
+.paymulti th, .paymulti td { padding: 7px 8px; }
+.paymulti .input--mini { width: 100%; min-width: 88px; padding: 6px 8px; border-radius: 9px; font-size: 13px; }
+.paymulti tr.is-off td { opacity: .45; }
+.paymulti tr.is-off td:first-child { opacity: 1; }
+.paymulti .fan b { display: block; font-weight: 800; }
+.paymulti .fan span { display: block; color: var(--muted); font-size: 12px; }
+.paymini { display: inline-flex; align-items: center; gap: 5px; margin-top: 5px; font-size: 11.5px; color: var(--muted); font-weight: 700; cursor: pointer; }
+.paymini input { accent-color: var(--em); }
+.tsubs { display: grid; gap: 6px; margin-top: 10px; }
+.tsub { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 0; border-top: 1px dashed var(--line); }
+.tsub:first-child { border-top: 0; }
+.tsub .pill { max-width: 150px; overflow: hidden; text-overflow: ellipsis; }
+.acc-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 0; border-top: 1px dashed var(--line); }
+.acc-line:first-child { border-top: 0; padding-top: 0; }
+.acc-line .actions { margin-left: auto; }
+#rcptPrev { margin: 4px 0 16px; }
+.rcptsize { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.rcptsize button { padding: 8px 14px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: .15s; }
+.rcptsize button:hover { border-color: var(--em); color: var(--em-dark); }
+.rcptsize button.is-active { border-color: var(--em); background: var(--em-soft); color: var(--em-dark); }
+

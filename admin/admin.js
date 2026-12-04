@@ -347,7 +347,7 @@
     stat: ["Statistika", viewStat], leads: ["Arizalar", viewLeads], courses: ["Kurslar", viewCourses],
     teachers: ["Ustozlar", viewTeachers], "teacher-accounts": ["Ustozlar kabineti", viewTeacherAccounts],
     groups: ["Guruhlar", viewGroups], group: ["Guruh", viewGroup], students: ["O'quvchilar", viewStudents],
-    payments: ["O'quvchilar to'lovlari", viewPayments], debtors: ["Qarzdorlar", viewDebtors], finance: ["Moliyaviy hisobot", viewFinance],
+    payments: ["O'quvchilar to'lovlari", viewPayments], receipts: ["To'lov kvitansiyalari", viewReceipts], debtors: ["Qarzdorlar", viewDebtors], finance: ["Moliyaviy hisobot", viewFinance],
     news: ["Yangiliklar va e'lonlar", viewNews], attendance: ["Ustozlar davomati", viewAttendance], certs: ["Sertifikatlar", viewCerts], settings: ["Sozlamalar", viewSettings],
   };
   function route() {
@@ -400,25 +400,44 @@
   async function loadTeachers() {
     let tRes = [], aRes = [];
     try {
-      tRes = await q(sb.from("teachers").select("id,name,role,course_id,active").order("sort"));
+      tRes = await q(sb.from("teachers").select("*").order("sort"));
     } catch (_) { tRes = []; }
     try {
       const a = await sb.from("attendance").select("code,name,course_id,grp").eq("type", "teacher").order("name");
       if (!a.error && a.data) aRes = a.data;
     } catch (_) { aRes = []; }
 
+    // Bitta ustoz bir nechta fanda o'qitishi mumkin. Ro'yxatda u faqat bir marta
+    // ko'rinadi, fanlari esa _rows ichida saqlanadi (har biri o'z ID siga ega).
     const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
-    const list = [...(tRes || [])];
-    const map = new Map();
-    list.forEach((t) => map.set(norm(t.name), t));
+    const list = [];
+    const byName = new Map();
+    for (const t of (tRes || [])) {
+      const k = norm(t.name);
+      if (!k) { list.push({ ...t, _ids: [t.id], _rows: [t] }); continue; }
+      const ex = byName.get(k);
+      if (ex) {
+        ex._rows.push(t);
+        if (!ex._ids.includes(t.id)) ex._ids.push(t.id);
+        if (!ex.course_id) ex.course_id = t.course_id;
+        if (!ex.role && t.role) ex.role = t.role;
+        if (t.active) ex.active = true;
+      } else {
+        const item = { ...t, _ids: [t.id], _rows: [t] };
+        byName.set(k, item);
+        list.push(item);
+      }
+    }
 
     for (const a of aRes) {
       const k = norm(a.name);
-      if (k && map.has(k)) {
-        const t = map.get(k);
-        t.attendance_code = a.code;
+      if (!k) continue;
+      const t = byName.get(k);
+      if (t) {
+        t.attendance_code = t.attendance_code || a.code;
         if (!t.role && a.grp) t.role = a.grp;
-      } else if (k) {
+        t._attendance = a;
+      } else {
         const item = {
           id: "att:" + a.code,
           name: a.name,
@@ -427,26 +446,43 @@
           attendance_code: a.code,
           active: true,
           _fromAtt: true,
+          _ids: ["att:" + a.code],
+          _rows: [],
+          _attendance: a,
         };
-        map.set(k, item);
+        byName.set(k, item);
         list.push(item);
       }
     }
     state.teachers = list;
     return state.teachers;
   }
+  const teacherIds = (t) => new Set([t.id, ...(t._ids || []), t.attendance_code, t.attendance_code ? "att:" + t.attendance_code : null].filter(Boolean));
+  const teacherSubjects = (t) => {
+    const ids = new Set([t.course_id, ...(t._rows || []).map((r) => r.course_id)].filter(Boolean));
+    return [...ids].map(courseName).filter((x) => x && x !== "—");
+  };
+  const findTeacher = (id) => (state.teachers || []).find((x) => teacherIds(x).has(id));
+  const teacherIdForCourse = (id, courseId) => {
+    const t = findTeacher(id);
+    if (!t) return id;
+    const row = (t._rows || []).find((r) => r.course_id === courseId);
+    return row ? row.id : t.id;
+  };
+  const teacherForCourse = (courseId) => (state.teachers || []).find((t) => t.course_id === courseId || (t._rows || []).some((r) => r.course_id === courseId));
   const teacherOpts = () => {
     const opts = { "": "— tanlanmagan —" };
     for (const t of state.teachers || []) {
+      const subs = teacherSubjects(t).join(", ");
       const tag = t._fromAtt ? ` [Davomat: ${t.attendance_code}]` : t.attendance_code ? ` [${t.attendance_code}]` : "";
       const role = t.role ? ` · ${t.role}` : "";
-      opts[t.id] = `${t.name}${role}${tag}`;
+      opts[t.id] = `${t.name}${role}${subs ? ` · ${subs}` : ""}${tag}`;
     }
     return opts;
   };
   const teacherName = (id) => {
     if (!id) return "—";
-    const t = (state.teachers || []).find((x) => x.id === id || x.attendance_code === id || (x._fromAtt && x.id === "att:" + id) || (typeof id === "string" && id.startsWith("att:") && x.attendance_code === id.slice(4)));
+    const t = findTeacher(id);
     return t ? t.name : "—";
   };
   const courseOf = (id) => state.courses.find((c) => c.id === id) || {};
@@ -661,33 +697,105 @@
   ];
   async function viewTeachers() {
     if (!state.courses.length) await loadCourses();
-    const rows = await q(sb.from("teachers").select("*").order("sort"));
+    await loadTeachers();
+    // Bitta ustoz bir nechta fanda o'qitsa ham bitta karta ko'rinadi.
+    const cards = (state.teachers || []).filter((t) => (t._rows || []).length);
     actions(`<button class="btn btn--primary" id="addT">+ Yangi ustoz</button>`);
-    $("#view").innerHTML = rows.length ? `<div class="ents">${rows.map((t) => {
-      const c = state.courses.find((x) => x.id === t.course_id) || {};
+    $("#view").innerHTML = cards.length ? `<div class="ents">${cards.map((t) => {
+      const subjectRows = t._rows || [];
+      const first = subjectRows[0] || t;
+      const c = state.courses.find((x) => x.id === first.course_id) || {};
+      const subs = subjectRows.map((r) => {
+        const rc = state.courses.find((x) => x.id === r.course_id) || {};
+        return `<div class="tsub">
+          <span class="pill" style="background:${esc(rc.soft || "#eef6f1")};color:var(--text)">${esc(rc.title || "Fan tanlanmagan")}</span>
+          <div class="actions">
+            <button class="icon-btn" data-edit="${esc(r.id)}" title="Shu fanni tahrirlash">✏️</button>
+            <button class="icon-btn del" data-del="${esc(r.id)}" title="Shu fanni o'chirish">🗑</button>
+          </div>
+        </div>`;
+      }).join("");
       return `<div class="ent ent--tall" style="--soft:${esc(c.soft || "#eef6f1")};--c:${esc(c.color || "#0f8a5f")}">
-        <div class="ent__img"><span class="initials">${esc(initials(t.name))}</span>${t.photo ? `<img src="${esc(imgUrl(t.photo))}" alt="" />` : ""}<span class="pill ${t.active ? "pill--done" : "pill--off"}">${t.active ? "Saytda" : "Yashirin"}</span></div>
-        <div class="ent__body"><h4>${esc(t.name)}</h4><p>${esc(t.role || "")} · ${esc(c.title || "—")}</p></div>
-        <div class="ent__foot"><span class="muted" style="font-size:12px">${esc(t.exp || "")}</span><div class="actions"><button class="icon-btn" data-edit="${t.id}" title="Tahrirlash">✏️</button><button class="icon-btn del" data-del="${t.id}" title="O'chirish">🗑</button></div></div>
+        <div class="ent__img"><span class="initials">${esc(initials(t.name))}</span>${first.photo ? `<img src="${esc(imgUrl(first.photo))}" alt="" />` : ""}<span class="pill ${t.active ? "pill--done" : "pill--off"}">${t.active ? "Saytda" : "Yashirin"}</span></div>
+        <div class="ent__body"><h4>${esc(t.name)}</h4><p>${esc(t.role || "")}${subjectRows.length > 1 ? ` · ${subjectRows.length} ta fan` : ""}</p><div class="tsubs">${subs}</div></div>
+        <div class="ent__foot"><span class="muted" style="font-size:12px">${esc(first.exp || "")}</span><div class="actions"><button class="icon-btn" data-addsub="${esc(t.id)}" title="Shu ustozga yana fan qo'shish">➕</button></div></div>
       </div>`;
     }).join("")}</div>` : `<div class="card empty"><b>Ustozlar yo'q</b>"+ Yangi ustoz" tugmasi orqali qo'shing.</div>`;
     $("#addT").onclick = () => formModal({
-      title: "Yangi ustoz", fields: teacherFields(), values: { sort: rows.length + 1, active: true },
+      title: "Yangi ustoz", fields: teacherFields(), values: { sort: cards.length + 1, active: true },
       onSave: async (v) => { await q(sb.from("teachers").insert(v)); toast("Ustoz qo'shildi"); viewTeachers(); },
     });
     $("#view").onclick = async (e) => {
-      const ed = e.target.closest("[data-edit]"), dl = e.target.closest("[data-del]");
+      const ed = e.target.closest("[data-edit]"), dl = e.target.closest("[data-del]"), add = e.target.closest("[data-addsub]");
+      const allRows = cards.flatMap((t) => (t._rows || []).map((r) => ({ ...r, _teacher: t })));
+      if (add) {
+        const t = cards.find((x) => x.id === add.dataset.addsub);
+        if (!t) return;
+        const first = (t._rows || [])[0] || {};
+        formModal({
+          title: `${t.name} — yangi fan qo'shish`,
+          fields: teacherFields(),
+          values: { name: t.name, role: t.role || "", photo: first.photo || "", course_id: "", exp: first.exp || "", note: first.note || "", sort: allRows.length + 1, active: t.active !== false },
+          onSave: async (v) => { await q(sb.from("teachers").insert(v)); toast("Yangi fan biriktirildi"); viewTeachers(); },
+        });
+        return;
+      }
       if (ed) {
-        const t = rows.find((x) => x.id === ed.dataset.edit);
-        formModal({ title: "Ustozni tahrirlash", fields: teacherFields(), values: t, onSave: async (v) => { await q(sb.from("teachers").update(v).eq("id", t.id)); toast("Saqlandi"); viewTeachers(); } });
+        const r = allRows.find((x) => x.id === ed.dataset.edit);
+        if (!r) return;
+        formModal({
+          title: "Ustoz fanini tahrirlash", fields: teacherFields(), values: r,
+          onSave: async (v) => {
+            const t = r._teacher;
+            const rowsOf = (t && t._rows) || [r];
+            if (rowsOf.length > 1) {
+              // Umumiy ma'lumotlar (ism, rasm, tajriba...) barcha fan yozuvlarida
+              // yangilanadi — ustoz ro'yxatda yana bitta bo'lib qoladi.
+              const { course_id, sort, ...common } = v;
+              await q(sb.from("teachers").update(common).in("id", rowsOf.map((x) => x.id)));
+              await q(sb.from("teachers").update({ course_id, sort }).eq("id", r.id));
+            } else {
+              await q(sb.from("teachers").update(v).eq("id", r.id));
+            }
+            toast("Saqlandi"); viewTeachers();
+          },
+        });
       }
       if (dl) {
-        if (!(await confirmDlg("Ustoz ma'lumotlari va kabinet kirishi o'chiriladi."))) return;
-        try {
-          const { data: acc } = await sb.from("teacher_accounts").select("id").eq("teacher_ref", dl.dataset.del).maybeSingle();
-          if (acc && acc.id) await sb.rpc("admin_delete_teacher_account", { p_id: acc.id });
-        } catch (_) { /* ixtiyoriy */ }
-        await q(sb.from("teachers").delete().eq("id", dl.dataset.del)); toast("O'chirildi"); viewTeachers();
+        const r = allRows.find((x) => x.id === dl.dataset.del);
+        if (!r) return;
+        const t = r._teacher;
+        const same = (t && t._rows) || [r];
+        const isLast = same.length <= 1;
+        const course = state.courses.find((x) => x.id === r.course_id) || {};
+        const ok = await confirmDlg(isLast
+          ? `${esc(t ? t.name : r.name)} ning barcha ma'lumotlari va kabinet kirishi o'chiriladi.`
+          : `${esc(t ? t.name : r.name)} ning "${course.title || "fan"}" fan-bog'lanishi o'chiriladi. Ustozning boshqa fanlari va ma'lumotlari saqlanib qoladi.`, isLast ? "Ha, o'chirish" : "Ha, shu fanni o'chirish");
+        if (!ok) return;
+        if (isLast) {
+          try {
+            const refs = t ? [...new Set([r.id, ...(t._ids || [])])] : [r.id];
+            const { data: accs } = await sb.from("teacher_accounts").select("id").in("teacher_ref", refs);
+            for (const a of (accs || [])) await sb.rpc("admin_delete_teacher_account", { p_id: a.id });
+          } catch (_) { /* ixtiyoriy */ }
+          // Guruhlar bog'lanishi bo'shatiladi — boshqa ustozlarga tegmaymiz.
+          try { await sb.from("groups").update({ teacher_id: null }).eq("teacher_id", r.id); } catch (_) { /* ixtiyoriy */ }
+        } else {
+          // Faqat shu fan-bog'lanish o'chadi; guruhlar va kabinet logini
+          // ustozning qolgan fan yozuviga o'tadi.
+          const keep = same.find((x) => x.id !== r.id);
+          if (keep) {
+            try {
+              await sb.from("groups").update({ teacher_id: keep.id }).eq("teacher_id", r.id);
+            } catch (_) { /* ixtiyoriy */ }
+            try {
+              await sb.rpc("admin_move_teacher_account", { p_from: r.id, p_to: keep.id });
+            } catch (_) { /* RPC hali qo'shilmagan bo'lsa — login o'chmaydi */ }
+          }
+        }
+        await q(sb.from("teachers").delete().eq("id", r.id));
+        toast(isLast ? "Ustoz o'chirildi" : "Fan-bog'lanish o'chirildi");
+        viewTeachers();
       }
     };
   }
@@ -803,9 +911,15 @@
     await Promise.all([state.courses.length ? null : loadCourses(), state.teachers ? null : loadTeachers()]);
     const isNew = !group;
     const v0 = isNew ? { start_date: today(), days: [1, 3, 5], ...values } : { ...group };
+    // Tahrirlashda guruh eski (fan bo'yicha) ustoz ID siga bog'langan bo'lishi mumkin:
+    // select ro'yxatida ustoz bir marta ko'rinadi, shuning uchun kanonik ID ga keltiramiz.
+    if (!isNew && v0.teacher_id) {
+      const t = findTeacher(v0.teacher_id);
+      if (t) v0.teacher_id = t.id;
+    }
     if (isNew && v0.course_id && !v0.months) v0.months = firstNum(courseOf(v0.course_id).duration);
     if (isNew && v0.months && !v0.end_date) v0.end_date = addDays(addMonths(v0.start_date, +v0.months), -1);
-    if (isNew && v0.course_id && !v0.teacher_id) v0.teacher_id = ((state.teachers || []).find((t) => t.course_id === v0.course_id) || {}).id || "";
+    if (isNew && v0.course_id && !v0.teacher_id) v0.teacher_id = (teacherForCourse(v0.course_id) || {}).id || "";
     if (isNew && v0.course_id && v0.fee == null) v0.fee = parseDigits(courseOf(v0.course_id).price);
     formModal({
       title: isNew ? "Yangi guruh" : "Guruhni tahrirlash",
@@ -828,7 +942,7 @@
         E.course_id.addEventListener("change", () => {
           const c = courseOf(E.course_id.value);
           if (!E.months.value && firstNum(c.duration)) { E.months.value = firstNum(c.duration); calc(); }
-          if (!E.teacher_id.value) { const t = (state.teachers || []).find((x) => x.course_id === c.id); if (t) E.teacher_id.value = t.id; }
+          if (!E.teacher_id.value) { const t = teacherForCourse(c.id); if (t) E.teacher_id.value = t.id; }
           if (!E.fee.value && parseDigits(c.price)) E.fee.value = parseDigits(c.price);
         });
       },
@@ -839,7 +953,8 @@
           const code = v.teacher_id.slice(4);
           const attT = (state.teachers || []).find((t) => t.id === v.teacher_id);
           try {
-            const { data: ex } = await sb.from("teachers").select("id").ilike("name", (attT ? attT.name : code).trim()).maybeSingle();
+            const { data: exRows } = await sb.from("teachers").select("id").ilike("name", (attT ? attT.name : code).trim()).limit(1);
+            const ex = exRows && exRows[0];
             if (ex && ex.id) {
               v.teacher_id = ex.id;
             } else if (attT) {
@@ -854,6 +969,13 @@
           } catch (_) {
             // agar groups.teacher_id text bo'lsa, xatosiz saqlanadi
           }
+        }
+        // Ustozning shu kursga tegishli fan-bog'lanishini tanlaymiz — bir ustoz
+        // bir nechta fanda bo'lsa ham guruh to'g'ri fan yozuviga bog'lanadi.
+        if (v.teacher_id && !String(v.teacher_id).startsWith("att:")) {
+          const t = findTeacher(v.teacher_id);
+          const row = t && (t._rows || []).find((r) => r.course_id === v.course_id);
+          if (row) v.teacher_id = row.id;
         }
         if (isNew) {
           const row = await q(sb.from("groups").insert(v).select().single());
@@ -1188,27 +1310,35 @@
     ]);
     const gmap = Object.fromEntries(groups.map((x) => [x.id, x]));
     const gids = (s) => (s.group_students || []).map((x) => x.group_id);
+    const studState = (s) => {
+      const gs = gids(s).map((id) => gmap[id]).filter(Boolean);
+      if (!gs.length) return "none";
+      return gs.some((g) => g.status === "active") ? "studying" : "completed";
+    };
+    const stateCount = { studying: rows.filter((s) => studState(s) === "studying").length, completed: rows.filter((s) => studState(s) === "completed").length, none: rows.filter((s) => studState(s) === "none").length };
     actions(`<button class="btn btn--ghost" id="csvS">⬇ Excel (CSV)</button><button class="btn btn--primary" id="addS">+ Yangi o'quvchi</button>`);
     $("#view").innerHTML = `<div class="card">
       <div class="toolbar"><input class="input" id="sq" placeholder="🔍 Ism, kod yoki telefon" />
         <select class="input" id="sg"><option value="">Barcha guruhlar</option><option value="-">Guruhsizlar</option>${groups.map((x) => `<option value="${x.id}">${esc(x.name)}${x.status === "finished" ? " (yakunlangan)" : ""}</option>`).join("")}</select>
-        <span class="muted" id="scount" style="margin-left:auto;font-size:13px;font-weight:700"></span></div>
-      <div class="table-wrap"><table><thead><tr><th>Kod</th><th>Ism / telefon</th><th>Ota-ona</th><th>Guruhlar</th><th>Qo'shilgan</th><th></th></tr></thead><tbody id="stb"></tbody></table></div></div>`;
+        <select class="input" id="st"><option value="">Barcha holatlar (${rows.length})</option><option value="studying">Hozir o'qiyotgan (${stateCount.studying})</option><option value="completed">Kursni yakunlagan (${stateCount.completed})</option><option value="none">Guruhsiz (${stateCount.none})</option></select>
+        <span class="count-badge" id="scount"></span></div>
+      <div class="table-wrap"><table><thead><tr><th>№</th><th>Kod</th><th>Ism / telefon</th><th>Ota-ona</th><th>Guruhlar</th><th>Qo'shilgan</th><th></th></tr></thead><tbody id="stb"></tbody></table></div></div>`;
     const draw = () => {
-      const qv = $("#sq").value.trim().toLowerCase(), gv = $("#sg").value;
-      const list = rows.filter((s) => (!gv || (gv === "-" ? !gids(s).length : gids(s).includes(gv))) && (!qv || `${s.full_name} ${s.code} ${s.phone || ""} ${s.parent_phone || ""}`.toLowerCase().includes(qv)));
-      $("#scount").textContent = `${list.length} ta`;
-      $("#stb").innerHTML = list.length ? list.map((s) => `<tr>
+      const qv = $("#sq").value.trim().toLowerCase(), gv = $("#sg").value, sv = $("#st").value;
+      const list = rows.filter((s) => (!gv || (gv === "-" ? !gids(s).length : gids(s).includes(gv))) && (!sv || studState(s) === sv) && (!qv || `${s.full_name} ${s.code} ${s.phone || ""} ${s.parent_phone || ""}`.toLowerCase().includes(qv)));
+      $("#scount").textContent = `${list.length} / ${rows.length} ta o'quvchi`;
+      $("#stb").innerHTML = list.length ? list.map((s, i) => `<tr>
+        <td class="muted">${i + 1}</td>
         <td><b class="mono">${esc(s.code)}</b></td>
         <td><b>${esc(s.full_name)}</b>${s.phone ? `<a class="sub" href="tel:${esc(s.phone.replace(/\s/g, ""))}">${esc(s.phone)}</a>` : ""}</td>
         <td>${s.parent_phone ? esc(s.parent_phone) : '<span class="muted">—</span>'}</td>
         <td>${gids(s).length ? gids(s).map((id) => gmap[id] ? `<a class="pill ${gmap[id].status === "active" ? "pill--done" : "pill--off"}" href="#group/${id}">${esc(gmap[id].name)}</a>` : "").join(" ") : '<span class="pill pill--contacted">Guruhsiz</span>'}</td>
         <td style="white-space:nowrap">${longDay(s.created_at, { day: "numeric", month: "short", year: "numeric" })}</td>
         <td><div class="actions"><button class="icon-btn" data-edit="${s.id}" title="Tahrirlash">✏️</button><button class="icon-btn del" data-del="${s.id}" title="O'chirish">🗑</button></div></td></tr>`).join("")
-        : `<tr><td colspan="6"><div class="empty"><b>O'quvchilar yo'q</b>"+ Yangi o'quvchi" tugmasi yoki guruh sahifasi orqali qo'shing.</div></td></tr>`;
+        : `<tr><td colspan="7"><div class="empty"><b>O'quvchilar yo'q</b>"+ Yangi o'quvchi" tugmasi yoki guruh sahifasi orqali qo'shing.</div></td></tr>`;
     };
     draw();
-    ["#sq", "#sg"].forEach((s) => $(s).addEventListener("input", draw));
+    ["#sq", "#sg", "#st"].forEach((s) => $(s).addEventListener("input", draw));
     $("#addS").onclick = () => studentModal({ onSaved: viewStudents });
     $("#csvS").onclick = () => downloadCSV("oquvchilar.csv", [["Kod", "Ism familiya", "Telefon", "Ota-ona telefoni", "Tug'ilgan sana", "Guruhlar", "Izoh"], ...rows.map((s) => [s.code, s.full_name, s.phone, s.parent_phone, s.birth_date, gids(s).map((id) => (gmap[id] || {}).name).filter(Boolean).join(", "), s.note])]);
     $("#stb").onclick = async (e) => {
@@ -1687,7 +1817,8 @@
     return out;
   }
 
-  async function paymentModal({ group, student, membership, month, existingPayment = null, onSaved } = {}) {
+  // Eski bitta fan bo'yicha to'lov oynasi (zaxira sifatida saqlanadi)
+  async function paymentModalSingleLegacy({ group, student, membership, month, existingPayment = null, onSaved } = {}) {
     const c = courseOf(group.course_id);
     const stdFee = Number(group.fee || 0);
     const initDisc = existingPayment ? Boolean(existingPayment.has_discount) : Boolean(membership && membership.has_discount);
@@ -1830,6 +1961,588 @@
         onSaved && onSaved();
       } catch (_) {
         /* xato toastda ko'rsatildi */
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  /* ================= TO'LOV KVITANSIYASI (CHEK) ================= */
+  const RECEIPT_DEFAULTS = {
+    centerName: "IT Park Marg'ilon",
+    tagline: "Zamonaviy ta'lim markazi",
+    heading: "TÖLOV KVITANSIYASI",
+    logo: "",
+    accent: "#0f8a5f",
+    soft: "#eaf7f0",
+    adminSignLabel: "Administrator imzosi",
+    adminSignName: "",
+    adminSignImage: "",
+    studentSignLabel: "O'quvchi (Ota-ona) imzosi",
+    studentSignName: "",
+    studentSignImage: "",
+    phone: "",
+    telegram: "",
+    instagram: "",
+    address: "",
+    footer: "Ushbu kvitansiya to'lov faktini tasdiqlaydi. Ma'lumotlar tizimda saqlanadi.",
+    note: "",
+  };
+
+  async function loadReceiptTpl() {
+    let v = {}, site = {};
+    try {
+      const r = await sb.from("settings").select("value").eq("key", "receipt").maybeSingle();
+      if (!r.error && r.data && r.data.value) v = r.data.value;
+    } catch (_) { /* settings ixtiyoriy */ }
+    try {
+      const r = await sb.from("settings").select("value").eq("key", "site").maybeSingle();
+      if (!r.error && r.data && r.data.value) site = r.data.value;
+    } catch (_) { /* settings ixtiyoriy */ }
+    return {
+      ...RECEIPT_DEFAULTS,
+      ...v,
+      logo: v.logo || "",
+      accent: v.accent || RECEIPT_DEFAULTS.accent,
+      soft: v.soft || RECEIPT_DEFAULTS.soft,
+      phone: v.phone || site.phone || "",
+      telegram: v.telegram || site.telegram || "",
+      instagram: v.instagram || site.instagram || "",
+      address: v.address || site.address || "",
+    };
+  }
+
+  function receiptNumber(key, date) {
+    // O'quvchi + oy uchun barqaror chek raqami: fanlar qo'shilsa ham o'zgarmaydi.
+    const year = String(date || today()).slice(0, 4) || String(new Date().getFullYear());
+    let h = 0;
+    for (const ch of String(key || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return `KV-${year}-${String(h % 1000000).padStart(6, "0")}`;
+  }
+
+  // Eski yozuvlarda "berdi" belgilangan, ammo summa 0 qolgan bo'lishi mumkin.
+  // Bunday holatda chekda belgilangan summa to'langan deb ko'rsatiladi.
+  const receiptPaid = (p, expected) => {
+    const paid = Number((p && p.paid_amount) || 0);
+    if (!paid && p && p.status === "paid" && Number(expected) > 0) return Number(expected);
+    return paid;
+  };
+
+  async function receiptDataFor(studentId, month) {
+    if (!state.courses.length) await loadCourses();
+    const [stud, mems, pays] = await Promise.all([
+      q(sb.from("students").select("*").eq("id", studentId).maybeSingle()),
+      fetchAll(() => sb.from("group_students").select("*, groups(*)").eq("student_id", studentId)),
+      fetchAll(() => sb.from("payments").select("*").eq("student_id", studentId).eq("month", month)),
+    ]);
+    if (!stud) throw new Error("O'quvchi topilmadi");
+    const payBy = new Map((pays || []).map((p) => [p.group_id, p]));
+    const subjects = [];
+    const seen = new Set();
+    for (const m of (mems || [])) {
+      const g = m.groups;
+      if (!g || seen.has(g.id)) continue;
+      seen.add(g.id);
+      const p = payBy.get(g.id) || null;
+      const hasDisc = p ? Boolean(p.has_discount) : Boolean(m.has_discount);
+      const customFee = m.custom_fee != null ? Number(m.custom_fee) : null;
+      const expected = p ? Number(p.expected_amount || 0) : (hasDisc ? (customFee ?? 0) : Number(g.fee || 0));
+      const paid = receiptPaid(p, expected);
+      const status = p ? p.status : "unmarked";
+      const settled = status === "paid" || status === "no_debt";
+      const explicitDebt = p ? Number(p.debt_amount || 0) : 0;
+      const debt = !p || settled ? 0 : (explicitDebt > 0 ? explicitDebt : Math.max(0, expected - paid));
+      subjects.push({
+        course: courseName(g.course_id),
+        group: g.name,
+        expected,
+        paid,
+        status,
+        debt,
+        payment: p,
+      });
+    }
+    // Guruhdan chiqarilgan bo'lsa ham, o'sha oy uchun to'lov yozuvi bo'lsa chekda ko'rsatamiz
+    const missing = (pays || []).filter((p) => p.group_id && !seen.has(p.group_id));
+    if (missing.length) {
+      const gs = await q(sb.from("groups").select("id,name,course_id,fee").in("id", missing.map((p) => p.group_id)));
+      const gMap = Object.fromEntries((gs || []).map((g) => [g.id, g]));
+      for (const p of missing) {
+        const g = gMap[p.group_id];
+        if (!g) continue;
+        seen.add(g.id);
+        const status = p.status || "unmarked";
+        const settled = status === "paid" || status === "no_debt";
+        const expected = Number(p.expected_amount || 0);
+        const paid = receiptPaid(p, expected);
+        const explicitDebt = Number(p.debt_amount || 0);
+        subjects.push({
+          course: courseName(g.course_id),
+          group: g.name,
+          expected,
+          paid,
+          status,
+          debt: settled ? 0 : (explicitDebt > 0 ? explicitDebt : Math.max(0, expected - paid)),
+          payment: p,
+        });
+      }
+    }
+    subjects.sort((a, b) => String(a.course).localeCompare(String(b.course)) || String(a.group).localeCompare(String(b.group)));
+    const paidPays = (pays || []).filter((p) => Number(p.paid_amount || 0) > 0 || p.status === "paid");
+    const primary = paidPays.slice().sort((a, b) => String(a.id || "").localeCompare(String(b.id || "")))[0] || (pays || [])[0] || null;
+    const date = (paidPays.map((p) => p.paid_at || p.entered_at).filter(Boolean).sort().pop())
+      || (primary && (primary.paid_at || primary.entered_at)) || today();
+    const method = (paidPays.find((p) => p.payment_method) || {}).payment_method || (primary && primary.payment_method) || "Naqd";
+    const totalPaid = subjects.reduce((a, s) => a + s.paid, 0);
+    const totalDebt = subjects.reduce((a, s) => a + s.debt, 0);
+    const courseText = [...new Set(subjects.map((s) => s.course).filter((x) => x && x !== "—"))].join(", ");
+    return {
+      number: receiptNumber(`${studentId}|${month}`, date),
+      date,
+      month,
+      monthLabel: fmtMonth(month),
+      method,
+      student: stud,
+      subjects,
+      courseText,
+      totalPaid,
+      totalDebt,
+    };
+  }
+
+  async function openReceipt(studentId, month) {
+    busy(true);
+    try {
+      const [tpl, data] = await Promise.all([loadReceiptTpl(), receiptDataFor(studentId, month)]);
+      openModal(`<h3>To'lov kvitansiyasi — ${esc(data.student.full_name)}</h3>
+        <div class="tplhint">Kvitansiya bazadagi to'lov ma'lumotlari asosida avtomatik tayyorlandi. O'lchamni tanlang: to'liq A4 yoki yarmiga kichraytirilgan, sahifa markazida joylashgan nusxa.</div>
+        <div class="rcptsize" id="rcptSize">
+          <button type="button" class="is-active" data-kind="full">📄 To'liq A4</button>
+          <button type="button" data-kind="half">🔎 Yarim (markazda)</button>
+          <button type="button" data-kind="duo">📑 2 nusxa (A4)</button>
+        </div>
+        <div id="rcptPrev"></div>
+        <div class="modal__foot">
+          <button class="btn btn--ghost" data-close>Yopish</button>
+          <button class="btn btn--ghost" id="rcptTpl">🎨 Ko'rinishni sozlash</button>
+          <button class="btn btn--ghost" id="rcptPrint">🖨 Chop etish</button>
+          <button class="btn btn--ghost" id="rcptPng">🖼 PNG</button>
+          <button class="btn btn--primary" id="rcptPdf">⬇ PDF yuklab olish</button>
+        </div>`, true);
+      let kind = "full";
+      const mountPrev = () => window.Receipt.mount($("#rcptPrev"), data, tpl, kind);
+      await mountPrev();
+      $("#rcptSize").onclick = async (e) => {
+        const b = e.target.closest("[data-kind]");
+        if (!b || b.dataset.kind === kind) return;
+        kind = b.dataset.kind;
+        $$("#rcptSize [data-kind]").forEach((x) => x.classList.toggle("is-active", x === b));
+        try { await mountPrev(); }
+        catch (err) { toast("Ko'rsatib bo'lmadi: " + (err.message || err), true); }
+      };
+      const dl = async (btn, type) => {
+        const label = btn.textContent;
+        btn.disabled = true; btn.textContent = "Tayyorlanmoqda..."; busy(true);
+        try { await window.Receipt.download(data, tpl, type, kind); }
+        catch (e) { toast("Yuklab bo'lmadi: " + (e.message || e), true); }
+        busy(false); btn.disabled = false; btn.textContent = label;
+      };
+      $("#rcptPdf").onclick = () => dl($("#rcptPdf"), "pdf");
+      $("#rcptPng").onclick = () => dl($("#rcptPng"), "png");
+      $("#rcptPrint").onclick = async () => {
+        try { await window.Receipt.print(data, tpl, kind); }
+        catch (e) { toast("Chop etib bo'lmadi: " + (e.message || e), true); }
+      };
+      $("#rcptTpl").onclick = () => receiptSettingsModal(() => openReceipt(studentId, month));
+    } catch (err) {
+      toast(errText(err), true);
+    } finally { busy(false); }
+  }
+
+  function receiptSettingsModal(onSaved) {
+    loadReceiptTpl().then((tpl) => {
+      formModal({
+        title: "To'lov kvitansiyasi ko'rinishi",
+        values: tpl,
+        fields: [
+          { type: "hint", label: "Bu sozlamalar barcha kvitansiyalarga umumiy qo'llanadi. Markaz nomi, logotip, matnlar, imzolar, ranglar va kontakt ma'lumotlarini o'zgartirishingiz mumkin." },
+          { group: [{ name: "centerName", label: "Markaz / brend nomi", required: true }, { name: "tagline", label: "Qisqa shior / izoh" }] },
+          { name: "heading", label: "Kvitansiya sarlavhasi", required: true, placeholder: "TÖLOV KVITANSIYASI" },
+          { name: "logo", label: "Logotip (yuqori chap burchak)", type: "image", folder: "receipt", help: "Bo'sh qoldirilsa saytning asosiy logotipi ishlatiladi" },
+          { group: [{ name: "accent", label: "Asosiy yashil rang", type: "color" }, { name: "soft", label: "Yumshoq fon rangi", type: "color" }] },
+          { type: "sub", label: "Imzolar" },
+          { group: [{ name: "adminSignLabel", label: "Administrator imzosi yozuvi" }, { name: "adminSignName", label: "Administrator ismi (ixtiyoriy)" }] },
+          { name: "adminSignImage", label: "Administrator imzo rasmi (ixtiyoriy)", type: "image", folder: "receipt" },
+          { group: [{ name: "studentSignLabel", label: "O'quvchi (Ota-ona) imzosi yozuvi" }, { name: "studentSignName", label: "Qo'shimcha izoh (ixtiyoriy)" }] },
+          { name: "studentSignImage", label: "O'quvchi imzo rasmi (ixtiyoriy)", type: "image", folder: "receipt" },
+          { type: "sub", label: "Kontakt va ijtimoiy tarmoqlar" },
+          { group: [{ name: "phone", label: "Telefon raqam" }, { name: "telegram", label: "Telegram" }] },
+          { group: [{ name: "instagram", label: "Instagram" }, { name: "address", label: "Manzil" }] },
+          { name: "footer", label: "Pastki qo'shimcha matn", type: "textarea", rows: 2 },
+          { name: "note", label: "Kvitansiyadagi qo'shimcha izoh (ixtiyoriy)", type: "textarea", rows: 2 },
+        ],
+        onSave: async (v) => {
+          const value = {
+            centerName: v.centerName,
+            tagline: v.tagline || "",
+            heading: v.heading,
+            logo: v.logo || "",
+            accent: v.accent || RECEIPT_DEFAULTS.accent,
+            soft: v.soft || RECEIPT_DEFAULTS.soft,
+            adminSignLabel: v.adminSignLabel || "",
+            adminSignName: v.adminSignName || "",
+            adminSignImage: v.adminSignImage || "",
+            studentSignLabel: v.studentSignLabel || "",
+            studentSignName: v.studentSignName || "",
+            studentSignImage: v.studentSignImage || "",
+            phone: v.phone || "",
+            telegram: v.telegram || "",
+            instagram: v.instagram || "",
+            address: v.address || "",
+            footer: v.footer || "",
+            note: v.note || "",
+          };
+          await q(sb.from("settings").upsert({ key: "receipt", value, updated_at: new Date().toISOString() }));
+          toast("Kvitansiya ko'rinishi saqlandi");
+          onSaved && setTimeout(onSaved, 0);
+        },
+      });
+    }).catch((err) => toast(errText(err), true));
+  }
+
+  async function viewReceipts() {
+    if (!state.courses.length) await loadCourses();
+    const [payments, students, groups] = await Promise.all([
+      fetchAll(() => sb.from("payments").select("*").order("month", { ascending: false })),
+      fetchAll(() => sb.from("students").select("id,full_name,code,phone,parent_phone").order("full_name")),
+      q(sb.from("groups").select("id,name,course_id")),
+    ]);
+    const sMap = Object.fromEntries((students || []).map((s) => [s.id, s]));
+    const gMap = Object.fromEntries((groups || []).map((g) => [g.id, g]));
+    const map = new Map();
+    for (const p of (payments || [])) {
+      const expected = Number(p.expected_amount || 0);
+      const paid = receiptPaid(p, expected);
+      if (!(paid > 0 || p.status === "paid" || p.status === "no_debt")) continue;
+      const key = `${p.student_id}|${p.month}`;
+      let r = map.get(key);
+      if (!r) {
+        r = { studentId: p.student_id, month: p.month, payments: [], totalPaid: 0, totalDebt: 0, courseIds: new Set() };
+        map.set(key, r);
+      }
+      const settled = p.status === "paid" || p.status === "no_debt";
+      r.payments.push(p);
+      r.totalPaid += paid;
+      r.totalDebt += settled ? 0 : (Number(p.debt_amount || 0) > 0 ? Number(p.debt_amount || 0) : Math.max(0, Number(p.expected_amount || 0) - paid));
+      const g = gMap[p.group_id];
+      if (g && g.course_id) r.courseIds.add(g.course_id);
+    }
+    const rows = [...map.values()].map((r) => {
+      const sorted = r.payments.slice().sort((a, b) => String(a.id || "").localeCompare(String(b.id || "")));
+      const primary = sorted[0];
+      const paidPays = r.payments.filter((p) => Number(p.paid_amount || 0) > 0 || p.status === "paid");
+      const date = (paidPays.map((p) => p.paid_at || p.entered_at).filter(Boolean).sort().pop()) || (primary && (primary.paid_at || primary.entered_at)) || today();
+      const method = (paidPays.find((p) => p.payment_method) || {}).payment_method || (primary && primary.payment_method) || "Naqd";
+      return {
+        ...r,
+        student: sMap[r.studentId] || { full_name: "O'quvchi", code: "" },
+        courses: [...r.courseIds].map(courseName).filter((x) => x && x !== "—").join(", "),
+        number: receiptNumber(`${r.studentId}|${r.month}`, date),
+        date,
+        method,
+      };
+    }).filter((r) => r.student).sort((a, b) => String(b.month).localeCompare(String(a.month)) || String(a.student.full_name).localeCompare(String(b.student.full_name)));
+
+    const months = [...new Set(rows.map((r) => r.month))].sort().reverse();
+    const totalPaidAll = rows.reduce((a, r) => a + r.totalPaid, 0);
+    const totalDebtAll = rows.reduce((a, r) => a + r.totalDebt, 0);
+    actions(`<button class="btn btn--ghost" id="rcTpl">🎨 Kvitansiya ko'rinishi</button>`);
+
+    $("#view").innerHTML = `
+      <div class="fin-kpis" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi" style="--k:var(--em-soft)"><small>Jami kvitansiyalar</small><b>${rows.length} ta</b><em class="flat">Bitta o'quvchi · bitta oy uchun bitta nusxa</em></div>
+        <div class="kpi" style="--k:var(--em-soft)"><small>Kvitansiyalardagi to'langan summa</small><b style="color:var(--em-dark)">${num(totalPaidAll)} so'm</b><em class="flat">Barcha cheklar bo'yicha</em></div>
+        <div class="kpi" style="--k:var(--red-soft)"><small>Qolgan qarz summasi</small><b style="color:#b84343">${num(totalDebtAll)} so'm</b><em class="flat">Cheklarda ko'rsatilgan qarz</em></div>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input class="input" id="rcq" placeholder="🔍 O'quvchi, kod, fan yoki chek raqami" />
+          <select class="input" id="rcm"><option value="">Barcha oylar</option>${months.map((m) => `<option value="${esc(m)}">${esc(fmtMonth(m))}</option>`).join("")}</select>
+          <span class="muted" id="rcCount" style="margin-left:auto;font-size:13px;font-weight:700"></span>
+        </div>
+        <p class="muted" style="font-size:12.5px;margin:-6px 0 12px">To'lov "berdi" deb belgilanganda kvitansiya avtomatik yaratiladi. Bu yerdan istalgan chekni qayta ochish, PDF/PNG yuklab olish yoki chop etish mumkin.</p>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Kvitansiya №</th><th>O'quvchi</th><th>Oy</th><th>Fanlar</th><th class="num">To'langan</th><th class="num">Qarz</th><th>Sana</th><th>To'lov shakli</th><th></th></tr></thead><tbody id="rctb"></tbody></table></div>
+      </div>`;
+
+    let shown = [];
+    const draw = () => {
+      const qv = $("#rcq").value.trim().toLowerCase(), mv = $("#rcm").value;
+      shown = rows.filter((r) => (!mv || r.month === mv) && (!qv || `${r.number} ${r.student.full_name} ${r.student.code || ""} ${r.courses} ${fmtMonth(r.month)}`.toLowerCase().includes(qv)));
+      $("#rcCount").textContent = `${shown.length} ta kvitansiya`;
+      $("#rctb").innerHTML = shown.length ? shown.map((r, i) => `<tr>
+        <td class="muted">${i + 1}</td>
+        <td><b class="mono">${esc(r.number)}</b></td>
+        <td><b>${esc(r.student.full_name)}</b><span class="sub mono">${esc(r.student.code || "")}</span></td>
+        <td><b>${esc(fmtMonth(r.month))}</b></td>
+        <td>${esc(r.courses || "—")}</td>
+        <td class="num"><b style="color:var(--em-dark)">${num(r.totalPaid)} so'm</b></td>
+        <td class="num">${r.totalDebt > 0 ? `<b style="color:#b84343">${num(r.totalDebt)} so'm</b>` : '<span class="muted">—</span>'}</td>
+        <td style="white-space:nowrap">${fmtDateDMY(r.date)}</td>
+        <td>${esc(r.method)}</td>
+        <td><div class="actions"><button class="icon-btn" data-rcview="${i}" title="Ko'rish">👁</button><button class="icon-btn" data-rcpdf="${i}" title="PDF yuklab olish">📄</button><button class="icon-btn" data-rcprint="${i}" title="Chop etish">🖨</button></div></td>
+      </tr>`).join("") : `<tr><td colspan="10"><div class="empty"><b>Kvitansiyalar topilmadi</b>To'lov "berdi" deb belgilangach shu yerda avtomatik paydo bo'ladi.</div></td></tr>`;
+    };
+    draw();
+    $("#rcTpl").onclick = () => receiptSettingsModal(() => viewReceipts());
+    ["#rcq", "#rcm"].forEach((s) => $(s).addEventListener("input", draw));
+    $("#rcm").addEventListener("change", draw);
+
+    const runReceipt = async (idx, action) => {
+      const r = shown[idx];
+      if (!r) return;
+      if (action === "view") return openReceipt(r.studentId, r.month);
+      busy(true);
+      try {
+        const [tpl, data] = await Promise.all([loadReceiptTpl(), receiptDataFor(r.studentId, r.month)]);
+        if (action === "print") await window.Receipt.print(data, tpl);
+        else await window.Receipt.download(data, tpl, action);
+      } catch (err) {
+        toast(errText(err), true);
+      } finally { busy(false); }
+    };
+    $("#rctb").onclick = (e) => {
+      const v = e.target.closest("[data-rcview]"), p = e.target.closest("[data-rcpdf]"), pr = e.target.closest("[data-rcprint]");
+      if (v) runReceipt(+v.dataset.rcview, "view");
+      if (p) runReceipt(+p.dataset.rcpdf, "pdf");
+      if (pr) runReceipt(+pr.dataset.rcprint, "print");
+    };
+  }
+
+  /* ================= KO'P FANLI TO'LOV OYNASI ================= */
+  // Bitta o'quvchi bir nechta fanda o'qisa — barcha fanlari bitta oynada,
+  // har bir fan bo'yicha summa va holat alohida belgilanadi.
+  async function paymentModal({ group, student, membership, month, existingPayment = null, onSaved } = {}) {
+    if (!state.courses.length) await loadCourses();
+    let mems = [], pays = [];
+    try {
+      [mems, pays] = await Promise.all([
+        fetchAll(() => sb.from("group_students").select("*, groups(*)").eq("student_id", student.id)),
+        fetchAll(() => sb.from("payments").select("*").eq("student_id", student.id).eq("month", month)),
+      ]);
+    } catch (err) {
+      toast(errText(err), true);
+      return;
+    }
+    const payBy = new Map((pays || []).map((p) => [p.group_id, p]));
+    const targetId = group && group.id;
+    const rows = (mems || []).filter((m) => m.groups).map((m) => {
+      const g = m.groups;
+      const p = payBy.get(g.id) || null;
+      const hasDisc = p ? Boolean(p.has_discount) : Boolean(m.has_discount);
+      const customFee = m.custom_fee != null ? Number(m.custom_fee) : null;
+      const expected = p ? Number(p.expected_amount || 0) : (hasDisc ? (customFee ?? 0) : Number(g.fee || 0));
+      const status = p ? p.status : "paid";
+      // Yangi to'lovda "berdi" tanlangan bo'lsa, summa avtomatik to'ldiriladi —
+      // admin faqat sanani tasdiqlaydi, kvitansiyada to'g'ri summa chiqadi.
+      const paid = p ? Number(p.paid_amount || 0) : (status === "paid" ? expected : "");
+      const settled = status === "paid" || status === "no_debt";
+      const debt = settled ? 0 : (p ? Number(p.debt_amount || 0) : "");
+      return { group: g, membership: m, payment: p, hasDisc, expected, paid, status, debt, checked: g.id === targetId };
+    });
+    if (targetId && !rows.some((r) => r.group.id === targetId)) {
+      const p = payBy.get(targetId) || null;
+      const exp2 = p ? Number(p.expected_amount || 0) : Number((membership && membership.custom_fee) ?? group.fee ?? 0);
+      const st2 = p ? p.status : "paid";
+      rows.push({
+        group, membership: membership || {}, payment: p,
+        hasDisc: Boolean(p ? p.has_discount : membership && membership.has_discount),
+        expected: exp2,
+        paid: p ? Number(p.paid_amount || 0) : (st2 === "paid" ? exp2 : ""),
+        status: st2,
+        debt: p ? Number(p.debt_amount || 0) : "",
+        checked: true,
+      });
+    }
+    if (!rows.length) { toast("O'quvchi hech qaysi guruhga biriktirilmagan", true); return; }
+    rows.sort((a, b) => (a.group.id === targetId ? -1 : b.group.id === targetId ? 1 : 0) || String(courseName(a.group.course_id)).localeCompare(String(courseName(b.group.course_id))) || String(a.group.name).localeCompare(String(b.group.name)));
+
+    const existing = (pays || []).find((p) => p.payment_method) || (pays || [])[0] || null;
+    const initPaidAt = (pays || []).map((p) => p.paid_at).filter(Boolean).sort().pop() || "";
+    const initDebtMonths = (pays || []).map((p) => p.debt_months).filter(Boolean).join(", ");
+    const initNote = (pays || []).map((p) => p.note).filter(Boolean).join("; ");
+    const methodOpts = ["Naqd", "Plastik", "Pul o'tkazmasi", "Boshqa"];
+
+    openModal(`<h3>To'lov kiritish — ${esc(student.full_name)}</h3>
+      <div class="pay-box">
+        <div><b>O'quvchi:</b> ${esc(student.full_name)} <span class="mono muted">${esc(student.code || "")}</span> · <b>To'lov oyi:</b> ${esc(fmtMonth(month))}${month < currentMonth() ? ` <span class="pill pill--rejected">Kechikkan oy</span>` : ""}</div>
+        <div style="margin-top:4px;color:var(--muted);font-size:12.5px">O'quvchi ${rows.length} ta fanda o'qiydi. Kerakli fanlarni belgilang — har bir fan uchun summa va holat alohida hisoblanadi.</div>
+      </div>
+      <form id="payForm" novalidate>
+        <div class="paymonth">
+          <label class="field"><span>To'lov qaysi oy uchun? <b style="color:#b84343">*</b></span><input type="month" name="pay_month" value="${esc(month)}" required /><small>Kechikkan to'lov bo'lsa, o'tgan oyni tanlang — forma shu oy ma'lumotlari bilan yangilanadi.</small></label>
+        </div>
+        <div class="toolbar" style="margin-bottom:10px">
+          <label class="field--check" style="font-size:13px"><input type="checkbox" id="payAll" /> Barcha fanlarni tanlash</label>
+          <span class="muted" id="paySelCount" style="margin-left:auto;font-size:12.5px;font-weight:700"></span>
+        </div>
+        <div class="table-wrap" style="max-height:44vh;overflow:auto">
+          <table class="paymulti"><thead><tr><th style="width:34px"><input type="checkbox" id="payAllHead" /></th><th>Fan / Guruh</th><th class="num">Belgilangan (so'm)</th><th class="num">To'langan (so'm)</th><th>Holat</th><th class="num">Qarz (so'm)</th></tr></thead>
+          <tbody>${rows.map((r, i) => `<tr data-prow="${i}" class="${r.checked ? "" : "is-off"}">
+            <td><input type="checkbox" data-psel ${r.checked ? "checked" : ""} /></td>
+            <td class="fan"><b>${esc(courseName(r.group.course_id))}</b><span>${esc(r.group.name)}</span><label class="paymini"><input type="checkbox" data-pdisc ${r.hasDisc ? "checked" : ""} /> Chegirmali</label></td>
+            <td><input type="number" class="input input--mini" data-pexp min="0" value="${esc(r.expected)}" /></td>
+            <td><input type="number" class="input input--mini" data-ppaid min="0" value="${esc(r.paid)}" placeholder="0" /></td>
+            <td><select class="input input--mini" data-pstatus>
+              <option value="paid" ${r.status === "paid" ? "selected" : ""}>To'liq to'ladi (berdi)</option>
+              <option value="unpaid" ${r.status === "unpaid" ? "selected" : ""}>To'lamadi (bermadi)</option>
+              <option value="debtor" ${r.status === "debtor" ? "selected" : ""}>Qarzdor</option>
+              <option value="no_debt" ${r.status === "no_debt" ? "selected" : ""}>Qarzi yo'q</option>
+            </select></td>
+            <td><input type="number" class="input input--mini" data-pdebt min="0" value="${esc(r.debt)}" placeholder="0" /></td>
+          </tr>`).join("")}</tbody></table>
+        </div>
+        <div class="grid2" style="margin-top:12px">
+          <label class="field"><span>O'quvchi to'lov bergan sana</span><input type="date" name="paid_at" value="${esc(initPaidAt)}" /><small>To'lov "berdi" bo'lsa, sana majburiy</small></label>
+          <label class="field"><span>To'lov shakli</span><select name="payment_method">${methodOpts.map((m) => `<option value="${esc(m)}" ${((existing && existing.payment_method) || "Naqd") === m ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
+        </div>
+        <div class="grid2">
+          <label class="field"><span>Qaysi oy(lar) uchun qarzdorlik</span><input type="text" name="debt_months" value="${esc(initDebtMonths)}" placeholder="Masalan: Dekabr 2026" /></label>
+          <label class="field"><span>Izoh (ixtiyoriy)</span><input type="text" name="note" value="${esc(initNote)}" placeholder="Masalan: 2 ta sababli dars ayirildi" /></label>
+        </div>
+        <div class="modal__foot"><button type="button" class="btn btn--ghost" data-close>Bekor qilish</button><button class="btn btn--primary" type="submit">Saqlash</button></div>
+      </form>`, true);
+
+    const form = $("#payForm");
+    const trs = $$("[data-prow]", form);
+    // Oy o'zgarsa, shu oyning mavjud to'lovlari qayta yuklanadi. Shu sabab
+    // kechikkan to'lovni o'tgan oyga ham to'g'ri kiritish mumkin.
+    form.elements.pay_month.addEventListener("change", () => {
+      const nm = form.elements.pay_month.value;
+      if (!nm || nm === month) return;
+      closeModal();
+      paymentModal({ group, student, membership, month: nm, onSaved });
+    });
+
+    const syncDebt = (tr) => {
+      const status = $("[data-pstatus]", tr).value;
+      const exp = Math.max(0, Number($("[data-pexp]", tr).value || 0));
+      const paid = Math.max(0, Number($("[data-ppaid]", tr).value || 0));
+      const debtInput = $("[data-pdebt]", tr);
+      const settled = status === "paid" || status === "no_debt";
+      if (settled) {
+        debtInput.value = 0;
+        debtInput.disabled = true;
+      } else {
+        debtInput.disabled = false;
+        debtInput.value = Math.max(0, exp - paid);
+      }
+    };
+    const syncRow = (tr) => {
+      const on = $("[data-psel]", tr).checked;
+      tr.classList.toggle("is-off", !on);
+      $$("input, select", tr).forEach((el) => { if (!el.matches("[data-psel]")) el.disabled = !on; });
+      if (on) syncDebt(tr);
+      const all = trs.length && trs.every((x) => $("[data-psel]", x).checked);
+      const head = $("#payAllHead"), allBox = $("#payAll");
+      if (head) head.checked = all;
+      if (allBox) allBox.checked = all;
+      const n = trs.filter((x) => $("[data-psel]", x).checked).length;
+      $("#paySelCount").textContent = `${n} / ${trs.length} fan tanlandi`;
+    };
+
+    trs.forEach((tr) => {
+      const sel = $("[data-psel]", tr);
+      sel.addEventListener("change", () => syncRow(tr));
+      $("[data-pexp]", tr).addEventListener("input", () => syncDebt(tr));
+      $("[data-ppaid]", tr).addEventListener("input", () => syncDebt(tr));
+      $("[data-pstatus]", tr).addEventListener("change", () => {
+        const st = $("[data-pstatus]", tr).value;
+        const paidEl = $("[data-ppaid]", tr);
+        if ((st === "paid" || st === "no_debt") && Number(paidEl.value || 0) <= 0) {
+          paidEl.value = $("[data-pexp]", tr).value || "";
+        }
+        syncDebt(tr);
+      });
+      syncRow(tr);
+    });
+    const setAll = (on) => {
+      trs.forEach((tr) => {
+        $("[data-psel]", tr).checked = on;
+        if (!on) {
+          const debt = $("[data-pdebt]", tr);
+          if (debt) debt.disabled = true;
+        }
+        syncRow(tr);
+      });
+    };
+    $("#payAll").addEventListener("change", (e) => setAll(e.target.checked));
+    $("#payAllHead").addEventListener("change", (e) => setAll(e.target.checked));
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const E = form.elements;
+      const selected = trs.filter((tr) => $("[data-psel]", tr).checked);
+      if (!selected.length) { toast("Kamida bitta fanni tanlang", true); return; }
+      const payMonth = E.pay_month.value || month;
+      if (!/^\d{4}-\d{2}$/.test(payMonth)) { toast("To'lov qaysi oy uchun ekanini tanlang", true); E.pay_month.focus(); return; }
+      const paidAt = E.paid_at.value || null;
+      const method = E.payment_method.value || "Naqd";
+      const debtMonths = E.debt_months.value.trim() || null;
+      const noteVal = E.note.value.trim() || null;
+      const plans = selected.map((tr) => {
+        const p = rows[+tr.dataset.prow];
+        const status = $("[data-pstatus]", tr).value;
+        const expected = Math.max(0, Number($("[data-pexp]", tr).value || 0));
+        const paid = Math.max(0, Number($("[data-ppaid]", tr).value || 0));
+        const settled = status === "paid" || status === "no_debt";
+        const debt = settled ? 0 : Math.max(0, Number($("[data-pdebt]", tr).value || 0));
+        return { tr, p, status, expected, paid, debt, hasDisc: $("[data-pdisc]", tr).checked };
+      });
+      const anyPaid = plans.some((x) => x.paid > 0 || x.status === "paid" || x.status === "no_debt");
+      if (anyPaid && !paidAt) { toast("O'quvchi to'lov bergan sanani belgilang", true); E.paid_at.focus(); return; }
+      const badDebt = plans.find((x) => x.status === "debtor" && x.debt <= 0 && !debtMonths);
+      if (badDebt) { toast("Qarzdor fan uchun qarz summasi yoki qarzdor oyni kiriting", true); $("[data-pdebt]", badDebt.tr).focus(); return; }
+
+      const btn = $("button[type=submit]", form);
+      btn.disabled = true;
+      try {
+        for (const x of plans) {
+          await q(sb.from("group_students").update({
+            has_discount: x.hasDisc,
+            custom_fee: x.hasDisc ? x.expected : null,
+          }).eq("group_id", x.p.group.id).eq("student_id", student.id));
+
+          const payload = {
+            group_id: x.p.group.id,
+            student_id: student.id,
+            month: payMonth,
+            expected_amount: x.expected,
+            has_discount: x.hasDisc,
+            paid_amount: x.paid,
+            status: x.status,
+            debt_amount: x.debt,
+            debt_months: (x.status === "paid" || x.status === "no_debt") ? null : debtMonths,
+            paid_at: paidAt,
+            entered_at: (x.p.payment && x.p.payment.entered_at) || today(),
+            note: noteVal,
+            payment_method: method,
+            updated_at: new Date().toISOString(),
+          };
+          let res = await sb.from("payments").upsert(payload, { onConflict: "group_id,student_id,month" });
+          if (res.error && /payment_method/i.test(res.error.message || "")) {
+            const { payment_method, ...rest } = payload;
+            res = await sb.from("payments").upsert(rest, { onConflict: "group_id,student_id,month" });
+          }
+          if (res.error) throw res.error;
+        }
+        toast(`${plans.length} ta fan bo'yicha ${fmtMonth(payMonth)} to'lovi saqlandi`);
+        state.payMonth = payMonth;
+        closeModal();
+        updateDebtorsCount();
+        onSaved && onSaved();
+        if (anyPaid) setTimeout(() => openReceipt(student.id, payMonth), 320);
+      } catch (err) {
+        toast(errText(err), true);
       } finally {
         btn.disabled = false;
       }
@@ -2190,23 +2903,65 @@
     }
     const groups = await q(sb.from("groups").select("id,name,teacher_id,status"));
     const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
-    const accByRef = Object.fromEntries((accounts || []).map((a) => [a.teacher_ref, a]));
-    const accByName = Object.fromEntries((accounts || []).map((a) => [norm(a.teacher_name), a]));
+    const accs = accounts || [];
 
-    const rows = (state.teachers || []).map((t) => {
-      const acc = accByRef[t.id] || accByName[norm(t.name)] || null;
-      const gCount = groups.filter((g) => g.teacher_id === t.id || (t.attendance_code && (g.teacher_id === t.attendance_code || g.teacher_id === "att:" + t.attendance_code))).length;
-      return { teacher: t, acc, gCount };
-    });
-    // teacher_accounts da bo'lib state.teachers da ko'rinmaganlari bo'lsa ham qo'shamiz
-    for (const a of (accounts || [])) {
-      if (!rows.some((r) => r.acc && r.acc.id === a.id)) {
-        const gCount = groups.filter((g) => g.teacher_id === a.teacher_ref || (a.att_code && (g.teacher_id === a.att_code || g.teacher_id === "att:" + a.att_code))).length;
-        rows.push({ teacher: { id: a.teacher_ref, name: a.teacher_name, course_id: a.course_id, attendance_code: a.att_code }, acc: a, gCount });
+    // Har bir ustoz — bitta qator. Ustoz bir nechta fanda o'qisa ham fanlari
+    // shu qator ichida ko'rsatiladi; loginlar esa o'zining noyob ID si bilan boshqariladi.
+    const rows = [];
+    const used = new Set();
+    const accsFor = (t) => {
+      const ids = teacherIds(t);
+      return accs.filter((a) => ids.has(a.teacher_ref) || norm(a.teacher_name) === norm(t.name));
+    };
+    for (const t of (state.teachers || [])) {
+      const key = norm(t.name) || t.id;
+      if (used.has(key)) continue;
+      used.add(key);
+      const ids = teacherIds(t);
+      rows.push({
+        key,
+        teacher: t,
+        subjects: teacherSubjects(t),
+        accs: accsFor(t),
+        gCount: groups.filter((g) => ids.has(g.teacher_id)).length,
+        deleted: false,
+      });
+    }
+    // Ustozlar jadvalida topilmagan (o'chirilgan) kabinet loginlari ham ko'rinadi.
+    for (const a of accs) {
+      if (rows.some((r) => r.accs.some((x) => x.id === a.id))) continue;
+      const key = norm(a.teacher_name) || a.teacher_ref;
+      let row = rows.find((r) => r.deleted && r.key === key);
+      if (!row) {
+        row = {
+          key,
+          teacher: { id: a.teacher_ref, name: a.teacher_name, course_id: a.course_id, attendance_code: a.att_code, _deleted: true },
+          subjects: [courseName(a.course_id)].filter((x) => x && x !== "—"),
+          accs: [],
+          gCount: groups.filter((g) => g.teacher_id === a.teacher_ref).length,
+          deleted: true,
+        };
+        rows.push(row);
       }
+      row.accs.push(a);
+      const sub = courseName(a.course_id);
+      if (sub && sub !== "—" && !row.subjects.includes(sub)) row.subjects.push(sub);
     }
 
-    const noAccCount = rows.filter((r) => !r.acc).length;
+    const rowState = (r) => {
+      if (r.deleted) return "deleted";
+      if (!r.accs.length) return "none";
+      return r.accs.some((a) => a.active) ? "active" : "blocked";
+    };
+    const statePill = (st) => st === "active"
+      ? `<span class="pill pill--done">Faol</span>`
+      : st === "blocked"
+        ? `<span class="pill pill--rejected">Bloklangan</span>`
+        : st === "deleted"
+          ? `<span class="pill pill--rejected">O'chirilgan</span>`
+          : `<span class="pill pill--unmarked">Login yaratilmagan</span>`;
+    const countBy = (st) => rows.filter((r) => rowState(r) === st).length;
+    const noAccCount = countBy("none");
     actions(`
       ${noAccCount ? `<button class="btn btn--ghost" id="seedAccs">🔄 Barchasiga login yaratish (${noAccCount})</button>` : ""}
       <button class="btn btn--ghost" id="addSubjectBtn">+ Yangi fan</button>
@@ -2214,59 +2969,62 @@
     `);
 
     $("#view").innerHTML = `
-      <div class="tplhint">👩‍🏫 Ustozlar uchun alohida kirish oynasi: <a class="link" href="../teacher/" target="_blank" rel="noopener"><b>../teacher/</b> ↗</a> — Har bir ustoz o'z login/paroli bilan kirib faqat o'z guruhidagi o'quvchilar davomatini belgilay oladi. Bloklangan ustozlar darhol tizimdan uziladi.</div>
+      <div class="tplhint">👩‍🏫 Ustozlar uchun alohida kirish oynasi: <a class="link" href="../teacher/" target="_blank" rel="noopener"><b>../teacher/</b> ↗</a> — Har bir ustoz o'z login/paroli bilan kirib faqat o'z guruhidagi o'quvchilar davomatini belgilay oladi. Bitta ustoz bir nechta fanda o'qitsa ham ro'yxatda bir marta ko'rinadi.</div>
       <div class="card">
         <div class="toolbar">
           <input class="input" id="taq" placeholder="🔍 Ustoz ismi, login yoki fan" />
           <select class="input" id="tas">
-            <option value="">Barcha holatlar</option>
-            <option value="active">Faol kabinet</option>
-            <option value="blocked">Bloklangan</option>
-            <option value="none">Login yaratilmagan</option>
+            <option value="">Barcha holatlar (${rows.length})</option>
+            <option value="active">Faol (${countBy("active")})</option>
+            <option value="blocked">Bloklangan (${countBy("blocked")})</option>
+            <option value="none">Login yaratilmagan (${countBy("none")})</option>
+            <option value="deleted">O'chirilgan (${countBy("deleted")})</option>
           </select>
-          <span class="muted" id="taCount" style="margin-left:auto;font-size:13px;font-weight:700"></span>
+          <span class="count-badge" id="taCount"></span>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>Ustoz</th><th>Fan / Kurs</th><th>Guruhlar</th><th>Login</th><th>Kabinet holati</th><th>Oxirgi kirish</th><th></th></tr></thead><tbody id="tatb"></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Ustoz</th><th>Fan / Kurs</th><th>Guruhlar</th><th>Login(lar)</th><th>Kabinet holati</th><th>Oxirgi kirish</th><th></th></tr></thead><tbody id="tatb"></tbody></table></div>
       </div>`;
 
     let list = [];
     const draw = () => {
       const qv = $("#taq").value.trim().toLowerCase(), sv = $("#tas").value;
       list = rows.filter((r) => {
-        const st = !r.acc ? "none" : r.acc.active ? "active" : "blocked";
-        if (sv && st !== sv) return false;
-        const cTitle = courseName(r.teacher.course_id || (r.acc && r.acc.course_id));
-        return !qv || `${r.teacher.name} ${r.acc ? r.acc.login : ""} ${cTitle}`.toLowerCase().includes(qv);
+        if (sv && rowState(r) !== sv) return false;
+        const hay = `${r.teacher.name} ${r.subjects.join(" ")} ${r.accs.map((a) => a.login).join(" ")}`.toLowerCase();
+        return !qv || hay.includes(qv);
       });
-      $("#taCount").textContent = `${list.length} ta ustoz`;
+      $("#taCount").textContent = `${list.length} / ${rows.length} ta ustoz`;
       $("#tatb").innerHTML = list.length ? list.map((r, idx) => {
-        const a = r.acc;
-        const cTitle = courseName(r.teacher.course_id || (a && a.course_id));
-        const pill = !a
-          ? `<span class="pill pill--unmarked">Login yaratilmagan</span>`
-          : a.active
-            ? `<span class="pill pill--done">Faol</span>`
-            : `<span class="pill pill--rejected">Bloklangan</span>`;
+        const st = rowState(r);
+        const subjectPills = r.subjects.length
+          ? r.subjects.map((s) => `<span class="pill" style="background:#eef6f1">${esc(s)}</span>`).join(" ")
+          : '<span class="muted">—</span>';
+        const loginCell = r.accs.length ? r.accs.map((a) => `<div class="acc-line">
+            <b class="mono">${esc(a.login)}</b>
+            <span class="pill ${a.active ? "pill--done" : "pill--rejected"}">${a.active ? "Faol" : "Bloklangan"}</span>
+            <div class="actions">
+              <button class="icon-btn" data-taedit="${esc(a.id)}" title="Login / parolni tahrirlash">🔑</button>
+              <button class="icon-btn" data-tatog="${esc(a.id)}" data-act="${a.active ? "0" : "1"}" title="${a.active ? "Bloklash" : "Faollashtirish"}">${a.active ? "⛔" : "✅"}</button>
+              <button class="icon-btn del" data-tadel="${esc(a.id)}" title="Shu loginni o'chirish">🗑</button>
+            </div>
+          </div>`).join("") : '<span class="muted">—</span>';
+        const last = r.accs.map((a) => a.last_login_at).filter(Boolean).sort().pop();
         return `<tr>
-          <td><b>${esc(r.teacher.name)}</b>${r.teacher.role ? `<span class="sub">${esc(r.teacher.role)}</span>` : ""}</td>
-          <td>${esc(cTitle)}</td>
+          <td><b>${esc(r.teacher.name)}</b>${r.teacher.role ? `<span class="sub">${esc(r.teacher.role)}</span>` : ""}${r.deleted ? `<span class="sub" style="color:#b84343">Ustoz yozuvi topilmadi</span>` : ""}</td>
+          <td>${subjectPills}</td>
           <td><b>${r.gCount}</b> ta guruh</td>
-          <td>${a ? `<b class="mono">${esc(a.login)}</b>` : '<span class="muted">—</span>'}</td>
-          <td>${pill}</td>
-          <td style="white-space:nowrap">${a && a.last_login_at ? fmtDate(a.last_login_at) : '<span class="muted">—</span>'}</td>
-          <td><div class="actions">
-            <button class="btn btn--ghost btn--sm" data-taedit="${idx}">🔑 ${a ? "Login / Parol" : "Login yaratish"}</button>
-            ${a ? `<button class="btn btn--sm ${a.active ? "btn--danger" : "btn--primary"}" data-tatog="${a.id}" data-act="${a.active ? "0" : "1"}">${a.active ? "⛔ Bloklash" : "✅ Faollashtirish"}</button>` : ""}
-            ${a ? `<button class="icon-btn del" data-tadel="${a.id}" title="Loginni o'chirish">🗑</button>` : ""}
-          </div></td>
+          <td>${loginCell}</td>
+          <td>${statePill(st)}</td>
+          <td style="white-space:nowrap">${last ? fmtDate(last) : '<span class="muted">—</span>'}</td>
+          <td><div class="actions">${r.deleted || r.accs.length ? "" : `<button class="btn btn--ghost btn--sm" data-tanew="${idx}">🔑 Login yaratish</button>`}</div></td>
         </tr>`;
       }).join("") : `<tr><td colspan="7"><div class="empty"><b>Ustozlar topilmadi</b></div></td></tr>`;
     };
     draw();
     ["#taq", "#tas"].forEach((s) => $(s).addEventListener("input", draw));
 
-    const openAccModal = (row) => {
-      const t = row.teacher, a = row.acc;
+    const openAccModal = (row, a = null) => {
+      const t = row.teacher;
       const defLogin = a ? a.login : (String(t.name || "ustoz").toLowerCase().replace(/[^a-z0-9]+/g, ".").replace(/^\.+|\.+$/g, "") || "ustoz");
       formModal({
         title: `${t.name} — Kabinet login va paroli`,
@@ -2278,10 +3036,10 @@
         ],
         onSave: async (v) => {
           await q(sb.rpc("admin_save_teacher_account", {
-            p_teacher_ref: t.id,
+            p_teacher_ref: a ? a.teacher_ref : t.id,
             p_teacher_name: t.name,
-            p_att_code: t.attendance_code || null,
-            p_course_id: t.course_id || null,
+            p_att_code: (a ? a.att_code : t.attendance_code) || null,
+            p_course_id: (a ? a.course_id : t.course_id) || null,
             p_login: v.login,
             p_password: v.password || "",
             p_active: Boolean(v.active),
@@ -2345,7 +3103,18 @@
 
     $("#tatb").onclick = async (e) => {
       const ed = e.target.closest("[data-taedit]");
-      if (ed) return openAccModal(list[+ed.dataset.taedit]);
+      if (ed) {
+        const a = accs.find((x) => x.id === ed.dataset.taedit);
+        const row = a && rows.find((r) => r.accs.some((x) => x.id === a.id));
+        if (row) openAccModal(row, a);
+        return;
+      }
+      const nw = e.target.closest("[data-tanew]");
+      if (nw) {
+        const row = list[+nw.dataset.tanew];
+        if (row) openAccModal(row, null);
+        return;
+      }
       const tg = e.target.closest("[data-tatog]");
       if (tg) {
         const nextActive = tg.dataset.act === "1";
@@ -2357,9 +3126,9 @@
       }
       const dl = e.target.closest("[data-tadel]");
       if (dl) {
-        if (!(await confirmDlg("Ustozning kabinet logini va paroli butunlay o'chiriladi. Davom etasizmi?"))) return;
+        if (!(await confirmDlg("Faqat shu kabinet logini va paroli o'chiriladi. Ustozning boshqa fanlari va loginlari saqlanib qoladi. Davom etasizmi?"))) return;
         await q(sb.rpc("admin_delete_teacher_account", { p_id: dl.dataset.tadel }));
-        toast("Kabinet o'chirildi");
+        toast("Kabinet logini o'chirildi");
         viewTeacherAccounts();
       }
     };
