@@ -97,6 +97,7 @@
   function sanitizePart(text, fallback) {
     let s = String(text ?? "").trim();
     if (!s) return fallback;
+    s = s.replace(/[ŞşÇçÖöĞğ]/g, (c) => ({ Ş: "Sh", ş: "sh", Ç: "Ch", ç: "ch", Ö: "O", ö: "o", Ğ: "G", ğ: "g" }[c] || c));
     s = s.replace(/([oOgG])[‘’ʼ'`ʻ]/g, "$1");
     s = s.replace(/[‘’ʼ'`ʻ]/g, "");
     s = [...s].map((ch) => (ch in CYR ? CYR[ch] : ch)).join("");

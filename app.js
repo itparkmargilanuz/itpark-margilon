@@ -6,7 +6,7 @@
   const NEWS = Array.isArray(window.NEWS) ? window.NEWS : [];
   const courseById = Object.fromEntries(COURSES.map((c) => [c.id, c]));
 
-  /* ---------- matnlar (admin "Saytni tahrirlash" orqali o'zgartiriladi) ---------- */
+  /* ---------- matnlar (admin "Saytni tahrirlaş" orqali özgartiriladi) ---------- */
   const TX = window.TEXTS || {};
   const DEF = (window.TEXT_DEFAULTS = window.TEXT_DEFAULTS || {});
   const T = (k, d) => { if (!(k in DEF)) DEF[k] = d; return TX[k] != null && TX[k] !== "" ? TX[k] : d; };
@@ -44,7 +44,7 @@
   const mapHref = () => {
     const u = (SITE.mapUrl || "").trim();
     if (u) return u;
-    return "https://maps.google.com/?q=" + encodeURIComponent((SITE.address || "Marg'ilon").trim());
+    return "https://maps.google.com/?q=" + encodeURIComponent((SITE.address || "Marğilon").trim());
   };
   $$("[data-map-link]").forEach((el) => { el.href = mapHref(); });
   $("#year").textContent = new Date().getFullYear();
@@ -75,7 +75,7 @@
   });
 
   /* ---------- courses ---------- */
-  // Rasm topilmasa — uni olib tashlaymiz, ostidagi pastel muqova ko'rinadi
+  // Rasm topilmasa — uni olib taşlaymiz, ostidagi pastel muqova körinadi
   document.addEventListener("error", (e) => {
     if (e.target.tagName === "IMG" && e.target.hasAttribute("data-fallback")) e.target.remove();
   }, true);
@@ -97,7 +97,7 @@
           <p class="course__desc">${esc(c.desc)}</p>
           <div class="course__tags">${c.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>
           <div class="course__foot">
-            <div class="course__price"><b>${esc(c.price)} ${tt("course.som", "so'm")}</b><small>${tt("course.month", "oyiga")} · ${esc(c.lessons)}</small></div>
+            <div class="course__price"><b>${esc(c.price)} ${tt("course.som", "söm")}</b><small>${tt("course.month", "oyiga")} · ${esc(c.lessons)}</small></div>
             <span class="course__go"><i class="i-arrow"></i></span>
           </div>
         </div>
@@ -171,10 +171,10 @@
       ${mediaHtml}
       <div class="news-modal__text">${esc(n.body)}</div>
       <div class="news-modal__share">
-        <button type="button" class="btn btn--ghost btn--sm" data-copy-news="${esc(n.id)}">🔗 Havolani nusxalash</button>
-        <a class="btn btn--ghost btn--sm" href="${esc(tgShare)}" target="_blank" rel="noopener">Telegramda ulashish ↗</a>
+        <button type="button" class="btn btn--ghost btn--sm" data-copy-news="${esc(n.id)}">🔗 Havolani nusxalaş</button>
+        <a class="btn btn--ghost btn--sm" href="${esc(tgShare)}" target="_blank" rel="noopener">Telegramda ulaşiş ↗</a>
         <a class="btn btn--ghost btn--sm" href="${esc(fbShare)}" target="_blank" rel="noopener">Facebook ↗</a>
-        ${navigator.share ? `<button type="button" class="btn btn--primary btn--sm" data-share-news="${esc(n.id)}">↗ Ulashish</button>` : ""}
+        ${navigator.share ? `<button type="button" class="btn btn--primary btn--sm" data-share-news="${esc(n.id)}">↗ Ulaşiş</button>` : ""}
       </div>
     `, Boolean(n.video_url || n.image));
   };
@@ -184,7 +184,7 @@
     const renderNews = (filter = "all") => {
       const list = NEWS.filter((n) => filter === "all" || n.kind === filter);
       if (!list.length) {
-        newsEl.innerHTML = `<div class="news-empty">${tt("news.empty", "Hozircha yangilik va e'lonlar yo'q.")}</div>`;
+        newsEl.innerHTML = `<div class="news-empty">${tt("news.empty", "Hozirça yangilik va e'lonlar yöq.")}</div>`;
         return;
       }
       newsEl.innerHTML = list.map((n, i) => {
@@ -205,18 +205,18 @@
               <span class="news-card__badge ${isAnn ? "is-ann" : ""}">${isAnn ? tt("news.ann", "E'lon") : tt("news.news", "Yangilik")}</span>
               ${hasVid ? `<span class="news-card__badge is-vid">🎬 Video</span>` : ""}
             </div>
-            ${hasVid ? `<button class="news-card__play" data-news="${esc(n.id)}" aria-label="Videoni ko'rish">▶</button>` : ""}
+            ${hasVid ? `<button class="news-card__play" data-news="${esc(n.id)}" aria-label="Videoni köriş">▶</button>` : ""}
           </div>
           <div class="news-card__body">
             <div class="news-card__date">${esc(fmtNewsDate(n.published_at))}</div>
             <h3>${esc(n.title)}</h3>
             <p class="news-card__desc">${esc(n.body)}</p>
             <div class="news-card__foot">
-              <button class="news-card__more" data-news="${esc(n.id)}">${hasVid ? tt("news.watch", "Ko'rish va o'qish") : tt("news.read", "Batafsil")} <i class="i-arrow"></i></button>
+              <button class="news-card__more" data-news="${esc(n.id)}">${hasVid ? tt("news.watch", "Köriş va öqiş") : tt("news.read", "Batafsil")} <i class="i-arrow"></i></button>
               <div class="news-card__actions">
-                <button type="button" class="news-share-btn" data-copy-news="${esc(n.id)}" title="Havolani nusxalash" aria-label="Havolani nusxalash">🔗</button>
-                <a class="news-share-btn" href="${esc(tgShare)}" target="_blank" rel="noopener" title="Telegram orqali ulashish" aria-label="Telegram orqali ulashish"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M21.5 4.5 2.8 11.7c-1 .4-1 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-1-.8-1.9-1.9-1.6ZM9.6 14.6l-.4 4 .1-.1L18 7.6Z"/></svg></a>
-                <button type="button" class="news-share-btn" data-share-news="${esc(n.id)}" title="Ulashish" aria-label="Ulashish">↗</button>
+                <button type="button" class="news-share-btn" data-copy-news="${esc(n.id)}" title="Havolani nusxalaş" aria-label="Havolani nusxalaş">🔗</button>
+                <a class="news-share-btn" href="${esc(tgShare)}" target="_blank" rel="noopener" title="Telegram orqali ulaşiş" aria-label="Telegram orqali ulaşiş"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M21.5 4.5 2.8 11.7c-1 .4-1 1.6.1 1.9l4.7 1.5 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.9 3.6c.6.4 1.4.1 1.6-.6l3.3-15.6c.2-1-.8-1.9-1.9-1.6ZM9.6 14.6l-.4 4 .1-.1L18 7.6Z"/></svg></a>
+                <button type="button" class="news-share-btn" data-share-news="${esc(n.id)}" title="Ulaşiş" aria-label="Ulaşiş">↗</button>
               </div>
             </div>
           </div>
@@ -238,7 +238,7 @@
       const cp = e.target.closest("[data-copy-news]");
       if (cp) {
         const ok = await copyText(newsShareUrl(cp.dataset.copyNews));
-        toast(ok ? "✓ Havola nusxalandi!" : "Havolani nusxalab bo'lmadi");
+        toast(ok ? "✓ Havola nusxalandi!" : "Havolani nusxalab bölmadi");
         return;
       }
       const sh = e.target.closest("[data-share-news]");
@@ -250,7 +250,7 @@
           try { await navigator.share({ title: n.title, text: n.body.slice(0, 140), url }); return; } catch (_) { /* cancelled or unsupported */ }
         }
         const ok = await copyText(url);
-        toast(ok ? "✓ Ulashish havolasi nusxalandi!" : url);
+        toast(ok ? "✓ Ulaşiş havolasi nusxalandi!" : url);
       }
     });
     const sharedId = new URLSearchParams(location.search).get("news");
@@ -282,16 +282,35 @@
     </article>`;
   }).join("");
 
-  /* ---------- attendance ---------- */
+  /* ---------- attendance & student payments ---------- */
   let attType = "student";
-  const seg = $("#attType"), attCode = $("#attCode"), attResult = $("#attResult"), attField = $(".att__field");
+  let attMode = "attendance";
+  let switchStudentResultTab = null;
+  const seg = $("#attType"), attModeEl = $("#attMode"), attCode = $("#attCode"), attResult = $("#attResult"), attField = $(".att__field");
+  const setMode = (mode) => {
+    attMode = mode === "payments" ? "payments" : "attendance";
+    if (attModeEl) {
+      $$(".att__mode-btn", attModeEl).forEach((b) => b.classList.toggle("is-active", b.dataset.mode === attMode));
+    }
+    if (attType === "student" && typeof switchStudentResultTab === "function") {
+      switchStudentResultTab(attMode);
+    }
+  };
   const setType = (type) => {
     attType = type;
     seg.classList.toggle("is-teacher", type === "teacher");
     $$(".seg__btn", seg).forEach((b) => b.classList.toggle("is-active", b.dataset.type === type));
+    if (attModeEl) attModeEl.hidden = type === "teacher";
     attCode.placeholder = type === "teacher" ? "Masalan: UST-101" : "Masalan: MG-1001";
+    switchStudentResultTab = null;
   };
   seg.addEventListener("click", (e) => { const b = e.target.closest(".seg__btn"); if (b) setType(b.dataset.type); });
+  if (attModeEl) {
+    attModeEl.addEventListener("click", (e) => {
+      const b = e.target.closest(".att__mode-btn");
+      if (b) setMode(b.dataset.mode);
+    });
+  }
   $$(".chip").forEach((c) => c.addEventListener("click", () => {
     const code = c.dataset.code;
     setType(code.startsWith("UST") ? "teacher" : "student");
@@ -311,32 +330,78 @@
     const m = String(s).trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? `${m[3]}.${m[2]}` : "";
   };
+  const fmtMoney = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " söm";
+  const UZ_MONTHS_CAP = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
+  const fmtMonthUz = (ym) => {
+    const m = String(ym || "").match(/^(\d{4})-(\d{2})/);
+    if (!m) return String(ym || "");
+    const idx = parseInt(m[2], 10) - 1;
+    return `${m[1]}-yil, ${UZ_MONTHS_CAP[idx] || m[2]}`;
+  };
+  const receiptNumber = (key, date) => {
+    const year = String(date || "").slice(0, 4) || String(new Date().getFullYear());
+    let h = 0;
+    for (const ch of String(key || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return `KV-${year}-${String(h % 1000000).padStart(6, "0")}`;
+  };
+  const SUBJ_STATUS = {
+    paid: { label: "Tölangan", cls: "is-paid" },
+    no_debt: { label: "Qarzi yöq", cls: "is-nodebt" },
+    debtor: { label: "Qarzdor", cls: "is-debt" },
+    unpaid: { label: "Tölanmagan", cls: "is-unpaid" },
+  };
 
   async function checkAttendance() {
     const code = attCode.value.trim().toUpperCase().replace(/\s+/g, "");
+    switchStudentResultTab = null;
+    if (!code) {
+      attField.classList.remove("is-error"); void attField.offsetWidth; attField.classList.add("is-error");
+      attResult.innerHTML = `<div class="res res--error"><div class="att__empty-icon">✕</div><b>${tt("att.enterCode", "Kodni kiriting")}</b><p style="margin-top:8px;font-size:14px">${tt("att.notFoundHint", "Kodni tekşirib, qayta urinib köring yoki administratorga murojaat qiling.")}</p></div>`;
+      return;
+    }
+
     let records = [];
-    if (window.sb && code) {
-      attResult.innerHTML = `<div class="att__empty"><div class="att__empty-icon"><i class="i-search"></i></div><p>${tt("att.loading", "Tekshirilmoqda...")}</p></div>`;
-      const types = [attType, attType === "student" ? "teacher" : "student"];
-      for (const tp of types) {
-        const { data, error } = await window.sb.rpc("check_attendance", { p_code: code, p_type: tp });
-        if (error) {
-          attResult.innerHTML = `<div class="res res--error"><div class="att__empty-icon">!</div><b>${tt("att.netErr", "Server bilan aloqa yo'q")}</b><p style="margin-top:8px;font-size:14px">${tt("att.netErr2", "Birozdan so'ng qayta urinib ko'ring.")}</p></div>`;
-          return;
+    let payData = null;
+    let payErr = null;
+
+    if (window.sb) {
+      attResult.innerHTML = `<div class="att__empty"><div class="att__empty-icon"><i class="i-search"></i></div><p>${tt("att.loading", "Tekşirilmoqda...")}</p></div>`;
+      const attPromise = (async () => {
+        const types = [attType, attType === "student" ? "teacher" : "student"];
+        for (const tp of types) {
+          const { data, error } = await window.sb.rpc("check_attendance", { p_code: code, p_type: tp });
+          if (error) return { error };
+          if (data && data.length) {
+            return {
+              rows: data.map((d) => ({
+                ...d,
+                group: d.grp,
+                course: d.course_id,
+                log: d.log || [],
+                log_dates: d.log_dates || [],
+              })),
+            };
+          }
         }
-        if (data && data.length) {
-          records = data.map((d) => ({
-            ...d,
-            group: d.grp,
-            course: d.course_id,
-            log: d.log || [],
-            log_dates: d.log_dates || [],
-          }));
-          break;
-        }
+        return { rows: [] };
+      })();
+      const payPromise = attType === "student"
+        ? window.sb.rpc("check_student_payments", { p_code: code }).then((r) => r, (e) => ({ error: e }))
+        : Promise.resolve(null);
+
+      const [attRes, payRes] = await Promise.all([attPromise, payPromise]);
+      if (attRes.error) {
+        attResult.innerHTML = `<div class="res res--error"><div class="att__empty-icon">!</div><b>${tt("att.netErr", "Server bilan aloqa yöq")}</b><p style="margin-top:8px;font-size:14px">${tt("att.netErr2", "Birozdan söng qayta urinib köring.")}</p></div>`;
+        return;
+      }
+      records = attRes.rows || [];
+      if (payRes) {
+        if (payRes.error) payErr = payRes.error;
+        else if (payRes.data && payRes.data.found) payData = payRes.data;
       }
     }
-    if (!records.length && code && ATTENDANCE[code]) {
+
+    if (!records.length && ATTENDANCE[code]) {
       const demo = ATTENDANCE[code];
       if (demo.records && demo.records.length) {
         records = demo.records.map((r) => ({ ...demo, ...r, group: r.group || r.grp, log: r.log || [], log_dates: r.log_dates || [] }));
@@ -344,17 +409,65 @@
         records = [{ ...demo, group: demo.group || demo.grp, log: demo.log || [], log_dates: demo.log_dates || [] }];
       }
     }
+    if (attType === "student" && !payData && window.PAYMENTS && window.PAYMENTS[code]) {
+      payData = window.PAYMENTS[code];
+    }
+
     const matched = records.filter((r) => r.type === attType);
-    if (!code || !matched.length) {
+    const hasStudentPayments = attType === "student" && Boolean(payData && payData.found);
+    if (!matched.length && !hasStudentPayments) {
       attField.classList.remove("is-error"); void attField.offsetWidth; attField.classList.add("is-error");
       const wrongType = records.some((r) => r.type !== attType);
-      const hint = wrongType ? tt("att.wrongType", "Bu kod boshqa turga tegishli — yuqoridan to'g'ri turni (O'quvchi / Ustoz) tanlang.") : tt("att.notFoundHint", "Kodni tekshirib, qayta urinib ko'ring yoki administratorga murojaat qiling.");
-      attResult.innerHTML = `<div class="res res--error"><div class="att__empty-icon">✕</div><b>${code ? tt("att.notFound", "Kod topilmadi") : tt("att.enterCode", "Kodni kiriting")}</b><p style="margin-top:8px;font-size:14px">${hint}</p></div>`;
+      const hint = wrongType ? tt("att.wrongType", "Bu kod boşqa turga tegişli — yuqoridan töğri turni (Öquvçi / Ustoz) tanlang.") : tt("att.notFoundHint", "Kodni tekşirib, qayta urinib köring yoki administratorga murojaat qiling.");
+      attResult.innerHTML = `<div class="res res--error"><div class="att__empty-icon">✕</div><b>${tt("att.notFound", "Kod topilmadi")}</b><p style="margin-top:8px;font-size:14px">${hint}</p></div>`;
       return;
     }
 
-    const renderCard = (idx) => {
-      const rec = matched[idx] || matched[0];
+    let activeTab = attType === "student" ? attMode : "attendance";
+    let activeCourseIdx = 0;
+    const receipts = (payData && Array.isArray(payData.receipts)) ? payData.receipts : [];
+    let activeReceiptMonth = receipts.length ? receipts[0].month : "";
+
+    const renderResultTabs = () => {
+      if (attType !== "student") return "";
+      return `<div class="att__tabs" role="tablist">
+        <button type="button" class="att__tab ${activeTab === "attendance" ? "is-active" : ""}" data-rtab="attendance">📊 ${tt("att.modeAttShort", "Davomat")}</button>
+        <button type="button" class="att__tab ${activeTab === "payments" ? "is-active" : ""}" data-rtab="payments">🧾 ${tt("att.modePayList", "Tölovlar va çeklar")} <span class="att__tab-cnt">${receipts.length}</span></button>
+      </div>`;
+    };
+
+    const bindResultTabs = () => {
+      $$("[data-rtab]", attResult).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const next = btn.dataset.rtab;
+          if (next === activeTab) return;
+          activeTab = next;
+          attMode = next;
+          if (attModeEl) {
+            $$(".att__mode-btn", attModeEl).forEach((b) => b.classList.toggle("is-active", b.dataset.mode === next));
+          }
+          renderCurrentView();
+        });
+      });
+    };
+
+    const renderAttendanceView = () => {
+      if (!matched.length) {
+        const stName = (payData && payData.student && payData.student.full_name) || code;
+        attResult.innerHTML = `${renderResultTabs()}
+          <div class="res">
+            <div class="res__head">
+              <span class="res__av">${esc(initials(stName))}</span>
+              <div><b>${esc(stName)}</b><div class="res__course-tag"><span class="muted">Şaxsiy kod:</span> <b>${esc(code)}</b></div></div>
+              <span class="res__tag">${tt("att.student", "Öquvçi")} · ${esc(code)}</span>
+            </div>
+            <div class="res__msg is-warn" style="margin-top:20px">Bu öquvçi uçun hali davomat jurnali yozuvlari kiritilmagan. Tölov çeklarini köriş uçun «Tölovlar va çeklar» bölimiga öting.</div>
+          </div>`;
+        bindResultTabs();
+        return;
+      }
+
+      const rec = matched[activeCourseIdx] || matched[0];
       const total = rec.log.length || 0;
       const came = rec.log.filter((s) => s === 1).length;
       const missed = rec.log.filter((s) => s === 0).length;
@@ -366,12 +479,12 @@
 
       const courseTabsHtml = matched.length > 1 ? `
         <div class="att__courses">
-          <span class="att__courses-label">O'quvchi biriktirilgan fanlar (${matched.length} ta fan):</span>
+          <span class="att__courses-label">Öquvçi biriktirilgan fanlar (${matched.length} ta fan):</span>
           <div class="att__courses-list">
             ${matched.map((r, i) => {
               const c = courseById[r.course];
               const title = c ? c.title : (r.course || "Kurs " + (i + 1));
-              return `<button type="button" class="att__cbtn ${i === idx ? "is-active" : ""}" data-cidx="${i}">
+              return `<button type="button" class="att__cbtn ${i === activeCourseIdx ? "is-active" : ""}" data-cidx="${i}">
                 <span class="att__cdot" style="background:${c ? c.color : "var(--em)"}"></span>
                 <b>${esc(title)}</b>
                 <small>${esc(r.group || "")}</small>
@@ -384,7 +497,7 @@
         const rawDate = rec.log_dates && rec.log_dates[i];
         const shortD = rawDate ? fmtAttShort(rawDate) : "";
         const fullD = rawDate ? fmtAttDate(rawDate) : `${i + 1}-dars`;
-        const stName = s === 1 ? (isT ? "O'tkazdi" : "Keldi") : s === 0 ? "Kelmadi" : "Sababli";
+        const stName = s === 1 ? (isT ? "Ötkazdi" : "Keldi") : s === 0 ? "Kelmadi" : "Sababli";
         return `<span class="s${s}${shortD ? " has-d" : ""}" style="animation-delay:${i * 20}ms" title="${i + 1}-dars · ${fullD} (${stName})">
           <b>${i + 1}</b>
           ${shortD ? `<small>${shortD}</small>` : ""}
@@ -393,12 +506,12 @@
 
       const historyHtml = total ? `
         <details class="res__history" ${isT || matched.length === 1 ? "open" : ""}>
-          <summary><span>📅 Darslar sanasi va vaqti ro'yxati (${total} ta dars)</span></summary>
+          <summary><span>📅 Darslar sanasi va vaqti röyxati (${total} ta dars)</span></summary>
           <div class="res__tlist">
             ${rec.log.map((s, i) => {
               const rawDate = rec.log_dates && rec.log_dates[i];
               const dateStr = rawDate ? fmtAttDate(rawDate) : `${i + 1}-dars sanasi belgilanmagan`;
-              const stName = s === 1 ? (isT ? "O'tkazildi" : "Keldi") : s === 0 ? "Kelmadi" : "Sababli";
+              const stName = s === 1 ? (isT ? "Ötkazildi" : "Keldi") : s === 0 ? "Kelmadi" : "Sababli";
               return `<div class="res__trow s${s}">
                 <span class="res__tnum">${i + 1}-dars</span>
                 <span class="res__tdate">📅 ${esc(dateStr)}</span>
@@ -409,6 +522,7 @@
         </details>` : "";
 
       attResult.innerHTML = `
+        ${renderResultTabs()}
         ${courseTabsHtml}
         <div class="res">
           <div class="res__head">
@@ -416,12 +530,12 @@
             <div>
               <b>${esc(rec.name)}</b>
               <div class="res__course-tag">
-                <span class="muted">${isT ? "Guruh / yo'nalish:" : "Fan / kurs:"}</span>
+                <span class="muted">${isT ? "Guruh / yönaliş:" : "Fan / kurs:"}</span>
                 <b>${esc(course ? course.title : rec.course || "—")}</b>
                 <small>(${esc(rec.group || "")})</small>
               </div>
             </div>
-            <span class="res__tag">${isT ? tt("att.teacher", "Ustoz") : tt("att.student", "O'quvchi")} · ${esc(code)}</span>
+            <span class="res__tag">${isT ? tt("att.teacher", "Ustoz") : tt("att.student", "Öquvçi")} · ${esc(code)}</span>
           </div>
           <div class="res__main">
             <div class="ring" style="--p:0">
@@ -430,7 +544,7 @@
             </div>
             <div class="res__nums">
               <div><small>${tt("res.total", "Jami darslar")}</small><b>${total}</b></div>
-              <div><small>${isT ? tt("res.held", "O'tkazdi") : tt("dash.came", "Keldi")}</small><b class="ok">${came}</b></div>
+              <div><small>${isT ? tt("res.held", "Ötkazdi") : tt("dash.came", "Keldi")}</small><b class="ok">${came}</b></div>
               <div><small>${tt("dash.missed", "Kelmadi")}</small><b class="bad">${missed}</b></div>
               <div><small>${tt("res.excused", "Sababli")}</small><b class="warn">${excused}</b></div>
             </div>
@@ -439,21 +553,180 @@
           <div class="res__grid">${gridHtml}</div>
           <div class="res__legend"><span><i style="background:#9fe6c6"></i>${tt("dash.came", "Keldi")}</span><span><i style="background:#f5b5b5"></i>${tt("dash.missed", "Kelmadi")}</span><span><i style="background:#f8dc8c"></i>${tt("res.excused", "Sababli")}</span></div>
           ${historyHtml}
-          <div class="res__msg ${good ? "" : "is-warn"}">${good ? (isT ? tt("res.goodT", "Ajoyib! Barcha darslar o'z vaqtida o'tkazilmoqda.") : tt("res.good", "Zo'r natija! Shu tarzda davom eting 💪")) : tt("res.warn", "Davomat 85% dan past. Qoldirilgan darslarni ustoz bilan to'ldirib oling.")}</div>
+          <div class="res__msg ${good ? "" : "is-warn"}">${good ? (isT ? tt("res.goodT", "Ajoyib! Barça darslar öz vaqtida ötkazilmoqda.") : tt("res.good", "Zör natija! Şu tarzda davom eting 💪")) : tt("res.warn", "Davomat 85% dan past. Qoldirilgan darslarni ustoz bilan töldirib oling.")}</div>
         </div>`;
 
+      bindResultTabs();
       const ring = $(".res .ring", attResult), label = $("[data-pct]", attResult);
       requestAnimationFrame(() => requestAnimationFrame(() => ring.style.setProperty("--p", pct)));
       animateNum(label, pct, "%", 1200);
 
       $$("[data-cidx]", attResult).forEach((btn) => {
         btn.addEventListener("click", () => {
-          renderCard(+btn.dataset.cidx);
+          activeCourseIdx = +btn.dataset.cidx;
+          renderAttendanceView();
         });
       });
     };
 
-    renderCard(0);
+    const renderCompactCheck = (r, student, tpl) => {
+      const key = `${student.id || student.code || code}|${r.month}`;
+      const num = receiptNumber(key, r.date);
+      const subjs = Array.isArray(r.subjects) ? r.subjects : [];
+      const totalPaid = Number(r.total_paid) || 0;
+      const totalDebt = Number(r.total_debt) || 0;
+      const allNoDebt = subjs.length > 0 && subjs.every((s) => s.status === "no_debt");
+      const statusText = allNoDebt ? "QARZI YÖQ" : totalDebt > 0 ? "QISMAN TÖLANGAN" : "TÖLIQ TÖLANGAN";
+      const statusCls = allNoDebt ? "is-nodebt" : totalDebt > 0 ? "is-debt" : "is-paid";
+      const accent = (tpl && tpl.accent) || "#0f8a5f";
+      const soft = (tpl && tpl.soft) || "#eaf7f0";
+      const centerName = (tpl && tpl.centerName) || "IT Park Marğilon";
+      const heading = (tpl && tpl.heading) || "TÖLOV KVITANSIYASI";
+      const phone = (tpl && tpl.phone) || SITE.phone || "";
+      const address = (tpl && tpl.address) || SITE.address || "";
+      const footer = (tpl && tpl.footer) || "Uşbu elektron çek tölov faktini tasdiqlaydi.";
+
+      return `<div class="crcpt" style="--rc-accent:${esc(accent)};--rc-soft:${esc(soft)}">
+        <div class="crcpt__top">
+          <div class="crcpt__brand">
+            ${tpl && tpl.logo ? `<img class="crcpt__logo" src="${esc(tpl.logo)}" alt="Logo" />` : `<div class="crcpt__logo-ph">IT</div>`}
+            <div>
+              <b>${esc(centerName)}</b>
+              ${tpl && tpl.tagline ? `<small>${esc(tpl.tagline)}</small>` : ""}
+            </div>
+          </div>
+          <div class="crcpt__meta">
+            <span class="crcpt__num">${esc(num)}</span>
+            <span class="crcpt__badge ${statusCls}">${statusText}</span>
+          </div>
+        </div>
+
+        <div class="crcpt__heading">${esc(heading)}</div>
+
+        <div class="crcpt__grid">
+          <div><small>Öquvçi</small><b>${esc(student.full_name || "")}</b></div>
+          <div><small>Şaxsiy kod</small><b>${esc(student.code || code)}</b></div>
+          <div><small>Qaysi oy uçun</small><b>${esc(fmtMonthUz(r.month))}</b></div>
+          <div><small>Tölov sanasi va şakli</small><b>${esc(fmtAttDate(r.date) || "—")} · ${esc(r.method || "Naqd")}</b></div>
+        </div>
+
+        <div class="crcpt__subjs">
+          <div class="crcpt__subjs-hd">Fanlar böyiça tafsilot (${subjs.length} ta)</div>
+          ${subjs.map((s) => {
+            const st = SUBJ_STATUS[s.status] || SUBJ_STATUS.unpaid;
+            return `<div class="crcpt__subj">
+              <div class="crcpt__subj-main">
+                <b>${esc(s.course_title || s.group_name || "Kurs")}</b>
+                <small>${esc(s.group_name || "")}${s.has_discount ? " · Çegirma" : ""}</small>
+              </div>
+              <div class="crcpt__subj-nums">
+                <span class="crcpt__sbadge ${st.cls}">${st.label}</span>
+                <b>${fmtMoney(s.paid)}</b>
+                ${Number(s.debt) > 0 ? `<small class="crcpt__debt">Qarz: ${fmtMoney(s.debt)}${s.debt_months ? " (" + esc(s.debt_months) + ")" : ""}</small>` : ""}
+              </div>
+            </div>`;
+          }).join("")}
+        </div>
+
+        <div class="crcpt__totals">
+          <div class="crcpt__tot-box">
+            <span>TÖLANGAN SUMMA</span>
+            <b>${fmtMoney(totalPaid)}</b>
+          </div>
+          ${totalDebt > 0 ? `<div class="crcpt__tot-box is-warn"><span>QOLGAN QARZDORLIK</span><b>${fmtMoney(totalDebt)}</b></div>` : ""}
+        </div>
+
+        ${r.note ? `<div class="crcpt__note">📝 ${esc(r.note)}</div>` : ""}
+
+        <div class="crcpt__foot">
+          <div>${esc(footer)}</div>
+          ${phone || address ? `<div class="crcpt__contacts">${phone ? `📞 ${esc(phone)}` : ""}${phone && address ? " · " : ""}${address ? `📍 ${esc(address)}` : ""}</div>` : ""}
+        </div>
+      </div>`;
+    };
+
+    const renderPaymentsView = () => {
+      const student = (payData && payData.student) || {
+        id: code,
+        code,
+        full_name: (matched[0] && matched[0].name) || code,
+      };
+      const tpl = (payData && payData.template) || {};
+      const errNote = payErr ? `<div class="res__msg is-warn" style="margin-top:14px">Tölov ma'lumotlarini yuklab bölmadi. Keyinroq qayta urinib köring.</div>` : "";
+      const listHtml = !receipts.length
+        ? `<div class="rcpt-empty">
+            <div class="rcpt-empty__icon">🧾</div>
+            <b>Hozirça faol çeklar yöq</b>
+            <p class="muted">Administrator tölov kvitansiyasini yaratgandan söng barça faol çeklaringiz şu yerda körinadi.</p>
+          </div>`
+        : `<div class="rcpt-list">
+            ${receipts.map((r) => {
+              const isAct = r.month === activeReceiptMonth;
+              const num = receiptNumber(`${student.id || student.code || code}|${r.month}`, r.date);
+              const subjs = Array.isArray(r.subjects) ? r.subjects : [];
+              const allNoDebt = subjs.length > 0 && subjs.every((s) => s.status === "no_debt");
+              const hasDebt = Number(r.total_debt) > 0;
+              const badgeCls = allNoDebt ? "is-nodebt" : hasDebt ? "is-debt" : "is-paid";
+              const badgeTxt = allNoDebt ? "Qarzi yöq" : hasDebt ? `Qarz: ${fmtMoney(r.total_debt)}` : "Töliq tölangan";
+              const subjNames = subjs.map((s) => s.course_title || s.group_name).filter(Boolean).join(", ");
+              return `<button type="button" class="rcpt-item ${isAct ? "is-active" : ""}" data-rmonth="${esc(r.month)}">
+                <div class="rcpt-item__left">
+                  <div class="rcpt-item__row">
+                    <b>${esc(fmtMonthUz(r.month))}</b>
+                    <span class="rcpt-item__num">${esc(num)}</span>
+                  </div>
+                  <div class="rcpt-item__sub">${esc(subjNames || "Kurs")}${r.date ? " · " + esc(fmtAttDate(r.date)) : ""}</div>
+                </div>
+                <div class="rcpt-item__right">
+                  <b class="rcpt-item__sum">${fmtMoney(r.total_paid)}</b>
+                  <span class="crcpt__sbadge ${badgeCls}">${esc(badgeTxt)}</span>
+                </div>
+              </button>`;
+            }).join("")}
+          </div>`;
+
+      const selReceipt = receipts.find((r) => r.month === activeReceiptMonth) || receipts[0] || null;
+      attResult.innerHTML = `
+        ${renderResultTabs()}
+        <div class="res res--pay">
+          <div class="res__head">
+            <span class="res__av">${esc(initials(student.full_name || code))}</span>
+            <div>
+              <b>${esc(student.full_name || code)}</b>
+              <div class="res__course-tag">
+                <span class="muted">Faol çeklar:</span>
+                <b>${receipts.length} ta</b>
+                <small>(tölov oylari böyiça)</small>
+              </div>
+            </div>
+            <span class="res__tag">${tt("att.student", "Öquvçi")} · ${esc(student.code || code)}</span>
+          </div>
+          ${errNote}
+          ${listHtml}
+          ${selReceipt ? renderCompactCheck(selReceipt, student, tpl) : ""}
+        </div>`;
+
+      bindResultTabs();
+      $$("[data-rmonth]", attResult).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeReceiptMonth = btn.dataset.rmonth;
+          renderPaymentsView();
+        });
+      });
+    };
+
+    const renderCurrentView = () => {
+      if (attType === "student" && activeTab === "payments") renderPaymentsView();
+      else renderAttendanceView();
+    };
+
+    switchStudentResultTab = (next) => {
+      if (attType !== "student") return;
+      activeTab = next;
+      renderCurrentView();
+    };
+
+    renderCurrentView();
   }
 
   /* ---------- counters & reveal ---------- */
@@ -538,20 +811,20 @@
   modal.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeModal(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal(); });
 
-  const successHtml = (title, text) => `<div class="success"><div class="success__icon">✓</div><h3>${title}</h3><p class="muted">${text}</p><button class="btn btn--dark" data-close>${tt("modal.close", "Yopish")}</button></div>`;
+  const successHtml = (title, text) => `<div class="success"><div class="success__icon">✓</div><h3>${title}</h3><p class="muted">${text}</p><button class="btn btn--dark" data-close>${tt("modal.close", "Yopiş")}</button></div>`;
 
   function openEnroll(courseId = "") {
     const c = courseById[courseId];
     openModal(`
-      <h3>${c ? tt("enroll.titleCourse", "Kursga yozilish") : tt("enroll.title", "Ro'yxatdan o'tish")}</h3>
+      <h3>${c ? tt("enroll.titleCourse", "Kursga yoziliş") : tt("enroll.title", "Röyxatdan ötiş")}</h3>
       <p class="muted">${tt("enroll.lead", "Ma'lumotlaringizni qoldiring — bepul sinov darsiga taklif qilamiz.")}</p>
-      ${c ? `<div class="modal__course" style="--c:${c.color}; --soft:${c.soft || "#eef6f1"}"><span class="modal__thumb"><span class="cover__icon" style="position:absolute;inset:0">${icon(c.icon)}</span>${img(c.image, c.title)}</span><div><b>${esc(c.title)}</b><small>${esc(c.duration)} · ${esc(c.price)} ${tt("course.som", "so'm")} / ${tt("course.mo", "oy")}</small></div></div>` : ""}
+      ${c ? `<div class="modal__course" style="--c:${c.color}; --soft:${c.soft || "#eef6f1"}"><span class="modal__thumb"><span class="cover__icon" style="position:absolute;inset:0">${icon(c.icon)}</span>${img(c.image, c.title)}</span><div><b>${esc(c.title)}</b><small>${esc(c.duration)} · ${esc(c.price)} ${tt("course.som", "söm")} / ${tt("course.mo", "oy")}</small></div></div>` : ""}
       <form id="enrollForm" novalidate>
         <label class="field">${tt("form.name", "Ismingiz")}<input name="name" required placeholder="Ism Familiya" /></label>
         <label class="field">${tt("form.phone", "Telefon raqam")}<input name="phone" required placeholder="+998 __ ___ __ __" inputmode="tel" /></label>
         <label class="field">${tt("form.courseShort", "Kurs")}<select name="course">${courseOptions(courseId)}</select></label>
-        <label class="field">${tt("form.time", "Qulay vaqt")}<select name="time"><option>${esc(T("form.time1", "Ertalab (09:00 – 12:00)"))}</option><option>${esc(T("form.time2", "Tushlik (13:00 – 16:00)"))}</option><option>${esc(T("form.time3", "Kechki (16:00 – 19:00)"))}</option></select></label>
-        <button class="btn btn--primary btn--block" type="submit">${tt("msg.btn", "Yuborish")} <i class="i-arrow"></i></button>
+        <label class="field">${tt("form.time", "Qulay vaqt")}<select name="time"><option>${esc(T("form.time1", "Ertalab (09:00 – 12:00)"))}</option><option>${esc(T("form.time2", "Tuşlik (13:00 – 16:00)"))}</option><option>${esc(T("form.time3", "Keçki (16:00 – 19:00)"))}</option></select></label>
+        <button class="btn btn--primary btn--block" type="submit">${tt("msg.btn", "Yuboriş")} <i class="i-arrow"></i></button>
       </form>`);
     const f = $("#enrollForm");
     maskPhone(f.elements.phone);
@@ -560,7 +833,7 @@
       if (!validate(f)) return;
       const name = f.elements.name.value.trim();
       saveLead({ type: "enroll", name, phone: f.elements.phone.value, course: f.elements.course.value, time: f.elements.time.value });
-      modalBody.innerHTML = successHtml(`${tt("enroll.thanks", "Rahmat,")} ${esc(name.split(" ")[0])}!`, tt("enroll.done", "Arizangiz qabul qilindi. Administrator 15 daqiqa ichida siz bilan bog'lanadi."));
+      modalBody.innerHTML = successHtml(`${tt("enroll.thanks", "Rahmat,")} ${esc(name.split(" ")[0])}!`, tt("enroll.done", "Arizangiz qabul qilindi. Administrator 15 daqiqa içida siz bilan boğlanadi."));
     });
   }
   $$("[data-enroll]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); openEnroll(); }));
@@ -568,13 +841,13 @@
   $("#openJoin").addEventListener("click", () => {
     openModal(`
       <h3>${tt("join.mTitle", "Ustozlar jamoasiga ariza")}</h3>
-      <p class="muted">${tt("join.mLead", "Qisqacha ma'lumot qoldiring — HR bo'limi siz bilan bog'lanadi.")}</p>
+      <p class="muted">${tt("join.mLead", "Qisqaça ma'lumot qoldiring — HR bölimi siz bilan boğlanadi.")}</p>
       <form id="joinForm" novalidate>
         <label class="field">${tt("form.fullName", "Ism Familiya")}<input name="name" required /></label>
         <label class="field">${tt("form.phone", "Telefon raqam")}<input name="phone" required placeholder="+998 __ ___ __ __" inputmode="tel" /></label>
-        <label class="field">${tt("form.direction", "Yo'nalish")}<select name="course">${courseOptions()}</select></label>
+        <label class="field">${tt("form.direction", "Yönaliş")}<select name="course">${courseOptions()}</select></label>
         <label class="field">${tt("form.exp", "Tajriba va sertifikatlar")}<textarea name="message" rows="3" placeholder="Masalan: 3 yil, IELTS 7.5"></textarea></label>
-        <button class="btn btn--primary btn--block" type="submit">${tt("join.btn", "Ariza yuborish")} <i class="i-arrow"></i></button>
+        <button class="btn btn--primary btn--block" type="submit">${tt("join.btn", "Ariza yuboriş")} <i class="i-arrow"></i></button>
       </form>`);
     const f = $("#joinForm");
     maskPhone(f.elements.phone);
@@ -582,7 +855,7 @@
       e.preventDefault();
       if (!validate(f)) return;
       saveLead({ type: "teacher", name: f.elements.name.value.trim(), phone: f.elements.phone.value, course: f.elements.course.value, message: f.elements.message.value.trim() });
-      modalBody.innerHTML = successHtml(tt("join.doneTitle", "Arizangiz yuborildi!"), tt("join.done", "Ko'rib chiqib, 2–3 ish kuni ichida siz bilan bog'lanamiz."));
+      modalBody.innerHTML = successHtml(tt("join.doneTitle", "Arizangiz yuborildi!"), tt("join.done", "Körib çiqib, 2–3 iş kuni içida siz bilan boğlanamiz."));
     });
   });
 
@@ -591,10 +864,10 @@
   clearErr(msgForm);
   msgForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    if (!validate(msgForm)) { toast(T("toast.invalid", "Iltimos, ism va telefon raqamni to'g'ri kiriting")); return; }
+    if (!validate(msgForm)) { toast(T("toast.invalid", "Iltimos, ism va telefon raqamni töğri kiriting")); return; }
     const el = msgForm.elements;
     saveLead({ type: "message", name: el.name.value.trim(), phone: el.phone.value, course: el.course.value, message: el.message.value.trim() });
     msgForm.reset();
-    toast(T("toast.sent", "✓ Xabaringiz yuborildi — tez orada bog'lanamiz!"));
+    toast(T("toast.sent", "✓ Xabaringiz yuborildi — tez orada boğlanamiz!"));
   });
 })();

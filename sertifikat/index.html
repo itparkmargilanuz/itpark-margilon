@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sertifikatni tekshirish — IT Park Marg'ilon</title>
+  <title>Sertifikatni tekşiriş — IT Park Marğilon</title>
   <meta name="robots" content="noindex" />
   <meta name="theme-color" content="#ecfaf3" />
   <link rel="icon" type="image/png" href="../images/favicon.png" />
@@ -48,35 +48,35 @@
 <body>
   <div class="wrap">
     <header class="top">
-      <a class="brand" href="../"><img src="../images/logo.png" alt="IT Park" width="38" height="38" /><span>IT Park<small>Marg'ilon</small></span></a>
-      <a class="site" href="../">Saytga o'tish →</a>
+      <a class="brand" href="../"><img src="../images/logo.png" alt="IT Park" width="38" height="38" /><span>IT Park<small>Marğilon</small></span></a>
+      <a class="site" href="../">Saytga ötiş →</a>
     </header>
-    <main id="main"><div class="loading">Sertifikat tekshirilmoqda...</div></main>
+    <main id="main"><div class="loading">Sertifikat tekşirilmoqda...</div></main>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="../config.js?v=5"></script>
-  <script src="../cert.js?v=7"></script>
+  <script src="../cert.js?v=8"></script>
   <script>
   (async () => {
     const main = document.getElementById("main");
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     const n = (new URLSearchParams(location.search).get("n") || "").replace(/\D/g, "").slice(0, 12);
-    const searchForm = `<form class="search" id="sf"><input id="sn" inputmode="numeric" placeholder="Sertifikat raqami" value="${esc(n)}" /><button class="btn btn--primary" type="submit">Tekshirish</button></form>`;
+    const searchForm = `<form class="search" id="sf"><input id="sn" inputmode="numeric" placeholder="Sertifikat raqami" value="${esc(n)}" /><button class="btn btn--primary" type="submit">Tekşiriş</button></form>`;
     const bindSearch = () => { const f = document.getElementById("sf"); if (f) f.onsubmit = (e) => { e.preventDefault(); const v = document.getElementById("sn").value.replace(/\D/g, ""); if (v) location.search = "?n=" + v; }; };
     const showEmpty = (icon, title, text) => { main.innerHTML = `<div class="empty"><div style="font-size:44px">${icon}</div><h1>${title}</h1><p>${text}</p>${searchForm}</div>`; bindSearch(); };
 
-    if (!n) return showEmpty("🔎", "Sertifikatni tekshirish", "Sertifikatdagi QR kodni skanerlang yoki raqamini kiriting.");
+    if (!n) return showEmpty("🔎", "Sertifikatni tekşiriş", "Sertifikatdagi QR kodni skanerlang yoki raqamini kiriting.");
     const cfg = window.APP_CONFIG || {};
-    if (!cfg.supabaseUrl || !window.supabase) return showEmpty("⚠️", "Tekshirish vaqtincha ishlamayapti", "Birozdan so'ng qayta urinib ko'ring.");
+    if (!cfg.supabaseUrl || !window.supabase) return showEmpty("⚠️", "Tekşiriş vaqtinça işlamayapti", "Birozdan söng qayta urinib köring.");
     const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, { auth: { persistSession: false } });
     const [c, t] = await Promise.all([
       sb.rpc("get_certificate", { p_number: n }),
       sb.from("settings").select("value").eq("key", "certificate").maybeSingle(),
     ]);
-    if (c.error) return showEmpty("⚠️", "Server bilan aloqa yo'q", "Internetni tekshirib, qayta urinib ko'ring.");
+    if (c.error) return showEmpty("⚠️", "Server bilan aloqa yöq", "Internetni tekşirib, qayta urinib köring.");
     const cert = c.data && c.data[0];
-    if (!cert) return showEmpty("❌", "Sertifikat topilmadi", `«${esc(n)}» raqamli sertifikat ro'yxatda yo'q. Raqamni tekshirib, qayta urinib ko'ring.`);
+    if (!cert) return showEmpty("❌", "Sertifikat topilmadi", `«${esc(n)}» raqamli sertifikat röyxatda yöq. Raqamni tekşirib, qayta urinib köring.`);
     const tpl = (t.data && t.data.value) || {};
     const UZ_M = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
     const dt = new Date(cert.issued_at + "T00:00:00");
@@ -90,14 +90,14 @@
       </div>
       <div id="cert"></div>
       ${cert.revoked ? "" : `<div class="actions">
-        <button class="btn btn--primary" id="dlPdf">⬇ Yuklab olish (PDF)</button>
+        <button class="btn btn--primary" id="dlPdf">⬇ Yuklab oliş (PDF)</button>
         <button class="btn btn--ghost" id="dlPng">🖼 Rasm sifatida (PNG)</button>
       </div>`}
-      <p class="note">Ushbu sahifa IT Park Marg'ilon o'quv markazi tomonidan berilgan sertifikatning haqiqiyligini tasdiqlaydi.</p>`;
+      <p class="note">Uşbu sahifa IT Park Marğilon öquv markazi tomonidan berilgan sertifikatning haqiqiyligini tasdiqlaydi.</p>`;
     await window.Cert.mount(document.getElementById("cert"), cert, tpl);
     const dl = async (btn, type) => {
       const label = btn.textContent; btn.disabled = true; btn.textContent = "Tayyorlanmoqda...";
-      try { await window.Cert.download(cert, tpl, type); } catch (e) { alert("Yuklab bo'lmadi: " + e.message); }
+      try { await window.Cert.download(cert, tpl, type); } catch (e) { alert("Yuklab bölmadi: " + e.message); }
       btn.disabled = false; btn.textContent = label;
     };
     const p = document.getElementById("dlPdf"), g = document.getElementById("dlPng");

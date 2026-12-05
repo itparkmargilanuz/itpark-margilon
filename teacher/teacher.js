@@ -18,8 +18,8 @@
   };
 
   const UZ_M = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
-  const UZ_W = ["Yak", "Dush", "Sesh", "Chor", "Pay", "Jum", "Shan"];
-  const WD = { 1: "Du", 2: "Se", 3: "Ch", 4: "Pa", 5: "Ju", 6: "Sh", 7: "Ya" };
+  const UZ_W = ["Yak", "Du", "Se", "Çor", "Pay", "Jum", "Şan"];
+  const WD = { 1: "Du", 2: "Se", 3: "Ç", 4: "Pa", 5: "Ju", 6: "Ş", 7: "Ya" };
   const iso = (d) => { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); };
   const today = () => iso(new Date());
   const parseDay = (s) => new Date(String(s).slice(0, 10) + "T00:00:00");
@@ -27,6 +27,17 @@
   const daysBetween = (a, b) => Math.round((parseDay(b) - parseDay(a)) / 864e5);
   const dow = (s) => parseDay(s).getDay() || 7;
   const fmtDay = (d) => new Date(String(d).slice(0, 10) + "T00:00:00").toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" });
+  const fmtDateDMY = (d) => {
+    if (!d) return "—";
+    const m = String(d).slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? `${m[3]}.${m[2]}.${m[1]}` : String(d);
+  };
+  const attStartDate = (s, g) => {
+    if (s && s.join_type === "new" && s.joined_at) {
+      return s.joined_at > g.start_date ? s.joined_at : g.start_date;
+    }
+    return g.start_date;
+  };
   const longDay = (d, opts = {}) => {
     const x = parseDay(d);
     const day = opts.day === "2-digit" ? String(x.getDate()).padStart(2, "0") : x.getDate();
@@ -72,7 +83,7 @@
       if (/Sessiya bekor qilingan|hisob bloklangan|Tizimga kiring/i.test(m)) {
         showLogin(m);
       } else if (/teacher_login|teacher_me|teacher_groups/i.test(m) && /does not exist|schema cache|Could not find/i.test(m)) {
-        toast("Bazada ustoz kabineti funksiyalari topilmadi — admin updates.sql ni ishga tushirishi kerak", true);
+        toast("Bazada ustoz kabineti funksiyalari topilmadi — admin updates.sql ni işga tuşirişi kerak", true);
       } else {
         toast(m, true);
       }
@@ -116,7 +127,7 @@
     } catch (err) {
       const m = (err && (err.message || err.error_description)) || String(err);
       $("#loginErr").textContent = /Could not find|does not exist/i.test(m)
-        ? "Bazada ustoz kabineti sozlanmagan — admin supabase/updates.sql faylini ishga tushirishi kerak."
+        ? "Bazada ustoz kabineti sozlanmagan — admin supabase/updates.sql faylini işga tuşirişi kerak."
         : m;
     } finally {
       btn.disabled = false;
@@ -156,11 +167,11 @@
       return `<a class="grp" href="#group/${g.id}" style="--c:${esc(g.course_color || "#22c58b")};--soft:${esc(g.course_soft || "#e3f7ee")}">
         <div class="grp__top"><span class="pill grp__course">${esc(g.course_title || "Kurs")}</span><span class="pill ${g.status === "active" ? "pill--done" : "pill--off"}">${g.status === "active" ? "Faol" : "Yakunlangan"}</span></div>
         <h4>${esc(g.name)}</h4>
-        <div class="grp__meta"><span>📅 ${longDay(g.start_date, { day: "numeric", month: "short", year: "numeric" })} — ${longDay(g.end_date, { day: "numeric", month: "short", year: "numeric" })}</span><span>🕒 ${esc(daysText(g))}${g.time ? " · " + esc(g.time) : ""}</span><span>👥 ${g.student_count || 0} ta o'quvchi${g.room ? " · " + esc(g.room) : ""}</span></div>
+        <div class="grp__meta"><span>📅 ${longDay(g.start_date, { day: "numeric", month: "short", year: "numeric" })} — ${longDay(g.end_date, { day: "numeric", month: "short", year: "numeric" })}</span><span>🕒 ${esc(daysText(g))}${g.time ? " · " + esc(g.time) : ""}</span><span>👥 ${g.student_count || 0} ta öquvçi${g.room ? " · " + esc(g.room) : ""}</span></div>
         <div class="prog"><i style="width:${p.pct}%"></i></div>
-        <small>${g.status === "finished" ? "Yakunlangan" : g.start_date > today() ? `${daysBetween(today(), g.start_date)} kundan keyin boshlanadi` : `${p.pct}% o'tdi · ${p.left} kun qoldi`}</small>
+        <small>${g.status === "finished" ? "Yakunlangan" : g.start_date > today() ? `${daysBetween(today(), g.start_date)} kundan keyin boşlanadi` : `${p.pct}% ötdi · ${p.left} kun qoldi`}</small>
       </a>`;
-    }).join("")}</div>` : `<div class="card empty"><b>Sizga biriktirilgan guruhlar yo'q</b>Admin panel orqali sizga guruh biriktirilgach shu yerda ko'rinadi.</div>`;
+    }).join("")}</div>` : `<div class="card empty"><b>Sizga biriktirilgan guruhlar yöq</b>Admin panel orqali sizga guruh biriktirilgaç şu yerda körinadi.</div>`;
   }
 
   async function viewGroup(id) {
@@ -183,20 +194,41 @@
           <div><small>Kurs</small><b>${esc(g.course_title || "—")}</b></div>
           <div><small>Muddat</small><b>${longDay(g.start_date, { day: "numeric", month: "short", year: "numeric" })} — ${longDay(g.end_date, { day: "numeric", month: "short", year: "numeric" })}</b></div>
           <div><small>Jadval</small><b>${esc(daysText(g))}${g.time ? " · " + esc(g.time) : ""}</b></div>
-          <div><small>O'quvchilar</small><b>${studs.length} ta</b></div>
-          <div><small>Darslar</small><b>${passed.length} / ${planned.length} o'tildi</b></div>
+          <div><small>Öquvçilar</small><b>${studs.length} ta</b></div>
+          <div><small>Darslar</small><b>${passed.length} / ${planned.length} ötildi</b></div>
           <div><small>Holat</small><b><span class="pill ${g.status === "active" ? "pill--done" : "pill--off"}">${g.status === "active" ? "Faol" : "Yakunlangan"}</span></b></div>
         </div>
         <div class="prog" style="margin-top:16px"><i style="width:${p.pct}%"></i></div>
       </div>
-      <div class="seg tabs" id="tTabs">${[["att", "✅ Davomat olish"], ["journal", "📒 Davomat jurnali"]].map(([k, t]) => `<button data-t="${k}" class="${k === tab ? "is-active" : ""}">${t}</button>`).join("")}</div>
+      <div class="seg tabs" id="tTabs">${[["att", "✅ Davomat oliş"], ["students", `👥 Öquvçilar · ${studs.length}`], ["journal", "📒 Davomat jurnali"]].map(([k, t]) => `<button data-t="${k}" class="${k === tab ? "is-active" : ""}">${t}</button>`).join("")}</div>
       <div id="tBody"></div>`;
 
     $("#tTabs").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) { state.tab = b.dataset.t; viewGroup(id); } };
     const body = $("#tBody");
 
     if (!studs.length) {
-      body.innerHTML = `<div class="card empty"><b>Guruhda hali o'quvchi yo'q</b>O'quvchilar faqat admin tomonidan guruhga qo'shiladi.</div>`;
+      body.innerHTML = `<div class="card empty"><b>Guruhda hali öquvçi yöq</b>Öquvçilar faqat admin tomonidan guruhga qöşiladi.</div>`;
+      return;
+    }
+
+    if (tab === "students") {
+      body.innerHTML = `<div class="card">
+        <div class="card__head"><h3>Guruh öquvçilari röyxati</h3><span class="muted" style="font-size:13px;font-weight:700">${studs.length} ta öquvçi</span></div>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Şaxsiy kod</th><th>F.I.Ş.</th><th>Telefon raqami</th><th>Qöşilgan</th><th class="num">Davomat</th></tr></thead><tbody>
+        ${studs.map((s, i) => {
+          const pc = pctFor(s.id);
+          const startD = attStartDate(s, g);
+          return `<tr>
+            <td class="muted">${i + 1}</td>
+            <td><b class="mono">${esc(s.code)}</b></td>
+            <td><b>${esc(s.full_name)}</b></td>
+            <td style="white-space:nowrap">${s.phone ? `<a class="link" href="tel:${esc(String(s.phone).replace(/\s/g, ""))}">${esc(s.phone)}</a>` : '<span class="muted">—</span>'}</td>
+            <td style="white-space:nowrap">${longDay(startD, { day: "numeric", month: "short", year: "numeric" })}<span class="sub">${s.join_type === "new" ? "Yangi öquvçi" : "Avvalgi öquvçi"}</span></td>
+            <td class="num">${pc == null ? '<span class="muted">—</span>' : `<span class="pct ${pc >= 85 ? "good" : "bad"}">${pc}%</span>`}</td>
+          </tr>`;
+        }).join("")}
+        </tbody></table></div>
+      </div>`;
       return;
     }
 
@@ -207,42 +239,43 @@
       const draft = {};
 
       const render = () => {
-        studs.forEach((s) => { if (!(s.id in draft)) { const v = mk.get(s.id + "|" + day); draft[s.id] = v == null ? null : v; } });
+        const dayStuds = studs.filter((s) => attStartDate(s, g) <= day);
+        dayStuds.forEach((s) => { if (!(s.id in draft)) { const v = mk.get(s.id + "|" + day); draft[s.id] = v == null ? null : v; } });
         const isLesson = (g.days || []).map(Number).includes(dow(day));
-        const marked = studs.filter((s) => mk.has(s.id + "|" + day)).length;
+        const marked = dayStuds.filter((s) => mk.has(s.id + "|" + day)).length;
         body.innerHTML = `<div class="card">
           <div class="card__head">
             <div class="attday"><button class="icon-btn" id="dPrev" title="Oldingi dars">‹</button><input class="input" type="date" id="dDay" value="${day}" min="${g.start_date}" max="${lastDay}" /><button class="icon-btn" id="dNext" title="Keyingi dars">›</button>
               <span class="muted" style="font-size:13px;font-weight:700">${longDay(day, { weekday: true, day: "numeric", month: "long" })}</span></div>
-            <div class="actions"><button class="btn btn--ghost btn--sm" id="allCame">Hammasi keldi</button></div>
+            <div class="actions"><button class="btn btn--ghost btn--sm" id="allCame" ${dayStuds.length ? "" : "disabled"}>Hammasi keldi</button></div>
           </div>
-          ${!isLesson ? `<div class="tplhint">Bu kun guruh jadvali bo'yicha dars kuni emas (${esc(daysText(g))}). Qo'shimcha dars bo'lsa, baribir belgilashingiz mumkin.</div>` : ""}
-          ${g.start_date > today() ? `<div class="tplhint">Guruh hali boshlanmagan — davomatni ${longDay(g.start_date, { day: "numeric", month: "long" })} dan olish mumkin.</div>` : ""}
-          <div class="attlist">${studs.map((s, i) => `<div class="attrow"><span class="muted">${i + 1}</span><div><b>${esc(s.full_name)}</b><small class="mono">${esc(s.code)}</small></div>
-            <div class="marks3" data-sid="${s.id}">${[[1, "Keldi"], [0, "Kelmadi"], [2, "Sababli"]].map(([v, t]) => `<button type="button" data-v="${v}" class="${draft[s.id] === v ? "is-on s" + v : ""}">${t}</button>`).join("")}</div></div>`).join("")}</div>
-          <div class="modal__foot"><span class="muted" style="margin-right:auto;align-self:center;font-size:13px">${marked ? `Bu kun ${marked} / ${studs.length} o'quvchi belgilangan` : "Bu kun hali belgilanmagan"}</span><button class="btn btn--primary" id="attSave" ${g.start_date > today() ? "disabled" : ""}>Saqlash</button></div>
+          ${!isLesson ? `<div class="tplhint">Bu kun guruh jadvali böyiça dars kuni emas (${esc(daysText(g))}). Qöşimça dars bölsa, baribir belgilaşingiz mumkin.</div>` : ""}
+          ${g.start_date > today() ? `<div class="tplhint">Guruh hali boşlanmagan — davomatni ${longDay(g.start_date, { day: "numeric", month: "long" })} dan oliş mumkin.</div>` : ""}
+          ${dayStuds.length ? `<div class="attlist">${dayStuds.map((s, i) => `<div class="attrow"><span class="muted">${i + 1}</span><div><b>${esc(s.full_name)}</b><small class="mono">${esc(s.code)} · ${s.phone ? `<a class="link" href="tel:${esc(String(s.phone).replace(/\s/g, ""))}">${esc(s.phone)}</a>` : "—"}</small></div>
+            <div class="marks3" data-sid="${s.id}">${[[1, "Keldi"], [0, "Kelmadi"], [2, "Sababli"]].map(([v, t]) => `<button type="button" data-v="${v}" class="${draft[s.id] === v ? "is-on s" + v : ""}">${t}</button>`).join("")}</div></div>`).join("")}</div>` : `<div class="empty"><b>Uşbu sanada davomat olinadigan öquvçilar yöq</b>Guruhdagi yangi öquvçilar keyingi sanalardan boşlab qöşilgan.</div>`}
+          <div class="modal__foot"><span class="muted" style="margin-right:auto;align-self:center;font-size:13px">${dayStuds.length ? (marked ? `Bu kun ${marked} / ${dayStuds.length} öquvçi belgilangan` : "Bu kun hali belgilanmagan") : "0 ta öquvçi"}</span><button class="btn btn--primary" id="attSave" ${g.start_date > today() || !dayStuds.length ? "disabled" : ""}>Saqlaş</button></div>
         </div>`;
 
         const go = (d) => { state.attDays[g.id] = d; day = d; Object.keys(draft).forEach((k) => delete draft[k]); render(); };
         $("#dDay").onchange = (e) => { const v = e.target.value; if (v && v >= g.start_date && v <= lastDay) go(v); else e.target.value = day; };
         $("#dPrev").onclick = () => { const d = [...passed].reverse().find((x) => x < day); if (d) go(d); };
         $("#dNext").onclick = () => { const d = passed.find((x) => x > day); if (d) go(d); };
-        $("#allCame").onclick = () => { studs.forEach((s) => (draft[s.id] = 1)); render(); };
-        $(".attlist", body).onclick = (e) => {
+        $("#allCame").onclick = () => { dayStuds.forEach((s) => (draft[s.id] = 1)); render(); };
+        if ($(".attlist", body)) $(".attlist", body).onclick = (e) => {
           const b = e.target.closest("[data-v]"); if (!b) return;
           const sid = b.parentElement.dataset.sid, v = +b.dataset.v;
           draft[sid] = draft[sid] === v ? null : v;
           $$("button", b.parentElement).forEach((x) => { const on = draft[sid] === +x.dataset.v; x.className = on ? "is-on s" + x.dataset.v : ""; });
         };
         $("#attSave").onclick = async () => {
-          const up = studs.filter((s) => draft[s.id] != null).map((s) => ({ student_id: s.id, status: draft[s.id] }));
-          const del = studs.filter((s) => draft[s.id] == null && mk.has(s.id + "|" + day)).map((s) => s.id);
-          if (!up.length && !del.length) { toast("Hech kim belgilanmadi", true); return; }
+          const up = dayStuds.filter((s) => draft[s.id] != null).map((s) => ({ student_id: s.id, status: draft[s.id] }));
+          const del = dayStuds.filter((s) => draft[s.id] == null && mk.has(s.id + "|" + day)).map((s) => s.id);
+          if (!up.length && !del.length) { toast("Heç kim belgilanmadi", true); return; }
           await rpc("teacher_save_marks", { p_token: getToken(), p_group_id: g.id, p_day: day, p_marks: up, p_delete_ids: del });
           up.forEach((r) => mk.set(r.student_id + "|" + day, r.status));
           del.forEach((sid) => mk.delete(sid + "|" + day));
-          const missing = studs.length - up.length;
-          toast(`Davomat saqlandi${missing ? ` · ${missing} ta o'quvchi belgilanmadi` : ""}`);
+          const missing = dayStuds.length - up.length;
+          toast(`Davomat saqlandi${missing ? ` · ${missing} ta öquvçi belgilanmadi` : ""}`);
           render();
         };
       };
@@ -255,13 +288,13 @@
     const L = { 1: "✓", 0: "✗", 2: "S" };
     body.innerHTML = `<div class="card">
       <div class="card__head"><h3>Davomat jurnali</h3><div class="actions"><span class="legend"><span><i class="s1"></i>Keldi</span><span><i class="s0"></i>Kelmadi</span><span><i class="s2"></i>Sababli</span></span></div></div>
-      <p class="muted" style="font-size:13px;margin:-6px 0 12px">Katakni bosib holatni o'zgartiring: keldi → kelmadi → sababli → bo'sh.</p>
-      ${days.length ? `<div class="table-wrap"><table class="jgrid"><thead><tr><th class="sticky">O'quvchi</th>${days.map((d) => `<th class="c" title="${longDay(d, { weekday: true, day: "numeric", month: "long" })}">${fmtDay(d)}</th>`).join("")}<th class="num">%</th></tr></thead><tbody>
-        ${studs.map((s) => { const pc = pctFor(s.id); return `<tr><td class="sticky"><b>${esc(s.full_name)}</b></td>${days.map((d) => { const v = mk.get(s.id + "|" + d); return `<td class="c"><button class="jcell ${v == null ? "" : "s" + v}" data-sid="${s.id}" data-d="${d}">${v == null ? "" : L[v]}</button></td>`; }).join("")}<td class="num">${pc == null ? "—" : `<span class="pct ${pc >= 85 ? "good" : "bad"}">${pc}%</span>`}</td></tr>`; }).join("")}
-      </tbody></table></div>` : `<div class="empty"><b>Hali darslar o'tilmagan</b>Guruh boshlangandan keyin bu yerda jurnal chiqadi.</div>`}
+      <p class="muted" style="font-size:13px;margin:-6px 0 12px">Katakni bosib holatni özgartiring: keldi → kelmadi → sababli → böş.</p>
+      ${days.length ? `<div class="table-wrap"><table class="jgrid"><thead><tr><th class="sticky">Öquvçi</th>${days.map((d) => `<th class="c" title="${longDay(d, { weekday: true, day: "numeric", month: "long" })}">${fmtDay(d)}</th>`).join("")}<th class="num">%</th></tr></thead><tbody>
+        ${studs.map((s) => { const pc = pctFor(s.id); const startD = attStartDate(s, g); return `<tr><td class="sticky"><b>${esc(s.full_name)}</b><span class="sub mono">${esc(s.code)} · ${s.phone ? esc(s.phone) : "—"}</span></td>${days.map((d) => { const v = mk.get(s.id + "|" + d); const locked = d < startD && v == null; return locked ? `<td class="c"><span class="jcell is-locked" title="Guruhga ${fmtDateDMY(startD)} dan qöşilgan">—</span></td>` : `<td class="c"><button class="jcell ${v == null ? "" : "s" + v}" data-sid="${s.id}" data-d="${d}">${v == null ? "" : L[v]}</button></td>`; }).join("")}<td class="num">${pc == null ? "—" : `<span class="pct ${pc >= 85 ? "good" : "bad"}">${pc}%</span>`}</td></tr>`; }).join("")}
+      </tbody></table></div>` : `<div class="empty"><b>Hali darslar ötilmagan</b>Guruh boşlangandan keyin bu yerda jurnal çiqadi.</div>`}
     </div>`;
     body.onclick = async (e) => {
-      const b = e.target.closest(".jcell"); if (!b) return;
+      const b = e.target.closest("button.jcell"); if (!b) return;
       const key = b.dataset.sid + "|" + b.dataset.d, cur = mk.get(key);
       const next = cur == null ? 1 : cur === 1 ? 0 : cur === 0 ? 2 : null;
       await rpc("teacher_toggle_mark", { p_token: getToken(), p_group_id: g.id, p_student_id: b.dataset.sid, p_day: b.dataset.d, p_status: next });

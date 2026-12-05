@@ -7,7 +7,7 @@
   // o'rtasiga joylashtiriladi (atrofida oq hoshiya qoladi). "duo" — bitta
   // A4 (yotiq) sahifada ikkita yarim nusxa.
   const KINDS = {
-    full: { pageW: W, pageH: H, scale: 1, count: 1, orient: "portrait", mmW: 210, mmH: 297, pageCss: "A4 portrait", label: "To'liq A4" },
+    full: { pageW: W, pageH: H, scale: 1, count: 1, orient: "portrait", mmW: 210, mmH: 297, pageCss: "A4 portrait", label: "Töliq A4" },
     half: { pageW: W, pageH: H, scale: 0.5, count: 1, orient: "portrait", mmW: 210, mmH: 297, pageCss: "A4 portrait", label: "Yarim (markazda)" },
     duo: { pageW: H, pageH: W, scale: 0.5, count: 2, orient: "landscape", mmW: 297, mmH: 210, pageCss: "A4 landscape", label: "2 nusxa (A4)" },
   };
@@ -24,7 +24,9 @@
     const x = new Date(String(d).slice(0, 10) + "T00:00:00");
     return isNaN(x) ? String(d) : x.toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric" });
   };
-  const sanitize = (s, fb) => String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || fb;
+  const sanitize = (s, fb) => String(s || "")
+    .replace(/[ŞşÇçÖöĞğ]/g, (c) => ({ Ş: "Sh", ş: "sh", Ç: "Ch", ç: "ch", Ö: "O", ö: "o", Ğ: "G", ğ: "g" }[c] || c))
+    .normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || fb;
 
   const LIBS = {
     h2c: ["https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js", "html2canvas"],
@@ -126,11 +128,11 @@
   document.head.appendChild(css);
 
   const ST = {
-    paid: ["To'liq to'langan", "ok"],
-    no_debt: ["Qarzi yo'q", "ok"],
+    paid: ["Töliq tölangan", "ok"],
+    no_debt: ["Qarzi yöq", "ok"],
     debtor: ["Qarzdor", "debt"],
-    unpaid: ["To'lanmagan", "bad"],
-    unmarked: ["To'lov kiritilmagan", "muted"],
+    unpaid: ["Tölanmagan", "bad"],
+    unmarked: ["Tölov kiritilmagan", "muted"],
   };
 
   function build(data, tpl) {
@@ -172,7 +174,7 @@
         <header class="rcpt__head">
           <div class="rcpt__brand">
             ${logo ? `<img class="rcpt__logo" src="${esc(logo)}" crossorigin="anonymous" alt="" />` : ""}
-            <div><b>${esc(tpl.centerName || "IT Park Marg'ilon")}</b><small>${esc(tpl.tagline || "")}</small></div>
+            <div><b>${esc(tpl.centerName || "IT Park Marğilon")}</b><small>${esc(tpl.tagline || "")}</small></div>
           </div>
           <div class="rcpt__badge">
             <div class="rcpt__badge-title">${esc(tpl.heading || "TÖLOV KVITANSIYASI")}</div>
@@ -181,23 +183,23 @@
         </header>
         <div class="rcpt__rule"></div>
         <section class="rcpt__info">
-          <div><small>O'quvchining F.I.Sh.</small><b>${esc(data.student && data.student.full_name || "—")}</b></div>
+          <div><small>Öquvçining F.I.Ş.</small><b>${esc(data.student && data.student.full_name || "—")}</b></div>
           <div><small>Telefon raqam</small><b>${esc((data.student && (data.student.phone || data.student.parent_phone)) || "—")}</b></div>
-          <div><small>Qaysi oy uchun</small><b>${esc(data.monthLabel || data.month || "—")}</b></div>
-          <div><small>Yo'nalish / Kurs</small><b>${esc(courseText || "—")}</b></div>
-          <div><small>To'lov shakli</small><b>${esc(data.method || "Naqd")}</b></div>
+          <div><small>Qaysi oy uçun</small><b>${esc(data.monthLabel || data.month || "—")}</b></div>
+          <div><small>Yönaliş / Kurs</small><b>${esc(courseText || "—")}</b></div>
+          <div><small>Tölov şakli</small><b>${esc(data.method || "Naqd")}</b></div>
           <div><small>Sana</small><b>${esc(fmtDate(data.date))}</b></div>
         </section>
         <section class="rcpt__section">
-          <h2>Fanlar bo'yicha to'lov holati</h2>
+          <h2>Fanlar böyiça tölov holati</h2>
           <table class="rcpt__table">
-            <thead><tr><th>#</th><th>Fan / Yo'nalish</th><th class="r">Belgilangan</th><th class="r">To'langan</th><th>Holat</th><th class="r">Qarz</th></tr></thead>
-            <tbody>${rows || `<tr><td colspan="6" style="padding:18px;text-align:center;color:#84938b">Fanlar bo'yicha ma'lumot topilmadi</td></tr>`}</tbody>
+            <thead><tr><th>#</th><th>Fan / Yönaliş</th><th class="r">Belgilangan</th><th class="r">Tölangan</th><th>Holat</th><th class="r">Qarz</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="6" style="padding:18px;text-align:center;color:#84938b">Fanlar böyiça ma'lumot topilmadi</td></tr>`}</tbody>
           </table>
         </section>
         <section class="rcpt__totals">
-          <div class="rcpt__total paid"><small>TÖLANGAN SUMMA</small><b>${num(totalPaid)} so'm</b></div>
-          <div class="rcpt__total ${totalDebt > 0 ? "debt" : "ok"}"><small>QOLGAN QARZ SUMMASI</small><b>${totalDebt > 0 ? num(totalDebt) + " so'm" : "Qarzi yo'q (0 so'm)"}</b></div>
+          <div class="rcpt__total paid"><small>TÖLANGAN SUMMA</small><b>${num(totalPaid)} söm</b></div>
+          <div class="rcpt__total ${totalDebt > 0 ? "debt" : "ok"}"><small>QOLGAN QARZ SUMMASI</small><b>${totalDebt > 0 ? num(totalDebt) + " söm" : "Qarzi yöq (0 söm)"}</b></div>
         </section>
         ${tpl.note ? `<div class="rcpt__note">${esc(tpl.note)}</div>` : ""}
         <section class="rcpt__signs">
@@ -210,13 +212,13 @@
           <div class="rcpt__sign">
             <div class="rcpt__signimg">${tpl.studentSignImage ? `<img src="${esc(abs(tpl.studentSignImage))}" crossorigin="anonymous" alt="" />` : ""}</div>
             <div class="rcpt__signline"></div>
-            <small>${esc(tpl.studentSignLabel || "O'quvchi (Ota-ona) imzosi")}</small>
+            <small>${esc(tpl.studentSignLabel || "Öquvçi (Ota-ona) imzosi")}</small>
             <b>${esc(tpl.studentSignName || "")}</b>
           </div>
         </section>
         <footer class="rcpt__foot">
           <div class="rcpt__social">${socials.join("")}</div>
-          <p>${esc(tpl.footer || "Ushbu kvitansiya to'lov faktini tasdiqlaydi. Ma'lumotlar tizimda saqlanadi.")}</p>
+          <p>${esc(tpl.footer || "Uşbu kvitansiya tölov faktini tasdiqlaydi. Ma'lumotlar tizimda saqlanadi.")}</p>
         </footer>
       </div>`;
     return el;

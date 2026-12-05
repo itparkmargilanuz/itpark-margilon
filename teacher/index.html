@@ -4,35 +4,35 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Ustoz kabineti — IT Park Marg'ilon</title>
+  <title>Ustoz kabineti — IT Park Marğilon</title>
   <link rel="icon" type="image/png" href="../images/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../admin/admin.css?v=11" />
+  <link rel="stylesheet" href="../admin/admin.css?v=15" />
 </head>
 <body>
   <!-- LOGIN -->
   <section class="auth" id="auth" hidden>
     <form class="auth__card" id="loginForm" autocomplete="on">
       <div class="brand"><img class="brand__mark" src="../images/logo.png" alt="IT Park" width="40" height="40" /><span><b>IT Park</b><small>Ustoz kabineti</small></span></div>
-      <h1>Ustoz kirishi</h1>
-      <p class="muted">O'quvchilar davomatini belgilash uchun shaxsiy login va parolingizni kiriting.</p>
+      <h1>Ustoz kirişi</h1>
+      <p class="muted">Öquvçilar davomatini belgilaş uçun şaxsiy login va parolingizni kiriting.</p>
       <label class="field"><span>Login</span><input type="text" name="login" required autocomplete="username" placeholder="Masalan: azizbek" /></label>
       <label class="field"><span>Parol</span><input type="password" name="password" required autocomplete="current-password" placeholder="••••••••" /></label>
       <div class="auth__err" id="loginErr" role="alert"></div>
-      <button class="btn btn--primary btn--block" type="submit">Kirish</button>
-      <a class="auth__back" href="../admin/" style="color:var(--em-dark)">Admin panelga o'tish →</a>
-      <a class="auth__back" href="../">← Saytga qaytish</a>
+      <button class="btn btn--primary btn--block" type="submit">Kiriş</button>
+      <a class="auth__back" href="../admin/" style="color:var(--em-dark)">Admin panelga ötiş →</a>
+      <a class="auth__back" href="../">← Saytga qaytiş</a>
     </form>
   </section>
 
   <!-- SETUP NEEDED -->
   <section class="auth" id="setup" hidden>
     <div class="auth__card">
-      <h1>Sozlash kerak</h1>
-      <p class="muted">Ustoz kabineti ishlashi uchun <code>config.js</code> faylida Supabase manzili va kaliti ko'rsatilishi kerak.</p>
-      <a class="btn btn--primary btn--block" href="../">Saytga qaytish</a>
+      <h1>Sozlaş kerak</h1>
+      <p class="muted">Ustoz kabineti işlaşi uçun <code>config.js</code> faylida Supabase manzili va kaliti körsatilişi kerak.</p>
+      <a class="btn btn--primary btn--block" href="../">Saytga qaytiş</a>
     </div>
   </section>
 
@@ -45,9 +45,9 @@
         <a href="#groups" data-view="groups" class="is-active"><i>👥</i>Mening guruhlarim</a>
       </nav>
       <div class="side__foot">
-        <div class="tplhint" style="margin:0;font-size:12px;padding:10px 12px">Bu oynada faqat o'zingizga biriktirilgan o'quvchilar davomatini belgilashingiz mumkin.</div>
-        <a class="side__site" href="../" target="_blank" rel="noopener">↗ Saytni ochish</a>
-        <div class="side__user"><span id="teacherName"></span><button id="logout" class="link">Chiqish</button></div>
+        <div class="tplhint" style="margin:0;font-size:12px;padding:10px 12px">Bu oynada faqat özingizga biriktirilgan öquvçilar davomatini belgilaşingiz mumkin.</div>
+        <a class="side__site" href="../" target="_blank" rel="noopener">↗ Saytni oçiş</a>
+        <div class="side__user"><span id="teacherName"></span><button id="logout" class="link">Çiqiş</button></div>
       </div>
     </aside>
     <div class="main">
@@ -65,6 +65,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="../config.js?v=5"></script>
-  <script src="teacher.js?v=1"></script>
+  <script src="teacher.js?v=2"></script>
 </body>
 </html>

@@ -14,9 +14,15 @@ alter table public.groups drop constraint if exists groups_teacher_id_fkey;
 alter table public.groups alter column teacher_id type text using teacher_id::text;
 alter table public.groups add column if not exists fee bigint;
 
--- 2B. Guruh o'quvchilarida chegirma holati va qo'lda belgilangan summa
+-- 2B. Guruh öquvçilarida çegirma holati, qölda belgilangan summa va öquvçi maqomi
 alter table public.group_students add column if not exists has_discount boolean not null default false;
 alter table public.group_students add column if not exists custom_fee bigint;
+alter table public.group_students add column if not exists join_type text;
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'group_students_join_type_chk') then
+    alter table public.group_students add constraint group_students_join_type_chk check (join_type in ('new', 'existing'));
+  end if;
+end $$;
 
 -- 3. Yangiliklar va e'lonlar jadvali (mavjud bo'lmasa yaratiladi)
 create table if not exists public.news (
@@ -38,7 +44,7 @@ drop policy if exists "admin write" on public.news;
 create policy "public read"  on public.news for select using (active or public.is_admin());
 create policy "admin write"  on public.news for all using (public.is_admin()) with check (public.is_admin());
 
--- 4. check_attendance funksiyasini yangilash
+-- 4. check_attendance va check_student_payments funksiyalarini yangilash
 drop function if exists public.check_attendance(text, text);
 create or replace function public.check_attendance(p_code text, p_type text)
 returns table (code text, type text, name text, course_id text, grp text, log smallint[], log_dates text[])
@@ -49,25 +55,27 @@ begin
     return query
       select s.code, 'student'::text, s.full_name, g.course_id, g.name,
         coalesce((select array_agg(m.status order by m.day) from public.marks m
-                  where m.group_id = g.id and m.student_id = s.id), '{}'::smallint[]),
+                  where m.group_id = g.id and m.student_id = s.id
+                    and (coalesce(gs.join_type, 'existing') <> 'new' or m.day >= greatest(g.start_date, gs.joined_at))), '{}'::smallint[]),
         coalesce((select array_agg(m.day::text order by m.day) from public.marks m
-                  where m.group_id = g.id and m.student_id = s.id), '{}'::text[])
+                  where m.group_id = g.id and m.student_id = s.id
+                    and (coalesce(gs.join_type, 'existing') <> 'new' or m.day >= greatest(g.start_date, gs.joined_at))), '{}'::text[])
       from public.students s
       join public.group_students gs on gs.student_id = s.id
       join public.groups g on g.id = gs.group_id
-      where s.code = upper(trim(p_code))
+      where upper(trim(s.code)) = upper(trim(p_code))
       order by (g.status = 'active') desc, g.start_date desc;
     if found then return; end if;
   end if;
   return query
     select a.code, a.type, a.name, a.course_id, a.grp, a.log, coalesce(a.log_dates, '{}'::text[])
     from public.attendance a
-    where a.code = upper(trim(p_code)) and a.type = p_type
+    where upper(trim(a.code)) = upper(trim(p_code)) and a.type = p_type
     limit 1;
 end $$;
 grant execute on function public.check_attendance(text, text) to anon, authenticated;
 
--- 5. To'lovlar va qarzdorlik jadvali (faqat admin panel uchun)
+-- 5. Tölovlar va qarzdorlik jadvali (faqat admin panel uçun)
 create table if not exists public.payments (
   id uuid primary key default gen_random_uuid(),
   group_id uuid not null references public.groups(id) on delete cascade,
@@ -83,6 +91,9 @@ create table if not exists public.payments (
   paid_at date,
   entered_at date not null default (now() at time zone 'Asia/Tashkent')::date,
   note text check (char_length(coalesce(note, '')) <= 1000),
+  cancelled boolean not null default false,
+  cancelled_at timestamptz,
+  cancel_reason text check (char_length(coalesce(cancel_reason, '')) <= 500),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (group_id, student_id, month)
@@ -91,9 +102,110 @@ create index if not exists payments_month_idx on public.payments (month);
 create index if not exists payments_status_idx on public.payments (status);
 create index if not exists payments_student_idx on public.payments (student_id);
 alter table public.payments add column if not exists payment_method text not null default 'Naqd';
+alter table public.payments add column if not exists cancelled boolean not null default false;
+alter table public.payments add column if not exists cancelled_at timestamptz;
+alter table public.payments add column if not exists cancel_reason text;
+create index if not exists payments_cancelled_idx on public.payments (cancelled);
 alter table public.payments enable row level security;
 drop policy if exists "admin all" on public.payments;
 create policy "admin all" on public.payments for all using (public.is_admin()) with check (public.is_admin());
+
+-- 5B. Şaxsiy kod orqali öquvçi tölovlari va faol kvitansiyalarini tekşiriş (sayt uçun)
+create or replace function public.check_student_payments(p_code text)
+returns jsonb
+language plpgsql stable security definer set search_path = public as $$
+declare
+  v_code text := upper(trim(coalesce(p_code, '')));
+  v_stu record;
+  v_site jsonb := '{}'::jsonb;
+  v_rcpt jsonb := '{}'::jsonb;
+  v_receipts jsonb := '[]'::jsonb;
+begin
+  if v_code = '' then
+    return jsonb_build_object('found', false);
+  end if;
+
+  select id, code, full_name, phone, parent_phone
+  into v_stu
+  from public.students
+  where upper(trim(code)) = v_code
+  limit 1;
+
+  if not found then
+    return jsonb_build_object('found', false);
+  end if;
+
+  select coalesce(value, '{}'::jsonb) into v_site from public.settings where key = 'site';
+  select coalesce(value, '{}'::jsonb) into v_rcpt from public.settings where key = 'receipt';
+
+  select coalesce(jsonb_agg(r_obj order by r_obj->>'month' desc), '[]'::jsonb)
+  into v_receipts
+  from (
+    select jsonb_build_object(
+      'month', m.month,
+      'date', coalesce(
+        max(p.paid_at) filter (where p.paid_amount > 0 or p.status = 'paid'),
+        max(p.entered_at) filter (where p.paid_amount > 0 or p.status = 'paid'),
+        max(p.paid_at),
+        max(p.entered_at),
+        (now() at time zone 'Asia/Tashkent')::date
+      ),
+      'method', coalesce(
+        (array_agg(p.payment_method order by p.updated_at desc) filter (where coalesce(p.payment_method, '') <> '' and (p.paid_amount > 0 or p.status = 'paid')))[1],
+        (array_agg(p.payment_method order by p.updated_at desc) filter (where coalesce(p.payment_method, '') <> ''))[1],
+        'Naqd'
+      ),
+      'note', (array_agg(p.note order by p.updated_at desc) filter (where coalesce(p.note, '') <> ''))[1],
+      'total_paid', sum(case when coalesce(p.paid_amount, 0) = 0 and p.status = 'paid' and coalesce(p.expected_amount, 0) > 0 then p.expected_amount else coalesce(p.paid_amount, 0) end),
+      'total_debt', sum(case when p.status in ('paid', 'no_debt') then 0 when coalesce(p.debt_amount, 0) > 0 then p.debt_amount else greatest(0, coalesce(p.expected_amount, 0) - (case when coalesce(p.paid_amount, 0) = 0 and p.status = 'paid' and coalesce(p.expected_amount, 0) > 0 then p.expected_amount else coalesce(p.paid_amount, 0) end)) end),
+      'subjects', jsonb_agg(jsonb_build_object(
+        'group_id', p.group_id,
+        'group_name', coalesce(g.name, 'Guruh'),
+        'course_id', g.course_id,
+        'course_title', coalesce(c.title, g.name, 'Kurs'),
+        'expected', coalesce(p.expected_amount, 0),
+        'paid', (case when coalesce(p.paid_amount, 0) = 0 and p.status = 'paid' and coalesce(p.expected_amount, 0) > 0 then p.expected_amount else coalesce(p.paid_amount, 0) end),
+        'status', p.status,
+        'debt', (case when p.status in ('paid', 'no_debt') then 0 when coalesce(p.debt_amount, 0) > 0 then p.debt_amount else greatest(0, coalesce(p.expected_amount, 0) - (case when coalesce(p.paid_amount, 0) = 0 and p.status = 'paid' and coalesce(p.expected_amount, 0) > 0 then p.expected_amount else coalesce(p.paid_amount, 0) end)) end),
+        'debt_months', p.debt_months,
+        'paid_at', p.paid_at,
+        'entered_at', p.entered_at,
+        'has_discount', coalesce(p.has_discount, false)
+      ) order by coalesce(c.title, g.name, ''), g.name)
+    ) as r_obj
+    from (select distinct month from public.payments where student_id = v_stu.id and coalesce(cancelled, false) = false and (paid_amount > 0 or status in ('paid', 'no_debt'))) m
+    join public.payments p on p.student_id = v_stu.id and p.month = m.month and coalesce(p.cancelled, false) = false
+    left join public.groups g on g.id = p.group_id
+    left join public.courses c on c.id = g.course_id
+    group by m.month
+  ) sub;
+
+  return jsonb_build_object(
+    'found', true,
+    'student', jsonb_build_object(
+      'id', v_stu.id,
+      'code', v_stu.code,
+      'full_name', v_stu.full_name,
+      'phone', coalesce(v_stu.phone, v_stu.parent_phone, '')
+    ),
+    'template', jsonb_build_object(
+      'centerName', coalesce(nullif(v_rcpt->>'centerName', ''), 'IT Park Marğilon'),
+      'tagline', coalesce(v_rcpt->>'tagline', ''),
+      'heading', coalesce(nullif(v_rcpt->>'heading', ''), 'TÖLOV KVITANSIYASI'),
+      'logo', coalesce(v_rcpt->>'logo', ''),
+      'accent', coalesce(nullif(v_rcpt->>'accent', ''), '#0f8a5f'),
+      'soft', coalesce(nullif(v_rcpt->>'soft', ''), '#eaf7f0'),
+      'phone', coalesce(nullif(v_rcpt->>'phone', ''), v_site->>'phone', ''),
+      'telegram', coalesce(nullif(v_rcpt->>'telegram', ''), v_site->>'telegram', ''),
+      'instagram', coalesce(nullif(v_rcpt->>'instagram', ''), v_site->>'instagram', ''),
+      'address', coalesce(nullif(v_rcpt->>'address', ''), v_site->>'address', ''),
+      'footer', coalesce(nullif(v_rcpt->>'footer', ''), 'Uşbu kvitansiya tölov faktini tasdiqlaydi. Ma''lumotlar tizimda saqlanadi.'),
+      'note', coalesce(v_rcpt->>'note', '')
+    ),
+    'receipts', v_receipts
+  );
+end $$;
+grant execute on function public.check_student_payments(text) to anon, authenticated;
 
 -- 6. Ustozlar kabineti (alohida login/parol va sessiyalar)
 create table if not exists public.teacher_accounts (
@@ -159,19 +271,19 @@ declare
 begin
   if not public.is_admin() then raise exception 'not allowed'; end if;
   if v_ref = '' then raise exception 'teacher_ref required'; end if;
-  if char_length(v_login) < 3 then raise exception 'Login kamida 3 ta belgidan iborat bo''lishi kerak'; end if;
+  if char_length(v_login) < 3 then raise exception 'Login kamida 3 ta belgidan iborat bölişi kerak'; end if;
   if exists (select 1 from public.teacher_accounts where lower(trim(login)) = v_login and teacher_ref <> v_ref) then
-    raise exception 'Bu login allaqachon band';
+    raise exception 'Bu login allaqaçon band';
   end if;
 
   select id into v_id from public.teacher_accounts where teacher_ref = v_ref;
   if v_id is null then
-    if char_length(v_pass) < 4 then raise exception 'Parol kamida 4 ta belgidan iborat bo''lishi kerak'; end if;
+    if char_length(v_pass) < 4 then raise exception 'Parol kamida 4 ta belgidan iborat bölişi kerak'; end if;
     insert into public.teacher_accounts (teacher_ref, teacher_name, att_code, course_id, login, password_hash, active)
     values (v_ref, trim(p_teacher_name), nullif(trim(coalesce(p_att_code, '')), ''), nullif(trim(coalesce(p_course_id, '')), ''), v_login, crypt(v_pass, gen_salt('bf')), coalesce(p_active, true))
     returning id into v_id;
   else
-    if v_pass <> '' and char_length(v_pass) < 4 then raise exception 'Yangi parol kamida 4 ta belgidan iborat bo''lishi kerak'; end if;
+    if v_pass <> '' and char_length(v_pass) < 4 then raise exception 'Yangi parol kamida 4 ta belgidan iborat bölişi kerak'; end if;
     update public.teacher_accounts set
       teacher_name = coalesce(nullif(trim(p_teacher_name), ''), teacher_name),
       att_code = nullif(trim(coalesce(p_att_code, '')), ''),
@@ -432,7 +544,7 @@ begin
   acc := public._teacher_account_by_token(p_token);
   select * into g from public.groups where id = p_group_id;
   if not found or not public._teacher_owns_group(acc, g.teacher_id) then
-    raise exception 'Bu guruhga ruxsat yo''q';
+    raise exception 'Bu guruhga ruxsat yöq';
   end if;
   select title, color into c_title, c_color from public.courses where id = g.course_id;
   return jsonb_build_object(
@@ -454,7 +566,10 @@ begin
         'id', s.id,
         'code', s.code,
         'full_name', s.full_name,
-        'joined_at', gs.joined_at
+        'phone', s.phone,
+        'parent_phone', s.parent_phone,
+        'joined_at', gs.joined_at,
+        'join_type', gs.join_type
       ) order by s.full_name)
       from public.group_students gs
       join public.students s on s.id = gs.student_id
@@ -491,7 +606,7 @@ begin
   acc := public._teacher_account_by_token(p_token);
   select * into g from public.groups where id = p_group_id;
   if not found or not public._teacher_owns_group(acc, g.teacher_id) then
-    raise exception 'Bu guruhga ruxsat yo''q';
+    raise exception 'Bu guruhga ruxsat yöq';
   end if;
   if p_day < g.start_date or p_day > (now() at time zone 'Asia/Tashkent')::date then
     raise exception 'Sana ruxsat etilgan oraliqda emas';
@@ -502,7 +617,11 @@ begin
       v_sid := (item ->> 'student_id')::uuid;
       v_st := (item ->> 'status')::smallint;
       if v_st not in (0, 1, 2) then continue; end if;
-      if exists (select 1 from public.group_students where group_id = g.id and student_id = v_sid) then
+      if exists (
+        select 1 from public.group_students gs
+        where gs.group_id = g.id and gs.student_id = v_sid
+          and (coalesce(gs.join_type, 'existing') <> 'new' or p_day >= greatest(g.start_date, gs.joined_at))
+      ) then
         insert into public.marks (group_id, student_id, day, status, updated_at)
         values (g.id, v_sid, p_day, v_st, now())
         on conflict (group_id, student_id, day) do update set status = excluded.status, updated_at = now();
@@ -528,17 +647,24 @@ language plpgsql security definer set search_path = public as $$
 declare
   acc public.teacher_accounts;
   g public.groups;
+  v_gs record;
 begin
   acc := public._teacher_account_by_token(p_token);
   select * into g from public.groups where id = p_group_id;
   if not found or not public._teacher_owns_group(acc, g.teacher_id) then
-    raise exception 'Bu guruhga ruxsat yo''q';
+    raise exception 'Bu guruhga ruxsat yöq';
   end if;
   if p_day < g.start_date or p_day > (now() at time zone 'Asia/Tashkent')::date then
     raise exception 'Sana ruxsat etilgan oraliqda emas';
   end if;
-  if not exists (select 1 from public.group_students where group_id = g.id and student_id = p_student_id) then
-    raise exception 'O''quvchi bu guruhda topilmadi';
+  select gs.joined_at, gs.join_type into v_gs
+  from public.group_students gs
+  where gs.group_id = g.id and gs.student_id = p_student_id;
+  if not found then
+    raise exception 'Öquvçi bu guruhda topilmadi';
+  end if;
+  if coalesce(v_gs.join_type, 'existing') = 'new' and p_day < greatest(g.start_date, v_gs.joined_at) then
+    raise exception 'Öquvçi uşbu sanada hali guruhga qöşilmagan';
   end if;
 
   if p_status is null then
@@ -551,5 +677,5 @@ begin
 end $$;
 grant execute on function public.teacher_toggle_mark(text, uuid, uuid, date, smallint) to anon, authenticated;
 
--- Mavjud ustozlar uchun boshlang'ich login/parol yaratish (parol: ustoz123)
+-- Mavjud ustozlar uçun boşlanğiç login/parol yaratiş (parol: ustoz123)
 select public._seed_existing_teacher_accounts();

@@ -2,9 +2,9 @@
 window.SITE = {
   phone: "+998 90 123 45 67",
   phone2: "",
-  address: "Marg'ilon shahri, Mustaqillik ko'chasi, 24-uy",
+  address: "Marğilon şahri, Mustaqillik köçasi, 24-uy",
   mapUrl: "",
-  hours: "Dushanba — Shanba, 09:00 — 19:00",
+  hours: "Duşanba — Şanba, 09:00 — 19:00",
   googleForm: "https://forms.google.com/",
   telegram: "https://t.me/",
   instagram: "https://instagram.com/",
@@ -12,14 +12,14 @@ window.SITE = {
   facebook: "https://facebook.com/",
 };
 
-// image: kurs rasmi (tavsiya 1200x900 px, .jpg). Fayl bo'lmasa, pastel muqova chiqadi.
-// soft: karta uchun och fon rangi.
+// image: kurs rasmi (tavsiya 1200x900 px, .jpg). Fayl bölmasa, pastel muqova çiqadi.
+// soft: karta uçun oç fon rangi.
 window.COURSES = [
   {
     id: "it", image: "images/kurslar/it.jpg", soft: "#e3f7ee", cat: "it", icon: "code", color: "#10b981",
-    title: "IT & Dasturlash", level: "Boshlang'ichdan", duration: "8 oy", price: "450 000",
+    title: "IT & Dasturlaş", level: "Boşlanğiçdan", duration: "8 oy", price: "450 000",
     lessons: "Haftada 3 marta · 2 soat",
-    desc: "Python, veb-dasturlash (HTML, CSS, JavaScript) va real loyihalar. Portfolio bilan yakunlanadi.",
+    desc: "Python, veb-dasturlaş (HTML, CSS, JavaScript) va real loyihalar. Portfolio bilan yakunlanadi.",
     tags: ["Python", "Frontend", "Git", "Loyihalar"],
   },
   {
@@ -40,28 +40,28 @@ window.COURSES = [
     id: "ko", image: "images/kurslar/koreys.jpg", soft: "#fde8f2", cat: "lang", icon: "hangul", color: "#ec4899",
     title: "Koreys tili", level: "TOPIK I — II", duration: "8 oy", price: "380 000",
     lessons: "Haftada 3 marta · 1.5 soat",
-    desc: "Hangul alifbosidan TOPIK imtihonigacha. Koreyaga o'qish va ish uchun tayyorlov.",
+    desc: "Hangul alifbosidan TOPIK imtihonigaça. Koreyaga öqiş va iş uçun tayyorlov.",
     tags: ["TOPIK", "Hangul", "Grammatika"],
   },
   {
     id: "de", image: "images/kurslar/nemis.jpg", soft: "#efe9fd", cat: "lang", icon: "chat", color: "#8b5cf6",
     title: "Nemis tili", level: "A1 — B2", duration: "9 oy", price: "380 000",
     lessons: "Haftada 3 marta · 1.5 soat",
-    desc: "Goethe va telc sertifikatlariga tayyorlov. Ausbildung dasturlari bo'yicha maslahat.",
+    desc: "Goethe va telc sertifikatlariga tayyorlov. Ausbildung dasturlari böyiça maslahat.",
     tags: ["Goethe", "Ausbildung", "A1–B2"],
   },
   {
     id: "cert", image: "images/kurslar/sertifikat.jpg", soft: "#def6f3", cat: "exam", icon: "award", color: "#14b8a6",
     title: "Milliy sertifikat", level: "Ona tili, tarix, matematika", duration: "4–6 oy", price: "320 000",
     lessons: "Haftada 3 marta · 2 soat",
-    desc: "Milliy sertifikat imtihonining yangi formatiga moslashtirilgan intensiv kurs.",
+    desc: "Milliy sertifikat imtihonining yangi formatiga moslaştirilgan intensiv kurs.",
     tags: ["A+ daraja", "Intensiv", "Test"],
   },
 ];
 
-// photo: ustoz rasmi (tavsiya 800x920 px, vertikal). Fayl bo'lmasa, ismining bosh harflari chiqadi.
+// photo: ustoz rasmi (tavsiya 800x920 px, vertikal). Fayl bölmasa, ismining boş harflari çiqadi.
 window.TEACHERS = [
-  { name: "Azizbek Karimov", photo: "images/ustozlar/azizbek.jpg", role: "Python & Backend", exp: "6 yil", course: "it", note: "Ex-EPAM dasturchi" },
+  { name: "Azizbek Karimov", photo: "images/ustozlar/azizbek.jpg", role: "Python & Backend", exp: "6 yil", course: "it", note: "Ex-EPAM dasturçi" },
   { name: "Madina Yusupova", photo: "images/ustozlar/madina.jpg", role: "Ingliz tili · IELTS", exp: "5 yil", course: "en", note: "IELTS 8.0" },
   { name: "Jasur Tursunov", photo: "images/ustozlar/jasur.jpg", role: "Matematika", exp: "9 yil", course: "math", note: "Olimpiada murabbiyi" },
   { name: "Ji-woo Park", photo: "images/ustozlar/jiwoo.jpg", role: "Koreys tili", exp: "4 yil", course: "ko", note: "Ona tili — koreys" },
@@ -70,7 +70,7 @@ window.TEACHERS = [
 ];
 
 // Davomat bazasi (demo). status: 1 = keldi, 0 = kelmadi, 2 = sababli
-// Bir o'quvchi bir nechta kurs/fan bo'yicha qatnashishi mumkin (records massivida)
+// Bir öquvçi bir neçta kurs/fan böyiça qatnaşişi mumkin (records massivida)
 window.ATTENDANCE = {
   "MG-1001": {
     type: "student",
@@ -89,7 +89,7 @@ window.ATTENDANCE = {
       },
       {
         course: "en",
-        group: "EN-B2 (kechki)",
+        group: "EN-B2 (keçki)",
         log: [1,1,1,1,1,0,1,1,1,1,1,1],
         log_dates: [
           "2026-11-03 17:30", "2026-11-05 17:32", "2026-11-07 17:28", "2026-11-10 17:35",
@@ -103,7 +103,7 @@ window.ATTENDANCE = {
     type: "student",
     name: "Bekzod Ergashev",
     course: "en",
-    group: "EN-B1 (kechki)",
+    group: "EN-B1 (keçki)",
     log: [1,1,0,1,1,1,0,1,1,1,1,1],
     log_dates: [
       "2026-11-03 16:00", "2026-11-05 16:05", "2026-11-07 16:00", "2026-11-10 16:10",
@@ -113,7 +113,7 @@ window.ATTENDANCE = {
   },
   "MG-1003": {
     type: "student",
-    name: "Shahzoda Mirzayeva",
+    name: "Şahzoda Mirzayeva",
     course: "ko",
     group: "KO-2 (ertalab)",
     log: [1,1,1,1,1,1,1,1,1,1,2,1],
@@ -125,9 +125,9 @@ window.ATTENDANCE = {
   },
   "MG-1004": {
     type: "student",
-    name: "Ulug'bek Nazarov",
+    name: "Uluğbek Nazarov",
     course: "math",
-    group: "MATH-11 (tushlik)",
+    group: "MATH-11 (tuşlik)",
     log: [1,0,0,1,1,0,1,1,0,1,1,1,0,1],
     log_dates: [
       "2026-11-02 14:00", "2026-11-04 14:00", "2026-11-06 14:05", "2026-11-09 14:00",
@@ -165,13 +165,13 @@ window.ATTENDANCE = {
   },
 };
 
-// Yangiliklar va e'lonlar (demo — Supabase ulanganda admin paneldan boshqariladi)
+// Yangiliklar va e'lonlar (demo — Supabase ulanganda admin paneldan boşqariladi)
 window.NEWS = [
   {
     id: "demo-1",
     kind: "announcement",
-    title: "Yangi IT & Frontend guruhlariga qabul boshlandi",
-    body: "Marg'ilon IT Park o'quv markazida ertalabki va kechki yangi guruhlar ochilmoqda. Birinchi sinov darsi mutlaqo bepul — hoziroq ro'yxatdan o'ting!",
+    title: "Yangi IT & Frontend guruhlariga qabul boşlandi",
+    body: "Marğilon IT Park öquv markazida ertalabki va keçki yangi guruhlar oçilmoqda. Birinçi sinov darsi mutlaqo bepul — hoziroq röyxatdan öting!",
     published_at: "2026-11-25",
     image: "images/kurslar/it.jpg",
     video_url: "",
@@ -181,10 +181,45 @@ window.NEWS = [
     id: "demo-2",
     kind: "news",
     title: "IELTS mock test natijalari e'lon qilindi",
-    body: "O'tgan hafta bo'lib o'tgan sinov imtihonida 40 dan ortiq o'quvchilarimiz qatnashib, 6.5–8.0 oralig'ida yuqori natijalarni qayd etishdi.",
+    body: "Ötgan hafta bölib ötgan sinov imtihonida 40 dan ortiq öquvçilarimiz qatnaşib, 6.5–8.0 oraliğida yuqori natijalarni qayd etişdi.",
     published_at: "2026-11-20",
     image: "images/kurslar/ingliz.jpg",
     video_url: "",
     active: true,
   },
 ];
+
+// Demo tölov çeklari (faqat Supabase ulanmagan holatda körsatiş uçun)
+window.PAYMENTS = {
+  "MG-1001": {
+    found: true,
+    student: { id: "demo-mg1001", code: "MG-1001", full_name: "Diyora Xasanova", phone: "+998 90 123 45 67" },
+    template: { centerName: "IT Park Marğilon", heading: "TÖLOV KVITANSIYASI", accent: "#0f8a5f", soft: "#eaf7f0" },
+    receipts: [
+      {
+        month: "2026-12",
+        date: "2026-12-03",
+        method: "Karta",
+        note: "",
+        total_paid: 800000,
+        total_debt: 0,
+        subjects: [
+          { group_id: "g1", group_name: "IT-24", course_id: "it", course_title: "IT & Dasturlaş", expected: 450000, paid: 450000, status: "paid", debt: 0 },
+          { group_id: "g2", group_name: "EN-B2", course_id: "en", course_title: "Ingliz tili", expected: 350000, paid: 350000, status: "paid", debt: 0 },
+        ],
+      },
+      {
+        month: "2026-11",
+        date: "2026-11-05",
+        method: "Naqd",
+        note: "",
+        total_paid: 800000,
+        total_debt: 0,
+        subjects: [
+          { group_id: "g1", group_name: "IT-24", course_id: "it", course_title: "IT & Dasturlaş", expected: 450000, paid: 450000, status: "paid", debt: 0 },
+          { group_id: "g2", group_name: "EN-B2", course_id: "en", course_title: "Ingliz tili", expected: 350000, paid: 350000, status: "paid", debt: 0 },
+        ],
+      },
+    ],
+  },
+};

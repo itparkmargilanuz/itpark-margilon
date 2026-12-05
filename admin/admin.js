@@ -9,8 +9,8 @@
 
   const CATS = { it: "IT", lang: "Til kursi", exam: "Imtihonga tayyorlov" };
   const ICONS = { code: "💻 Kod", globe: "🌍 Globus", sigma: "∑ Matematika", hangul: "한 Hangul", chat: "💬 Suhbat", award: "🏅 Sertifikat" };
-  const STATUS = { new: "Yangi", contacted: "Bog'lanildi", done: "Yakunlandi", rejected: "Rad etildi" };
-  const LTYPE = { enroll: "Kursga yozilish", message: "Xabar", teacher: "Ustoz arizasi" };
+  const STATUS = { new: "Yangi", contacted: "Boğlanildi", done: "Yakunlandi", rejected: "Rad etildi" };
+  const LTYPE = { enroll: "Kursga yoziliş", message: "Xabar", teacher: "Ustoz arizasi" };
   const state = { courses: [], statDays: 30 };
 
   /* ---------------- helpers ---------------- */
@@ -22,19 +22,19 @@
   };
   const errText = (e) => {
     const m = (e && (e.message || e.error_description)) || String(e);
-    if (/Invalid login/i.test(m)) return "Login yoki parol noto'g'ri";
-    if (/Email not confirmed/i.test(m)) return "Email tasdiqlanmagan (Supabase'da foydalanuvchini 'Auto Confirm User' bilan yarating)";
-    if (/Password should be at least/i.test(m)) return "Yangi parol kamida 6 ta belgidan iborat bo'lishi kerak";
-    if (/New password should be different/i.test(m)) return "Yangi parol joriy paroldan farq qilishi kerak";
-    if (/certificates_group_student_uq/i.test(m)) return "Bu o'quvchiga shu guruh bo'yicha sertifikat allaqachon yaratilgan";
-    if (/duplicate key/i.test(m)) return "Bunday ID/kod allaqachon mavjud";
-    if (/row-level security|not allowed|permission/i.test(m)) return "Ruxsat yo'q — hisobingiz admins jadvalida borligini tekshiring";
-    if (/Failed to fetch|NetworkError/i.test(m)) return "Internet yoki server bilan aloqa yo'q";
-    if (/Could not find the table 'public\.(news)'|relation "public\.news" does not exist/i.test(m)) return "Bazada 'news' jadvali yo'q — Supabase SQL Editor'da supabase/news.sql (yoki FULL_SETUP.sql) faylini Run qiling";
-    if (/Could not find the table 'public\.(groups|students|group_students|marks)'|relation "public\.(groups|students|group_students|marks)" does not exist/i.test(m)) return "Bazada CRM jadvallari yo'q — Supabase SQL Editor'da supabase/crm.sql (yoki FULL_SETUP.sql) faylini Run qiling";
-    if (/Could not find the table 'public\.(certificates)'|relation "public\.certificates" does not exist/i.test(m)) return "Bazada sertifikatlar jadvali yo'q — Supabase SQL Editor'da supabase/sertifikat.sql (yoki FULL_SETUP.sql) faylini Run qiling";
-    if (/Could not find the table 'public\.(payments|teacher_accounts|teacher_sessions)'|relation "public\.(payments|teacher_accounts|teacher_sessions)" does not exist|admin_list_teacher_accounts/i.test(m)) return "Bazada yangi jadvallar (payments / teacher_accounts) yo'q — Supabase SQL Editor'da supabase/updates.sql (yoki FULL_SETUP.sql) faylini Run qiling";
-    if (/Could not find the (table|function)|does not exist|schema cache/i.test(m)) return "Bazada kerakli jadval yoki funksiya topilmadi — Supabase SQL Editor'da supabase/FULL_SETUP.sql (yoki updates.sql) faylini ishga tushiring";
+    if (/Invalid login/i.test(m)) return "Login yoki parol notöğri";
+    if (/Email not confirmed/i.test(m)) return "Email tasdiqlanmagan (Supabase'da foydalanuvçini 'Auto Confirm User' bilan yarating)";
+    if (/Password should be at least/i.test(m)) return "Yangi parol kamida 6 ta belgidan iborat bölişi kerak";
+    if (/New password should be different/i.test(m)) return "Yangi parol joriy paroldan farq qilişi kerak";
+    if (/certificates_group_student_uq/i.test(m)) return "Bu öquvçiga şu guruh böyiça sertifikat allaqaçon yaratilgan";
+    if (/duplicate key/i.test(m)) return "Bunday ID/kod allaqaçon mavjud";
+    if (/row-level security|not allowed|permission/i.test(m)) return "Ruxsat yöq — hisobingiz admins jadvalida borligini tekşiring";
+    if (/Failed to fetch|NetworkError/i.test(m)) return "Internet yoki server bilan aloqa yöq";
+    if (/Could not find the table 'public\.(news)'|relation "public\.news" does not exist/i.test(m)) return "Bazada 'news' jadvali yöq — Supabase SQL Editor'da supabase/news.sql (yoki FULL_SETUP.sql) faylini Run qiling";
+    if (/Could not find the table 'public\.(groups|students|group_students|marks)'|relation "public\.(groups|students|group_students|marks)" does not exist/i.test(m)) return "Bazada CRM jadvallari yöq — Supabase SQL Editor'da supabase/crm.sql (yoki FULL_SETUP.sql) faylini Run qiling";
+    if (/Could not find the table 'public\.(certificates)'|relation "public\.certificates" does not exist/i.test(m)) return "Bazada sertifikatlar jadvali yöq — Supabase SQL Editor'da supabase/sertifikat.sql (yoki FULL_SETUP.sql) faylini Run qiling";
+    if (/Could not find the table 'public\.(payments|teacher_accounts|teacher_sessions)'|relation "public\.(payments|teacher_accounts|teacher_sessions)" does not exist|admin_list_teacher_accounts/i.test(m)) return "Bazada yangi jadvallar (payments / teacher_accounts) yöq — Supabase SQL Editor'da supabase/updates.sql (yoki FULL_SETUP.sql) faylini Run qiling";
+    if (/Could not find the (table|function)|does not exist|schema cache/i.test(m)) return "Bazada kerakli jadval yoki funksiya topilmadi — Supabase SQL Editor'da supabase/FULL_SETUP.sql (yoki updates.sql) faylini işga tuşiring";
     return m;
   };
   async function q(builder) {
@@ -48,7 +48,7 @@
   const fmtDate = (d) => new Date(d).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const fmtDay = (d) => new Date(d + "T00:00:00").toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" });
   const UZ_M = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
-  const UZ_W = ["Yak", "Dush", "Sesh", "Chor", "Pay", "Jum", "Shan"];
+  const UZ_W = ["Yak", "Du", "Se", "Çor", "Pay", "Jum", "Şan"];
   const longDay = (d, opts = {}) => {
     const x = new Date(String(d).slice(0, 10) + "T00:00:00");
     const day = opts.day === "2-digit" ? String(x.getDate()).padStart(2, "0") : x.getDate();
@@ -96,7 +96,7 @@
       XLSX.writeFile(wb, filename.endsWith(".xlsx") ? filename : filename + ".xlsx");
       toast("Excel (.xlsx) fayl yuklab olindi");
     } catch (e) {
-      toast("Excel (.xlsx) yuklab bo'lmadi: " + (e.message || e), true);
+      toast("Excel (.xlsx) yuklab bölmadi: " + (e.message || e), true);
     } finally {
       busy(false);
     }
@@ -138,7 +138,7 @@
   const addDays = (s, n) => { const d = parseDay(s); d.setDate(d.getDate() + n); return iso(d); };
   const addMonths = (s, m) => { const d = parseDay(s), day = d.getDate(); d.setMonth(d.getMonth() + m); if (d.getDate() < day) d.setDate(0); return iso(d); };
   const daysBetween = (a, b) => Math.round((parseDay(b) - parseDay(a)) / 864e5);
-  const WD = { 1: "Du", 2: "Se", 3: "Ch", 4: "Pa", 5: "Ju", 6: "Sh", 7: "Ya" };
+  const WD = { 1: "Du", 2: "Se", 3: "Ç", 4: "Pa", 5: "Ju", 6: "Ş", 7: "Ya" };
   const dow = (s) => parseDay(s).getDay() || 7;
   // guruh jadvali bo'yicha dars kunlari
   const lessonDays = (g, until = g.end_date) => {
@@ -168,7 +168,7 @@
   modal.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) closeModal(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && modal.classList.contains("is-open")) closeModal(); });
   const confirmDlg = (text, yes) => new Promise((res) => {
-    openModal(`<h3>Tasdiqlang</h3><p>${esc(text)}</p><div class="modal__foot"><button class="btn btn--ghost" data-close>Bekor qilish</button><button class="btn ${yes ? "btn--primary" : "btn--danger"}" id="cfYes">${esc(yes || "Ha, o'chirish")}</button></div>`);
+    openModal(`<h3>Tasdiqlang</h3><p>${esc(text)}</p><div class="modal__foot"><button class="btn btn--ghost" data-close>Bekor qiliş</button><button class="btn ${yes ? "btn--primary" : "btn--danger"}" id="cfYes">${esc(yes || "Ha, öçiriş")}</button></div>`);
     let result = false;
     onModalClose = () => res(result);
     $("#cfYes").onclick = () => { result = true; closeModal(); };
@@ -190,22 +190,22 @@
       case "days": { const set = new Set((val || []).map(Number)); return `<div class="field"><span>${esc(f.label)}</span><div class="days">${Object.entries(WD).map(([k, t]) => `<label><input type="checkbox" name="${f.name}" value="${k}" ${set.has(+k) ? "checked" : ""} /><span>${t}</span></label>`).join("")}</div>${help}</div>`; }
       case "check": return `<label class="field field--check"><input type="checkbox" name="${f.name}" ${val !== false ? "checked" : ""} /> ${esc(f.label)}</label>`;
       case "image": return `<div class="field"><span>${esc(f.label)}</span><div class="imgpick" data-folder="${f.folder}">
-          <div class="imgpick__prev">${val ? `<img src="${esc(imgUrl(val))}" alt="" />` : "Rasm yo'q"}</div>
+          <div class="imgpick__prev">${val ? `<img src="${esc(imgUrl(val))}" alt="" />` : "Rasm yöq"}</div>
           <div class="imgpick__ctl"><input class="input" name="${f.name}" value="${esc(val)}" placeholder="Rasm manzili yoki pastdan yuklang" />
-          <label class="btn btn--ghost btn--sm">⬆ Rasm yuklash<input type="file" accept="image/*" /></label></div></div>${help}</div>`;
+          <label class="btn btn--ghost btn--sm">⬆ Rasm yuklaş<input type="file" accept="image/*" /></label></div></div>${help}</div>`;
       case "video": return `<div class="field"><span>${esc(f.label)}</span><div class="vidpick" data-folder="${f.folder}">
-          <div class="vidpick__prev">${val ? "Video biriktirilgan" : "Video yo'q"}</div>
+          <div class="vidpick__prev">${val ? "Video biriktirilgan" : "Video yöq"}</div>
           <div class="vidpick__ctl"><input class="input" name="${f.name}" value="${esc(val)}" placeholder="Video URL (MP4/YouTube/Vimeo) yoki fayl yuklang" />
-          <label class="btn btn--ghost btn--sm">🎬 Video yuklash<input type="file" accept="video/mp4,video/webm,video/quicktime,video/ogg,.mp4,.webm,.mov,.ogg" /></label></div></div>${help}</div>`;
+          <label class="btn btn--ghost btn--sm">🎬 Video yuklaş<input type="file" accept="video/mp4,video/webm,video/quicktime,video/ogg,.mp4,.webm,.mov,.ogg" /></label></div></div>${help}</div>`;
       case "log": return `<div class="field"><span>${esc(f.label)}</span><div class="logbox" data-log='${JSON.stringify(val || [])}' data-dates='${JSON.stringify(f.dates || [])}'></div>
-          <div class="logbtns"><input type="date" class="input" data-logdate value="${today()}" title="Dars sanasi" /><button type="button" class="btn btn--sm s1" data-add="1">+ Keldi</button><button type="button" class="btn btn--sm s0" data-add="0">+ Kelmadi</button><button type="button" class="btn btn--sm s2" data-add="2">+ Sababli</button><button type="button" class="btn btn--sm btn--ghost" data-pop>↶ Oxirgisini o'chirish</button></div>
-          <small>Katakchani bosib holatini almashtiring: keldi → kelmadi → sababli. Sana maydoni orqali yangi dars sanasini tanlang.</small></div>`;
+          <div class="logbtns"><input type="date" class="input" data-logdate value="${today()}" title="Dars sanasi" /><button type="button" class="btn btn--sm s1" data-add="1">+ Keldi</button><button type="button" class="btn btn--sm s0" data-add="0">+ Kelmadi</button><button type="button" class="btn btn--sm s2" data-add="2">+ Sababli</button><button type="button" class="btn btn--sm btn--ghost" data-pop>↶ Oxirgisini öçiriş</button></div>
+          <small>Katakçani bosib holatini almaştiring: keldi → kelmadi → sababli. Sana maydoni orqali yangi dars sanasini tanlang.</small></div>`;
       default: return `<label class="field"><span>${esc(f.label)}</span><input type="${f.type === "tags" ? "text" : (f.type || "text")}" name="${f.name}" value="${esc(Array.isArray(val) ? val.join(", ") : val)}" placeholder="${esc(f.placeholder || "")}" ${req} ${dis} />${help}</label>`;
     }
   }
   function formModal({ title, fields, values = {}, onSave, onOpen }) {
     const body = fields.map((f) => f.group ? `<div class="grid${f.group.length}">${f.group.map((g) => fieldHtml(g, values[g.name])).join("")}</div>` : fieldHtml(f.type === "log" ? { ...f, dates: values.log_dates || [] } : f, values[f.name])).join("");
-    openModal(`<h3>${esc(title)}</h3><form id="mForm" novalidate>${body}<div class="modal__foot"><button type="button" class="btn btn--ghost" data-close>Bekor qilish</button><button class="btn btn--primary" type="submit">Saqlash</button></div></form>`);
+    openModal(`<h3>${esc(title)}</h3><form id="mForm" novalidate>${body}<div class="modal__foot"><button type="button" class="btn btn--ghost" data-close>Bekor qiliş</button><button class="btn btn--primary" type="submit">Saqlaş</button></div></form>`);
     const form = $("#mForm");
     const flat = fields.flatMap((f) => f.group || [f]);
     // davomat muharriri
@@ -218,7 +218,7 @@
           const dt = dates[i] ? fmtAttDate(dates[i]) : "";
           const sd = dates[i] ? fmtAttShort(dates[i]) : "";
           return `<button type="button" class="s${s}${sd ? " has-date" : ""}" data-i="${i}" title="${i + 1}-dars${dt ? " · " + esc(dt) : ""}">${i + 1}${sd ? `<small>${esc(sd)}</small>` : ""}</button>`;
-        }).join("") : `<span class="muted" style="font-size:13px;align-self:center">Hali darslar yo'q</span>`;
+        }).join("") : `<span class="muted" style="font-size:13px;align-self:center">Hali darslar yöq</span>`;
         box.dataset.log = JSON.stringify(log);
         box.dataset.dates = JSON.stringify(dates);
       };
@@ -234,15 +234,15 @@
       }));
       $("[data-pop]", wrap).onclick = () => { log.pop(); dates.pop(); draw(); };
     });
-    // rasm yuklash
+    // rasm yuklaş
     $$(".imgpick", form).forEach((pick) => {
       const input = $("input.input", pick), prev = $(".imgpick__prev", pick);
-      const setPrev = (u) => { prev.innerHTML = u ? `<img src="${esc(imgUrl(u))}" alt="" />` : "Rasm yo'q"; };
+      const setPrev = (u) => { prev.innerHTML = u ? `<img src="${esc(imgUrl(u))}" alt="" />` : "Rasm yöq"; };
       input.addEventListener("change", () => setPrev(input.value.trim()));
       $("input[type=file]", pick).addEventListener("change", async (e) => {
         const file = e.target.files[0]; if (!file) return;
         if (!file.type.startsWith("image/")) { toast("Faqat rasm fayllari", true); return; }
-        if (file.size > 5 * 1024 * 1024) { toast("Rasm 5 MB dan kichik bo'lishi kerak", true); return; }
+        if (file.size > 5 * 1024 * 1024) { toast("Rasm 5 MB dan kiçik bölişi kerak", true); return; }
         const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
         const path = `${pick.dataset.folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
         busy(true); prev.innerHTML = "Yuklanmoqda...";
@@ -253,14 +253,14 @@
         input.value = url; setPrev(url); toast("Rasm yuklandi");
       });
     });
-    // video yuklash
+    // video yuklaş
     $$(".vidpick", form).forEach((pick) => {
       const input = $("input.input", pick), prev = $(".vidpick__prev", pick);
       const isEmbed = (u) => /(youtube\.com|youtu\.be|vimeo\.com)/i.test(u);
       const setPrev = (u) => {
         const v = String(u || "").trim();
-        if (!v) { prev.innerHTML = "Video yo'q"; return; }
-        if (isEmbed(v)) { prev.innerHTML = `🔗 Tashqi video havola: <span class="mono">${esc(v)}</span>`; return; }
+        if (!v) { prev.innerHTML = "Video yöq"; return; }
+        if (isEmbed(v)) { prev.innerHTML = `🔗 Taşqi video havola: <span class="mono">${esc(v)}</span>`; return; }
         prev.innerHTML = `<video controls preload="metadata" src="${esc(imgUrl(v))}"></video>`;
       };
       setPrev(input.value);
@@ -270,11 +270,11 @@
         const okTypes = ["video/mp4", "video/webm", "video/quicktime", "video/ogg"];
         const ext = (file.name.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "");
         if (!okTypes.includes(file.type) && !["mp4", "webm", "mov", "ogg"].includes(ext)) {
-          toast("Faqat MP4, WebM, MOV yoki OGG video formatlari qo'llab-quvvatlanadi", true);
+          toast("Faqat MP4, WebM, MOV yoki OGG video formatlari qöllab-quvvatlanadi", true);
           return;
         }
         if (file.size > 50 * 1024 * 1024) {
-          toast("Video hajmi 50 MB dan kichik bo'lishi kerak", true);
+          toast("Video hajmi 50 MB dan kiçik bölişi kerak", true);
           return;
         }
         const safeExt = ext || "mp4";
@@ -307,7 +307,7 @@
         if (f.pattern && v && !new RegExp("^(?:" + f.pattern + ")$").test(v)) bad = bad || f.label + " (format)";
         out[f.name] = v === "" ? null : v;
       }
-      if (bad) { toast(`"${bad}" maydonini to'g'ri to'ldiring`, true); return; }
+      if (bad) { toast(`"${bad}" maydonini töğri töldiring`, true); return; }
       const btn = $("button[type=submit]", form); btn.disabled = true;
       try { await onSave(out); closeModal(); } catch (_) { /* xato toast orqali ko'rsatildi */ } finally { btn.disabled = false; }
     });
@@ -322,7 +322,7 @@
     const { data: ok, error } = await sb.rpc("is_admin");
     if (error || !ok) {
       await sb.auth.signOut();
-      return showLogin(error ? errText(error) : "Bu hisob admin emas. Supabase'da admins jadvaliga email qo'shilganini tekshiring.");
+      return showLogin(error ? errText(error) : "Bu hisob admin emas. Supabase'da admins jadvaliga email qöşilganini tekşiring.");
     }
     $("#auth").hidden = true; $("#app").hidden = false;
     $("#userEmail").textContent = session.user.email;
@@ -346,8 +346,8 @@
   const VIEWS = {
     stat: ["Statistika", viewStat], leads: ["Arizalar", viewLeads], courses: ["Kurslar", viewCourses],
     teachers: ["Ustozlar", viewTeachers], "teacher-accounts": ["Ustozlar kabineti", viewTeacherAccounts],
-    groups: ["Guruhlar", viewGroups], group: ["Guruh", viewGroup], students: ["O'quvchilar", viewStudents],
-    payments: ["O'quvchilar to'lovlari", viewPayments], receipts: ["To'lov kvitansiyalari", viewReceipts], debtors: ["Qarzdorlar", viewDebtors], finance: ["Moliyaviy hisobot", viewFinance],
+    groups: ["Guruhlar", viewGroups], group: ["Guruh", viewGroup], students: ["Öquvçilar", viewStudents],
+    payments: ["Öquvçilar tölovlari", viewPayments], receipts: ["Tölov kvitansiyalari", viewReceipts], debtors: ["Qarzdorlar", viewDebtors], finance: ["Moliyaviy hisobot", viewFinance],
     news: ["Yangiliklar va e'lonlar", viewNews], attendance: ["Ustozlar davomati", viewAttendance], certs: ["Sertifikatlar", viewCerts], settings: ["Sozlamalar", viewSettings],
   };
   function route() {
@@ -384,17 +384,64 @@
   }
   async function updateDebtorsCount() {
     try {
-      const { count, error } = await sb.from("payments").select("id", { count: "exact", head: true }).or("status.eq.debtor,debt_amount.gt.0");
+      let res = await sb.from("payments").select("id", { count: "exact", head: true }).eq("cancelled", false).or("status.eq.debtor,debt_amount.gt.0");
+      if (res.error && /cancelled/i.test(res.error.message || "")) {
+        res = await sb.from("payments").select("id", { count: "exact", head: true }).or("status.eq.debtor,debt_amount.gt.0");
+      }
       const el = $("#debtorsCount");
-      if (el) el.textContent = !error && count ? count : "";
-    } catch (_) { /* payments jadvali hali yaratilmagan bo'lishi mumkin */ }
+      if (el) el.textContent = !res.error && res.count ? res.count : "";
+    } catch (_) { /* payments jadvali hali yaratilmagan bölishi mumkin */ }
+  }
+  const attStartDate = (s, g) => {
+    if (s && s.join_type === "new" && s.joined_at) {
+      return s.joined_at > g.start_date ? s.joined_at : g.start_date;
+    }
+    return g.start_date;
+  };
+  async function insertGroupStudents(rows) {
+    let res = await sb.from("group_students").insert(rows);
+    if (res.error && /join_type/i.test(res.error.message || "")) {
+      const stripped = rows.map(({ join_type, ...rest }) => rest);
+      res = await sb.from("group_students").insert(stripped);
+    }
+    if (res.error) throw res.error;
+    return res.data;
+  }
+  async function nextStudentCode() {
+    let codes = [];
+    try {
+      const rows = await fetchAll(() => sb.from("students").select("code"));
+      codes = (rows || []).map((r) => r.code).filter(Boolean);
+    } catch (_) {}
+    if (!codes.length) {
+      try {
+        const a = await sb.from("attendance").select("code").eq("type", "student");
+        if (!a.error && a.data) codes = a.data.map((r) => r.code).filter(Boolean);
+      } catch (_) {}
+    }
+    let bestNum = -1, bestPrefix = "MG-", bestWidth = 0;
+    for (const raw of codes) {
+      const s = String(raw || "").trim().toUpperCase();
+      const m = s.match(/^(.*?)(\d+)$/);
+      if (!m) continue;
+      const n = Number(m[2]);
+      if (n > bestNum) {
+        bestNum = n;
+        bestPrefix = m[1];
+        bestWidth = m[2].startsWith("0") ? m[2].length : 0;
+      }
+    }
+    if (bestNum < 0) return "MG-2001";
+    const nextStr = String(bestNum + 1);
+    const padded = bestWidth > nextStr.length ? nextStr.padStart(bestWidth, "0") : nextStr;
+    return bestPrefix + padded;
   }
   // muddati tugagan guruhlarni yakunlab, sertifikatlarni avtomatik yaratish
   async function runAutoFinish() {
     try {
       const { data, error } = await sb.rpc("finish_due_groups");
-      if (!error && data > 0) toast(`Muddati tugagan guruhlar yakunlandi — ${data} ta sertifikat tasdiqlashni kutmoqda`);
-    } catch (_) { /* crm.sql hali ishga tushirilmagan bo'lishi mumkin */ }
+      if (!error && data > 0) toast(`Muddati tugagan guruhlar yakunlandi — ${data} ta sertifikat tasdiqlaşni kutmoqda`);
+    } catch (_) { /* crm.sql hali işga tuşirilmagan bölishi mumkin */ }
     updateCertCount().catch(() => {});
   }
   async function loadTeachers() {
@@ -498,12 +545,12 @@
     const sum = (k) => daily.reduce((a, d) => a + Number(d[k] || 0), 0);
     const delta = (a, b) => {
       a = +a; b = +b;
-      if (!b) return a ? `<em class="up">▲ kecha 0 edi</em>` : `<em class="flat">kecha ham 0</em>`;
+      if (!b) return a ? `<em class="up">▲ keça 0 edi</em>` : `<em class="flat">keça ham 0</em>`;
       const p = Math.round((a - b) / b * 100);
-      return `<em class="${p > 0 ? "up" : p < 0 ? "down" : "flat"}">${p > 0 ? "▲" : p < 0 ? "▼" : "•"} ${Math.abs(p)}% kechaga nisbatan</em>`;
+      return `<em class="${p > 0 ? "up" : p < 0 ? "down" : "flat"}">${p > 0 ? "▲" : p < 0 ? "▼" : "•"} ${Math.abs(p)}% keçaga nisbatan</em>`;
     };
     const devs = br.devices || {}, devTotal = Object.values(devs).reduce((a, b) => a + b, 0) || 1;
-    const DEV = { mobile: "📱 Telefon", tablet: "📟 Planshet", desktop: "🖥 Kompyuter" };
+    const DEV = { mobile: "📱 Telefon", tablet: "📟 Planşet", desktop: "🖥 Kompyuter" };
     const refs = br.referrers || [], refMax = Math.max(1, ...refs.map((r) => r.count));
     // CRM ko'rsatkichlari (crm.sql ishga tushirilmagan bo'lsa — ko'rsatilmaydi)
     let crmHtml = "";
@@ -517,34 +564,34 @@
       if (!ga.error && !st.error && !cp.error && !mt.error) {
         const came = mt.data.filter((m) => m.status !== 0).length;
         crmHtml = `<div class="kpis">
-          <a class="kpi" href="#groups" style="--k:#dcf6ea"><small>Faol guruhlar</small><b>${num(ga.count)}</b><em class="flat">Guruhlarni ochish →</em></a>
-          <a class="kpi" href="#students" style="--k:#e3f2fd"><small>O'quvchilar</small><b>${num(st.count)}</b><em class="flat">Jami ro'yxatda</em></a>
-          <div class="kpi" style="--k:#efe9fd"><small>Bugungi davomat</small><b>${mt.data.length ? Math.round(came / mt.data.length * 100) + "%" : "—"}</b><em class="flat">${mt.data.length ? `${came} / ${mt.data.length} o'quvchi keldi` : "Bugun hali belgilanmagan"}</em></div>
-          <a class="kpi" href="#certs" style="--k:#fff4d6"><small>Tasdiqlash kutayotgan sertifikatlar</small><b>${num(cp.count)}</b><em class="${cp.count ? "up" : "flat"}">${cp.count ? "Tasdiqlash →" : "Hammasi tasdiqlangan"}</em></a>
+          <a class="kpi" href="#groups" style="--k:#dcf6ea"><small>Faol guruhlar</small><b>${num(ga.count)}</b><em class="flat">Guruhlarni oçiş →</em></a>
+          <a class="kpi" href="#students" style="--k:#e3f2fd"><small>Öquvçilar</small><b>${num(st.count)}</b><em class="flat">Jami röyxatda</em></a>
+          <div class="kpi" style="--k:#efe9fd"><small>Bugungi davomat</small><b>${mt.data.length ? Math.round(came / mt.data.length * 100) + "%" : "—"}</b><em class="flat">${mt.data.length ? `${came} / ${mt.data.length} öquvçi keldi` : "Bugun hali belgilanmagan"}</em></div>
+          <a class="kpi" href="#certs" style="--k:#fff4d6"><small>Tasdiqlaş kutayotgan sertifikatlar</small><b>${num(cp.count)}</b><em class="${cp.count ? "up" : "flat"}">${cp.count ? "Tasdiqlaş →" : "Hammasi tasdiqlangan"}</em></a>
         </div>`;
       }
     } catch (_) { /* ixtiyoriy */ }
     $("#view").innerHTML = `${crmHtml}
       <div class="kpis">
-        <div class="kpi" style="--k:#dcf6ea"><small>Bugungi tashrifchilar</small><b>${num(today.visitors)}</b>${delta(today.visitors, yest.visitors)}</div>
-        <div class="kpi" style="--k:#e3f2fd"><small>Bugungi sahifa ko'rishlar</small><b>${num(today.views)}</b>${delta(today.views, yest.views)}</div>
-        <div class="kpi" style="--k:#efe9fd"><small>${days} kunda ko'rishlar</small><b>${num(sum("views"))}</b><em class="flat">Jami: ${num(br.total_visitors)} noyob tashrifchi</em></div>
+        <div class="kpi" style="--k:#dcf6ea"><small>Bugungi taşrifçilar</small><b>${num(today.visitors)}</b>${delta(today.visitors, yest.visitors)}</div>
+        <div class="kpi" style="--k:#e3f2fd"><small>Bugungi sahifa körişlar</small><b>${num(today.views)}</b>${delta(today.views, yest.views)}</div>
+        <div class="kpi" style="--k:#efe9fd"><small>${days} kunda körişlar</small><b>${num(sum("views"))}</b><em class="flat">Jami: ${num(br.total_visitors)} noyob taşrifçi</em></div>
         <div class="kpi" style="--k:#fff4d6"><small>Yangi arizalar</small><b>${num(br.leads_new)}</b><em class="flat">${days} kunda: ${num(sum("leads"))} ta ariza</em></div>
       </div>
       <div class="card">
-        <div class="card__head"><h3>Kunlik tashriflar</h3><div class="legend"><span><i style="background:#bfeedb"></i>Tashrifchilar</span><span><i style="background:var(--sky)"></i>Ko'rishlar</span></div></div>
+        <div class="card__head"><h3>Kunlik taşriflar</h3><div class="legend"><span><i style="background:#bfeedb"></i>Taşrifçilar</span><span><i style="background:var(--sky)"></i>Körişlar</span></div></div>
         <div class="chart" id="chart"><div class="chart__tip" id="tip"></div></div>
       </div>
       <div class="split">
         <div class="card"><div class="card__head"><h3>Qurilmalar</h3></div><div class="hbars">${Object.keys(DEV).map((k) => { const c = devs[k] || 0; return `<div><div class="hbar__row"><span>${DEV[k]}</span><span>${num(c)} · ${Math.round(c / devTotal * 100)}%</span></div><div class="hbar__track"><div class="hbar__fill" style="width:${c / devTotal * 100}%"></div></div></div>`; }).join("")}</div></div>
-        <div class="card"><div class="card__head"><h3>Qayerdan kelishdi</h3></div><div class="hbars">${refs.length ? refs.map((r) => `<div><div class="hbar__row"><span>${esc(r.source)}</span><span>${num(r.count)}</span></div><div class="hbar__track"><div class="hbar__fill" style="width:${r.count / refMax * 100}%;background:var(--sky)"></div></div></div>`).join("") : `<div class="empty">Hali ma'lumot yo'q</div>`}</div></div>
+        <div class="card"><div class="card__head"><h3>Qayerdan kelişdi</h3></div><div class="hbars">${refs.length ? refs.map((r) => `<div><div class="hbar__row"><span>${esc(r.source)}</span><span>${num(r.count)}</span></div><div class="hbar__track"><div class="hbar__fill" style="width:${r.count / refMax * 100}%;background:var(--sky)"></div></div></div>`).join("") : `<div class="empty">Hali ma'lumot yöq</div>`}</div></div>
       </div>
       <div class="card" style="margin-top:18px">
         <div class="card__head"><h3>Kunlik hisobot</h3><button class="btn btn--ghost btn--sm" id="csvDaily">⬇ Excel (CSV)</button></div>
-        <div class="table-wrap"><table><thead><tr><th>Sana</th><th class="num">Tashrifchilar</th><th class="num">Ko'rishlar</th><th class="num">Arizalar</th></tr></thead>
+        <div class="table-wrap"><table><thead><tr><th>Sana</th><th class="num">Taşrifçilar</th><th class="num">Körişlar</th><th class="num">Arizalar</th></tr></thead>
         <tbody>${[...daily].reverse().map((d) => `<tr><td>${longDay(d.day, { weekday: "short", day: "2-digit", month: "long" })}</td><td class="num">${num(d.visitors)}</td><td class="num">${num(d.views)}</td><td class="num">${num(d.leads)}</td></tr>`).join("")}</tbody></table></div>
       </div>`;
-    $("#csvDaily").onclick = () => downloadCSV(`hisobot-${days}-kun.csv`, [["Sana", "Tashrifchilar", "Ko'rishlar", "Arizalar"], ...daily.map((d) => [d.day, d.visitors, d.views, d.leads])]);
+    $("#csvDaily").onclick = () => downloadCSV(`hisobot-${days}-kun.csv`, [["Sana", "Taşrifçilar", "Körişlar", "Arizalar"], ...daily.map((d) => [d.day, d.visitors, d.views, d.leads])]);
     drawChart($("#chart"), daily);
   }
   let chartResize;
@@ -563,7 +610,7 @@
       const every = Math.ceil(n / Math.max(4, Math.floor(iw / 56)));
       const line = data.map((d, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(+d.views).toFixed(1)}`).join("");
       el.querySelector("svg")?.remove();
-      el.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kunlik tashriflar grafigi">
+      el.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Kunlik taşriflar grafigi">
         <g class="grid">${ticks.map((t) => `<line x1="${pl}" x2="${W - pr}" y1="${y(t)}" y2="${y(t)}"/>`).join("")}</g>
         <g class="axis">${ticks.map((t) => `<text x="${pl - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join("")}
         ${data.map((d, i) => (i % every === 0 || i === n - 1) ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${fmtDay(d.day)}</text>` : "").join("")}</g>
@@ -579,7 +626,7 @@
         if (!r) return;
         const i = +r.dataset.hit, d = data[i];
         $(`.bar[data-i="${i}"]`, svg).classList.add("is-hover");
-        tip.innerHTML = `<b>${longDay(d.day, { day: "2-digit", month: "long" })}</b>${num(d.visitors)} tashrifchi · ${num(d.views)} ko'rish · ${num(d.leads)} ariza`;
+        tip.innerHTML = `<b>${longDay(d.day, { day: "2-digit", month: "long" })}</b>${num(d.visitors)} taşrifçi · ${num(d.views)} köriş · ${num(d.leads)} ariza`;
         tip.style.left = Math.min(Math.max(x(i), 120), W - 120) + "px";
         tip.style.top = Math.min(y(+d.views), y(+d.visitors)) + "px";
         tip.style.opacity = 1;
@@ -599,9 +646,9 @@
     actions(`<button class="btn btn--ghost" id="csvLeads">⬇ Excel (CSV)</button>`);
     $("#view").innerHTML = `<div class="card">
       <div class="toolbar">
-        <input class="input" id="lq" placeholder="🔍 Ism yoki telefon bo'yicha qidirish" />
-        <select class="input" id="ls"><option value="">Barcha holatlar</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
-        <select class="input" id="lt"><option value="">Barcha turlar</option>${Object.entries(LTYPE).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+        <input class="input" id="lq" placeholder="🔍 Ism yoki telefon böyiça qidiriş" />
+        <select class="input" id="ls"><option value="">Barça holatlar</option>${Object.entries(STATUS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
+        <select class="input" id="lt"><option value="">Barça turlar</option>${Object.entries(LTYPE).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select>
         <span class="muted" id="lcount" style="margin-left:auto;font-size:13px;font-weight:700"></span>
       </div>
       <div class="table-wrap"><table><thead><tr><th>Sana</th><th>Ism / telefon</th><th>Turi</th><th>Kurs</th><th>Xabar</th><th>Holat</th><th></th></tr></thead><tbody id="ltb"></tbody></table></div></div>`;
@@ -616,8 +663,8 @@
         <td>${esc(courseName(r.course))}${r.time ? `<span class="sub">${esc(r.time)}</span>` : ""}</td>
         <td style="max-width:260px">${esc(r.message || "—")}</td>
         <td><select class="status pill--${r.status}" data-id="${r.id}">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${k === r.status ? "selected" : ""}>${v}</option>`).join("")}</select></td>
-        <td><div class="actions">${r.type !== "teacher" ? `<button class="icon-btn" data-stu="${r.id}" title="O'quvchiga aylantirish">👤</button>` : ""}<button class="icon-btn del" data-del="${r.id}" title="O'chirish">🗑</button></div></td></tr>`).join("")
-        : `<tr><td colspan="7"><div class="empty"><b>Arizalar yo'q</b>Saytdagi formalar orqali kelgan arizalar shu yerda chiqadi.</div></td></tr>`;
+        <td><div class="actions">${r.type !== "teacher" ? `<button class="icon-btn" data-stu="${r.id}" title="Öquvçiga aylantiriş">👤</button>` : ""}<button class="icon-btn del" data-del="${r.id}" title="Öçiriş">🗑</button></div></td></tr>`).join("")
+        : `<tr><td colspan="7"><div class="empty"><b>Arizalar yöq</b>Saytdagi formalar orqali kelgan arizalar şu yerda çiqadi.</div></td></tr>`;
     };
     draw();
     ["#lq", "#ls", "#lt"].forEach((s) => $(s).addEventListener("input", draw));
@@ -632,7 +679,7 @@
       if (st) {
         const r = rows.find((x) => String(x.id) === st.dataset.stu);
         return studentModal({
-          title: "Arizadan o'quvchi yaratish", values: { full_name: r.name, phone: r.phone, note: r.message || "" }, leadId: r.id, courseHint: r.course,
+          title: "Arizadan öquvçi yaratiş", values: { full_name: r.name, phone: r.phone, note: r.message || "" }, leadId: r.id, courseHint: r.course,
           onSaved: async () => {
             await q(sb.from("leads").update({ status: "done" }).eq("id", r.id));
             r.status = "done"; draw(); updateLeadsCount();
@@ -640,48 +687,48 @@
         });
       }
       const b = e.target.closest("[data-del]"); if (!b) return;
-      if (!(await confirmDlg("Bu ariza butunlay o'chiriladi. Davom etasizmi?"))) return;
+      if (!(await confirmDlg("Bu ariza butunlay öçiriladi. Davom etasizmi?"))) return;
       await q(sb.from("leads").delete().eq("id", b.dataset.del));
-      rows.splice(rows.findIndex((r) => String(r.id) === b.dataset.del), 1); draw(); toast("O'chirildi"); updateLeadsCount();
+      rows.splice(rows.findIndex((r) => String(r.id) === b.dataset.del), 1); draw(); toast("Öçirildi"); updateLeadsCount();
     });
     $("#csvLeads").onclick = () => downloadCSV("arizalar.csv", [["Sana", "Ism", "Telefon", "Turi", "Kurs", "Vaqt", "Xabar", "Holat"], ...rows.map((r) => [fmtDate(r.created_at), r.name, r.phone, LTYPE[r.type], courseName(r.course), r.time, r.message, STATUS[r.status]])]);
   }
 
   /* ================= KURSLAR ================= */
   const courseFields = (isNew) => [
-    { group: [{ name: "title", label: "Kurs nomi", required: true }, { name: "id", label: "ID (lotin, kichik harf)", required: true, disabled: !isNew, pattern: "[a-z0-9-]+", placeholder: "masalan: python", help: isNew ? "Keyin o'zgartirib bo'lmaydi" : "" }] },
-    { group: [{ name: "cat", label: "Bo'lim", type: "select", options: CATS }, { name: "icon", label: "Belgi (rasm bo'lmasa)", type: "select", options: ICONS }] },
-    { name: "image", label: "Kurs rasmi", type: "image", folder: "courses", help: "Tavsiya: gorizontal, 1200×900 px, 5 MB gacha" },
+    { group: [{ name: "title", label: "Kurs nomi", required: true }, { name: "id", label: "ID (lotin, kiçik harf)", required: true, disabled: !isNew, pattern: "[a-z0-9-]+", placeholder: "masalan: python", help: isNew ? "Keyin özgartirib bölmaydi" : "" }] },
+    { group: [{ name: "cat", label: "Bölim", type: "select", options: CATS }, { name: "icon", label: "Belgi (rasm bölmasa)", type: "select", options: ICONS }] },
+    { name: "image", label: "Kurs rasmi", type: "image", folder: "courses", help: "Tavsiya: gorizontal, 1200×900 px, 5 MB gaça" },
     { group: [{ name: "level", label: "Daraja" }, { name: "duration", label: "Davomiyligi", placeholder: "8 oy" }] },
-    { group: [{ name: "price", label: "Narxi (so'm / oy)", placeholder: "450 000" }, { name: "lessons", label: "Dars jadvali", placeholder: "Haftada 3 marta · 2 soat" }] },
+    { group: [{ name: "price", label: "Narxi (söm / oy)", placeholder: "450 000" }, { name: "lessons", label: "Dars jadvali", placeholder: "Haftada 3 marta · 2 soat" }] },
     { name: "description", label: "Tavsif", type: "textarea" },
     { name: "tags", label: "Teglar (vergul bilan)", type: "tags", placeholder: "Python, Frontend, Git" },
-    { group: [{ name: "color", label: "Asosiy rang", type: "color" }, { name: "soft", label: "Och fon rangi", type: "color" }, { name: "sort", label: "Tartib raqami", type: "number" }] },
-    { name: "active", label: "Saytda ko'rsatilsin", type: "check" },
+    { group: [{ name: "color", label: "Asosiy rang", type: "color" }, { name: "soft", label: "Oç fon rangi", type: "color" }, { name: "sort", label: "Tartib raqami", type: "number" }] },
+    { name: "active", label: "Saytda körsatilsin", type: "check" },
   ];
   async function viewCourses() {
     await loadCourses();
     actions(`<button class="btn btn--primary" id="addCourse">+ Yangi kurs</button>`);
     $("#view").innerHTML = state.courses.length ? `<div class="ents">${state.courses.map((c) => `
       <div class="ent" style="--soft:${esc(c.soft)};--c:${esc(c.color)}">
-        <div class="ent__img">📘${c.image ? `<img src="${esc(imgUrl(c.image))}" alt="" />` : ""}<span class="pill ${c.active ? "pill--done" : "pill--off"}">${c.active ? "Saytda" : "Yashirin"}</span></div>
-        <div class="ent__body"><h4>${esc(c.title)}</h4><p>${esc(CATS[c.cat])} · ${esc(c.duration || "")} · ${esc(c.price || "")} so'm</p></div>
-        <div class="ent__foot"><span class="muted" style="font-size:12px">#${c.sort ?? ""} · ${esc(c.id)}</span><div class="actions"><button class="icon-btn" data-newgroup="${esc(c.id)}" title="Shu kursga yangi guruh ochish">👥</button><button class="icon-btn" data-edit="${esc(c.id)}" title="Tahrirlash">✏️</button><button class="icon-btn del" data-del="${esc(c.id)}" title="O'chirish">🗑</button></div></div>
-      </div>`).join("")}</div>` : `<div class="card empty"><b>Kurslar yo'q</b>"+ Yangi kurs" tugmasi orqali qo'shing.</div>`;
+        <div class="ent__img">📘${c.image ? `<img src="${esc(imgUrl(c.image))}" alt="" />` : ""}<span class="pill ${c.active ? "pill--done" : "pill--off"}">${c.active ? "Saytda" : "Yaşirin"}</span></div>
+        <div class="ent__body"><h4>${esc(c.title)}</h4><p>${esc(CATS[c.cat])} · ${esc(c.duration || "")} · ${esc(c.price || "")} söm</p></div>
+        <div class="ent__foot"><span class="muted" style="font-size:12px">#${c.sort ?? ""} · ${esc(c.id)}</span><div class="actions"><button class="icon-btn" data-newgroup="${esc(c.id)}" title="Şu kursga yangi guruh oçiş">👥</button><button class="icon-btn" data-edit="${esc(c.id)}" title="Tahrirlaş">✏️</button><button class="icon-btn del" data-del="${esc(c.id)}" title="Öçiriş">🗑</button></div></div>
+      </div>`).join("")}</div>` : `<div class="card empty"><b>Kurslar yöq</b>"+ Yangi kurs" tugmasi orqali qöşing.</div>`;
     $("#addCourse").onclick = () => formModal({
       title: "Yangi kurs", fields: courseFields(true), values: { color: "#22c58b", soft: "#e3f7ee", sort: state.courses.length + 1, active: true },
-      onSave: async (v) => { await q(sb.from("courses").insert(v)); toast("Kurs qo'shildi"); viewCourses(); },
+      onSave: async (v) => { await q(sb.from("courses").insert(v)); toast("Kurs qöşildi"); viewCourses(); },
     });
     $("#view").onclick = async (e) => {
       const ed = e.target.closest("[data-edit]"), dl = e.target.closest("[data-del]"), ng = e.target.closest("[data-newgroup]");
       if (ng) return groupModal({ values: { course_id: ng.dataset.newgroup } });
       if (ed) {
         const c = state.courses.find((x) => x.id === ed.dataset.edit);
-        formModal({ title: "Kursni tahrirlash", fields: courseFields(false), values: c, onSave: async (v) => { await q(sb.from("courses").update(v).eq("id", c.id)); toast("Saqlandi"); viewCourses(); } });
+        formModal({ title: "Kursni tahrirlaş", fields: courseFields(false), values: c, onSave: async (v) => { await q(sb.from("courses").update(v).eq("id", c.id)); toast("Saqlandi"); viewCourses(); } });
       }
       if (dl) {
-        if (!(await confirmDlg("Kurs o'chiriladi. Unga bog'langan ustoz va davomat yozuvlarida kurs bo'sh qoladi."))) return;
-        await q(sb.from("courses").delete().eq("id", dl.dataset.del)); toast("O'chirildi"); viewCourses();
+        if (!(await confirmDlg("Kurs öçiriladi. Unga boğlangan ustoz va davomat yozuvlarida kurs böş qoladi."))) return;
+        await q(sb.from("courses").delete().eq("id", dl.dataset.del)); toast("Öçirildi"); viewCourses();
       }
     };
   }
@@ -689,16 +736,15 @@
   /* ================= USTOZLAR ================= */
   const teacherFields = () => [
     { group: [{ name: "name", label: "Ism familiya", required: true }, { name: "role", label: "Mutaxassislik", placeholder: "Python & Backend" }] },
-    { name: "photo", label: "Rasm", type: "image", folder: "teachers", help: "Tavsiya: vertikal portret, 800×920 px, 5 MB gacha" },
+    { name: "photo", label: "Rasm", type: "image", folder: "teachers", help: "Tavsiya: vertikal portret, 800×920 px, 5 MB gaça" },
     { group: [{ name: "course_id", label: "Kurs", type: "select", options: courseOpts() }, { name: "exp", label: "Tajriba", placeholder: "5 yil" }] },
     { name: "note", label: "Yutuq / qisqa ma'lumot", placeholder: "IELTS 8.0" },
     { group: [{ name: "sort", label: "Tartib raqami", type: "number" }] },
-    { name: "active", label: "Saytda ko'rsatilsin", type: "check" },
+    { name: "active", label: "Saytda körsatilsin", type: "check" },
   ];
   async function viewTeachers() {
     if (!state.courses.length) await loadCourses();
     await loadTeachers();
-    // Bitta ustoz bir nechta fanda o'qitsa ham bitta karta ko'rinadi.
     const cards = (state.teachers || []).filter((t) => (t._rows || []).length);
     actions(`<button class="btn btn--primary" id="addT">+ Yangi ustoz</button>`);
     $("#view").innerHTML = cards.length ? `<div class="ents">${cards.map((t) => {
@@ -710,20 +756,20 @@
         return `<div class="tsub">
           <span class="pill" style="background:${esc(rc.soft || "#eef6f1")};color:var(--text)">${esc(rc.title || "Fan tanlanmagan")}</span>
           <div class="actions">
-            <button class="icon-btn" data-edit="${esc(r.id)}" title="Shu fanni tahrirlash">✏️</button>
-            <button class="icon-btn del" data-del="${esc(r.id)}" title="Shu fanni o'chirish">🗑</button>
+            <button class="icon-btn" data-edit="${esc(r.id)}" title="Şu fanni tahrirlaş">✏️</button>
+            <button class="icon-btn del" data-del="${esc(r.id)}" title="Şu fanni öçiriş">🗑</button>
           </div>
         </div>`;
       }).join("");
       return `<div class="ent ent--tall" style="--soft:${esc(c.soft || "#eef6f1")};--c:${esc(c.color || "#0f8a5f")}">
-        <div class="ent__img"><span class="initials">${esc(initials(t.name))}</span>${first.photo ? `<img src="${esc(imgUrl(first.photo))}" alt="" />` : ""}<span class="pill ${t.active ? "pill--done" : "pill--off"}">${t.active ? "Saytda" : "Yashirin"}</span></div>
+        <div class="ent__img"><span class="initials">${esc(initials(t.name))}</span>${first.photo ? `<img src="${esc(imgUrl(first.photo))}" alt="" />` : ""}<span class="pill ${t.active ? "pill--done" : "pill--off"}">${t.active ? "Saytda" : "Yaşirin"}</span></div>
         <div class="ent__body"><h4>${esc(t.name)}</h4><p>${esc(t.role || "")}${subjectRows.length > 1 ? ` · ${subjectRows.length} ta fan` : ""}</p><div class="tsubs">${subs}</div></div>
-        <div class="ent__foot"><span class="muted" style="font-size:12px">${esc(first.exp || "")}</span><div class="actions"><button class="icon-btn" data-addsub="${esc(t.id)}" title="Shu ustozga yana fan qo'shish">➕</button></div></div>
+        <div class="ent__foot"><span class="muted" style="font-size:12px">${esc(first.exp || "")}</span><div class="actions"><button class="icon-btn" data-addsub="${esc(t.id)}" title="Şu ustozga yana fan qöşiş">➕</button></div></div>
       </div>`;
-    }).join("")}</div>` : `<div class="card empty"><b>Ustozlar yo'q</b>"+ Yangi ustoz" tugmasi orqali qo'shing.</div>`;
+    }).join("")}</div>` : `<div class="card empty"><b>Ustozlar yöq</b>"+ Yangi ustoz" tugmasi orqali qöşing.</div>`;
     $("#addT").onclick = () => formModal({
       title: "Yangi ustoz", fields: teacherFields(), values: { sort: cards.length + 1, active: true },
-      onSave: async (v) => { await q(sb.from("teachers").insert(v)); toast("Ustoz qo'shildi"); viewTeachers(); },
+      onSave: async (v) => { await q(sb.from("teachers").insert(v)); toast("Ustoz qöşildi"); viewTeachers(); },
     });
     $("#view").onclick = async (e) => {
       const ed = e.target.closest("[data-edit]"), dl = e.target.closest("[data-del]"), add = e.target.closest("[data-addsub]");
@@ -733,7 +779,7 @@
         if (!t) return;
         const first = (t._rows || [])[0] || {};
         formModal({
-          title: `${t.name} — yangi fan qo'shish`,
+          title: `${t.name} — yangi fan qöşiş`,
           fields: teacherFields(),
           values: { name: t.name, role: t.role || "", photo: first.photo || "", course_id: "", exp: first.exp || "", note: first.note || "", sort: allRows.length + 1, active: t.active !== false },
           onSave: async (v) => { await q(sb.from("teachers").insert(v)); toast("Yangi fan biriktirildi"); viewTeachers(); },
@@ -744,13 +790,11 @@
         const r = allRows.find((x) => x.id === ed.dataset.edit);
         if (!r) return;
         formModal({
-          title: "Ustoz fanini tahrirlash", fields: teacherFields(), values: r,
+          title: "Ustoz fanini tahrirlaş", fields: teacherFields(), values: r,
           onSave: async (v) => {
             const t = r._teacher;
             const rowsOf = (t && t._rows) || [r];
             if (rowsOf.length > 1) {
-              // Umumiy ma'lumotlar (ism, rasm, tajriba...) barcha fan yozuvlarida
-              // yangilanadi — ustoz ro'yxatda yana bitta bo'lib qoladi.
               const { course_id, sort, ...common } = v;
               await q(sb.from("teachers").update(common).in("id", rowsOf.map((x) => x.id)));
               await q(sb.from("teachers").update({ course_id, sort }).eq("id", r.id));
@@ -769,8 +813,8 @@
         const isLast = same.length <= 1;
         const course = state.courses.find((x) => x.id === r.course_id) || {};
         const ok = await confirmDlg(isLast
-          ? `${esc(t ? t.name : r.name)} ning barcha ma'lumotlari va kabinet kirishi o'chiriladi.`
-          : `${esc(t ? t.name : r.name)} ning "${course.title || "fan"}" fan-bog'lanishi o'chiriladi. Ustozning boshqa fanlari va ma'lumotlari saqlanib qoladi.`, isLast ? "Ha, o'chirish" : "Ha, shu fanni o'chirish");
+          ? `${esc(t ? t.name : r.name)} ning barça ma'lumotlari va kabinet kirişi öçiriladi.`
+          : `${esc(t ? t.name : r.name)} ning "${course.title || "fan"}" fan-boğlanişi öçiriladi. Ustozning boşqa fanlari va ma'lumotlari saqlanib qoladi.`, isLast ? "Ha, öçiriş" : "Ha, şu fanni öçiriş");
         if (!ok) return;
         if (isLast) {
           try {
@@ -778,11 +822,8 @@
             const { data: accs } = await sb.from("teacher_accounts").select("id").in("teacher_ref", refs);
             for (const a of (accs || [])) await sb.rpc("admin_delete_teacher_account", { p_id: a.id });
           } catch (_) { /* ixtiyoriy */ }
-          // Guruhlar bog'lanishi bo'shatiladi — boshqa ustozlarga tegmaymiz.
           try { await sb.from("groups").update({ teacher_id: null }).eq("teacher_id", r.id); } catch (_) { /* ixtiyoriy */ }
         } else {
-          // Faqat shu fan-bog'lanish o'chadi; guruhlar va kabinet logini
-          // ustozning qolgan fan yozuviga o'tadi.
           const keep = same.find((x) => x.id !== r.id);
           if (keep) {
             try {
@@ -790,11 +831,11 @@
             } catch (_) { /* ixtiyoriy */ }
             try {
               await sb.rpc("admin_move_teacher_account", { p_from: r.id, p_to: keep.id });
-            } catch (_) { /* RPC hali qo'shilmagan bo'lsa — login o'chmaydi */ }
+            } catch (_) { /* RPC hali qöşilmagan bölsa — login öçmaydi */ }
           }
         }
         await q(sb.from("teachers").delete().eq("id", r.id));
-        toast(isLast ? "Ustoz o'chirildi" : "Fan-bog'lanish o'chirildi");
+        toast(isLast ? "Ustoz öçirildi" : "Fan-boğlaniş öçirildi");
         viewTeachers();
       }
     };
@@ -802,7 +843,7 @@
 
   /* ================= DAVOMAT ================= */
   const attFields = (isNew) => [
-    { group: [{ name: "code", label: "Shaxsiy kod", required: true, disabled: !isNew, upper: true, pattern: "[A-Z0-9-]+", placeholder: "MG-1005", help: "Lotin harf, raqam va '-'" }, { name: "type", label: "Turi", type: "select", options: { student: "O'quvchi", teacher: "Ustoz" } }] },
+    { group: [{ name: "code", label: "Şaxsiy kod", required: true, disabled: !isNew, upper: true, pattern: "[A-Z0-9-]+", placeholder: "MG-1005", help: "Lotin harf, raqam va '-'" }, { name: "type", label: "Turi", type: "select", options: { student: "Öquvçi", teacher: "Ustoz" } }] },
     { name: "name", label: "Ism familiya", required: true },
     { group: [{ name: "course_id", label: "Kurs", type: "select", options: courseOpts() }, { name: "grp", label: "Guruh", placeholder: "IT-24 (ertalab)" }] },
     { name: "log", label: "Darslar", type: "log" },
@@ -810,12 +851,12 @@
   async function viewAttendance() {
     if (!state.courses.length) await loadCourses();
     const rows = await q(sb.from("attendance").select("*").order("code"));
-    actions(`<button class="btn btn--primary" id="addA">+ Yangi o'quvchi / ustoz</button>`);
-    $("#view").innerHTML = `<div class="tplhint">ℹ️ O'quvchilar davomati endi <a class="link" href="#groups">Guruhlar</a> bo'limida olinadi. Bu sahifa ustozlar va eski kodlar (MG-1001 kabi) davomati uchun qoldirildi.</div><div class="card">
+    actions(`<button class="btn btn--primary" id="addA">+ Yangi öquvçi / ustoz</button>`);
+    $("#view").innerHTML = `<div class="tplhint">ℹ️ Öquvçilar davomati endi <a class="link" href="#groups">Guruhlar</a> bölimida olinadi. Bu sahifa ustozlar va eski kodlar (MG-1001 kabi) davomati uçun qoldirildi.</div><div class="card">
       <div class="toolbar"><input class="input" id="aq" placeholder="🔍 Kod yoki ism" />
-        <select class="input" id="at"><option value="">Hammasi</option><option value="student">O'quvchilar</option><option value="teacher">Ustozlar</option></select>
-        <select class="input" id="ac"><option value="">Barcha kurslar</option>${state.courses.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("")}</select>
-        <span class="muted" style="margin-left:auto;font-size:13px">Tez belgilash: ✓ keldi · ✗ kelmadi — yangi dars qo'shadi</span></div>
+        <select class="input" id="at"><option value="">Hammasi</option><option value="student">Öquvçilar</option><option value="teacher">Ustozlar</option></select>
+        <select class="input" id="ac"><option value="">Barça kurslar</option>${state.courses.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("")}</select>
+        <span class="muted" style="margin-left:auto;font-size:13px">Tez belgilaş: ✓ keldi · ✗ kelmadi — yangi dars qöşadi</span></div>
       <div class="table-wrap"><table><thead><tr><th>Kod</th><th>Ism</th><th>Kurs / guruh</th><th>Darslar</th><th class="num">Davomat</th><th></th></tr></thead><tbody id="atb"></tbody></table></div></div>`;
     const draw = () => {
       const qv = $("#aq").value.trim().toLowerCase(), tv = $("#at").value, cv = $("#ac").value;
@@ -830,25 +871,25 @@
         });
         const lastDate = dts.filter(Boolean).pop();
         return `<tr>
-        <td><b style="font-family:ui-monospace,monospace">${esc(r.code)}</b><span class="sub">${r.type === "teacher" ? "Ustoz" : "O'quvchi"}</span></td>
+        <td><b style="font-family:ui-monospace,monospace">${esc(r.code)}</b><span class="sub">${r.type === "teacher" ? "Ustoz" : "Öquvçi"}</span></td>
         <td>${esc(r.name)}</td>
         <td>${esc(courseName(r.course_id))}<span class="sub">${esc(r.grp || "")}</span></td>
         <td>
           <div class="minilog">${items.slice(-30).join("") || '<span class="muted">—</span>'}</div>
           <div style="display:flex;align-items:center;gap:8px;margin-top:3px;flex-wrap:wrap">
             <span class="sub">${(r.log || []).length} ta dars${lastDate ? ` · Oxirgi sana: <b>${fmtAttDate(lastDate)}</b>` : ""}</span>
-            ${(r.log || []).length ? `<button class="btn btn--ghost btn--sm" data-history="${esc(r.code)}" style="padding:2px 7px;font-size:11px" title="Barcha darslar sanasini ko'rish">📅 Sanalar tarixi</button>` : ""}
+            ${(r.log || []).length ? `<button class="btn btn--ghost btn--sm" data-history="${esc(r.code)}" style="padding:2px 7px;font-size:11px" title="Barça darslar sanasini köriş">📅 Sanalar tarixi</button>` : ""}
           </div>
         </td>
         <td class="num"><span class="pct ${p >= 85 ? "good" : "bad"}">${p}%</span></td>
-        <td><div class="actions"><button class="icon-btn" data-mark="1" data-code="${esc(r.code)}" title="Keldi">✓</button><button class="icon-btn" data-mark="0" data-code="${esc(r.code)}" title="Kelmadi">✗</button><button class="icon-btn" data-edit="${esc(r.code)}" title="Tahrirlash">✏️</button><button class="icon-btn del" data-del="${esc(r.code)}" title="O'chirish">🗑</button></div></td></tr>`;
-      }).join("") : `<tr><td colspan="6"><div class="empty"><b>Yozuvlar yo'q</b>"+ Yangi" tugmasi orqali o'quvchi yoki ustoz qo'shing.</div></td></tr>`;
+        <td><div class="actions"><button class="icon-btn" data-mark="1" data-code="${esc(r.code)}" title="Keldi">✓</button><button class="icon-btn" data-mark="0" data-code="${esc(r.code)}" title="Kelmadi">✗</button><button class="icon-btn" data-edit="${esc(r.code)}" title="Tahrirlaş">✏️</button><button class="icon-btn del" data-del="${esc(r.code)}" title="Öçiriş">🗑</button></div></td></tr>`;
+      }).join("") : `<tr><td colspan="6"><div class="empty"><b>Yozuvlar yöq</b>"+ Yangi" tugmasi orqali öquvçi yoki ustoz qöşing.</div></td></tr>`;
     };
     draw();
     ["#aq", "#at", "#ac"].forEach((s) => $(s).addEventListener("input", draw));
     $("#addA").onclick = () => formModal({
       title: "Yangi yozuv", fields: attFields(true), values: { type: "student", log: [] },
-      onSave: async (v) => { await q(sb.from("attendance").insert(v)); toast("Qo'shildi"); viewAttendance(); },
+      onSave: async (v) => { await q(sb.from("attendance").insert(v)); toast("Qöşildi"); viewAttendance(); },
     });
     $("#atb").onclick = async (e) => {
       const hist = e.target.closest("[data-history]");
@@ -869,7 +910,7 @@
               </tr>`).reverse().join("") : `<tr><td colspan="3"><div class="empty">Hali darslar belgilanmagan</div></td></tr>`}
             </tbody></table>
           </div>
-          <div class="modal__foot"><button class="btn btn--primary" data-close>Yopish</button></div>`);
+          <div class="modal__foot"><button class="btn btn--primary" data-close>Yopiş</button></div>`);
         return;
       }
       const mk = e.target.closest("[data-mark]"), ed = e.target.closest("[data-edit]"), dl = e.target.closest("[data-del]");
@@ -888,11 +929,11 @@
       }
       if (ed) {
         const r = rows.find((x) => x.code === ed.dataset.edit);
-        formModal({ title: "Davomatni tahrirlash", fields: attFields(false), values: r, onSave: async (v) => { await q(sb.from("attendance").update({ ...v, updated_at: new Date().toISOString() }).eq("code", r.code)); toast("Saqlandi"); viewAttendance(); } });
+        formModal({ title: "Davomatni tahrirlaş", fields: attFields(false), values: r, onSave: async (v) => { await q(sb.from("attendance").update({ ...v, updated_at: new Date().toISOString() }).eq("code", r.code)); toast("Saqlandi"); viewAttendance(); } });
       }
       if (dl) {
-        if (!(await confirmDlg(`${dl.dataset.del} kodi va uning barcha davomati o'chiriladi.`))) return;
-        await q(sb.from("attendance").delete().eq("code", dl.dataset.del)); toast("O'chirildi"); viewAttendance();
+        if (!(await confirmDlg(`${dl.dataset.del} kodi va uning barça davomati öçiriladi.`))) return;
+        await q(sb.from("attendance").delete().eq("code", dl.dataset.del)); toast("Öçirildi"); viewAttendance();
       }
     };
   }
@@ -911,8 +952,6 @@
     await Promise.all([state.courses.length ? null : loadCourses(), state.teachers ? null : loadTeachers()]);
     const isNew = !group;
     const v0 = isNew ? { start_date: today(), days: [1, 3, 5], ...values } : { ...group };
-    // Tahrirlashda guruh eski (fan bo'yicha) ustoz ID siga bog'langan bo'lishi mumkin:
-    // select ro'yxatida ustoz bir marta ko'rinadi, shuning uchun kanonik ID ga keltiramiz.
     if (!isNew && v0.teacher_id) {
       const t = findTeacher(v0.teacher_id);
       if (t) v0.teacher_id = t.id;
@@ -922,15 +961,15 @@
     if (isNew && v0.course_id && !v0.teacher_id) v0.teacher_id = (teacherForCourse(v0.course_id) || {}).id || "";
     if (isNew && v0.course_id && v0.fee == null) v0.fee = parseDigits(courseOf(v0.course_id).price);
     formModal({
-      title: isNew ? "Yangi guruh" : "Guruhni tahrirlash",
+      title: isNew ? "Yangi guruh" : "Guruhni tahrirlaş",
       values: v0,
       fields: [
         { group: [{ name: "course_id", label: "Kurs", type: "select", required: true, options: courseOpts("— kursni tanlang —") }, { name: "name", label: "Guruh nomi", required: true, placeholder: "IT-25 (ertalab)" }] },
         { group: [{ name: "teacher_id", label: "Ustoz", type: "select", options: teacherOpts() }, { name: "room", label: "Xona", placeholder: "2-xona" }] },
-        { name: "fee", label: "Standart oylik to'lov summasi (so'm)", type: "number", placeholder: "Masalan: 450000", help: "Oddiy (chegirmasiz) o'quvchilar uchun avtomatik belgilanadi" },
+        { name: "fee", label: "Standart oylik tölov summasi (söm)", type: "number", placeholder: "Masalan: 450000", help: "Oddiy (çegirmasiz) öquvçilar uçun avtomatik belgilanadi" },
         { type: "sub", label: "Davomiyligi" },
-        { group: [{ name: "start_date", label: "Boshlanish sanasi", type: "date", required: true }, { name: "months", label: "Davomiyligi (oy)", type: "number", placeholder: "8" }, { name: "end_date", label: "Tugash sanasi", type: "date", required: true }] },
-        { type: "hint", label: "Oy sonini kiritsangiz, tugash sanasi avtomatik hisoblanadi. Tugash sanasidan keyingi kuni guruh avtomatik yakunlanadi va o'quvchilarga sertifikat yaratiladi (tasdiqlaganingizdan keyin faollashadi)." },
+        { group: [{ name: "start_date", label: "Boşlaniş sanasi", type: "date", required: true }, { name: "months", label: "Davomiyligi (oy)", type: "number", placeholder: "8" }, { name: "end_date", label: "Tugaş sanasi", type: "date", required: true }] },
+        { type: "hint", label: "Oy sonini kiritsangiz, tugaş sanasi avtomatik hisoblanadi. Tugaş sanasidan keyingi kuni guruh avtomatik yakunlanadi va öquvçilarga sertifikat yaratiladi (tasdiqlaganingizdan keyin faollaşadi)." },
         { group: [{ name: "days", label: "Dars kunlari", type: "days", required: true }, { name: "time", label: "Dars vaqti", placeholder: "14:00 — 16:00" }] },
       ],
       onOpen: (form) => {
@@ -948,7 +987,7 @@
       },
       onSave: async (v) => {
         delete v.months;
-        if (v.end_date < v.start_date) { toast("Tugash sanasi boshlanish sanasidan oldin bo'lishi mumkin emas", true); throw new Error("dates"); }
+        if (v.end_date < v.start_date) { toast("Tugaş sanasi boşlaniş sanasidan oldin bölişi mumkin emas", true); throw new Error("dates"); }
         if (v.teacher_id && String(v.teacher_id).startsWith("att:")) {
           const code = v.teacher_id.slice(4);
           const attT = (state.teachers || []).find((t) => t.id === v.teacher_id);
@@ -966,12 +1005,8 @@
               }).select("id").maybeSingle();
               if (ins && ins.id) v.teacher_id = ins.id;
             }
-          } catch (_) {
-            // agar groups.teacher_id text bo'lsa, xatosiz saqlanadi
-          }
+          } catch (_) {}
         }
-        // Ustozning shu kursga tegishli fan-bog'lanishini tanlaymiz — bir ustoz
-        // bir nechta fanda bo'lsa ham guruh to'g'ri fan yozuviga bog'lanadi.
         if (v.teacher_id && !String(v.teacher_id).startsWith("att:")) {
           const t = findTeacher(v.teacher_id);
           const row = t && (t._rows || []).find((r) => r.course_id === v.course_id);
@@ -979,10 +1014,9 @@
         }
         if (isNew) {
           const row = await q(sb.from("groups").insert(v).select().single());
-          toast("Guruh yaratildi — endi o'quvchilarni qo'shing");
+          toast("Guruh yaratildi — endi öquvçilarni qöşing");
           state.gTab = "students"; location.hash = "group/" + row.id;
         } else {
-          // muddat uzaytirilsa — guruh qaytadan faol bo'ladi
           if (group.status === "finished" && v.end_date >= today()) { v.status = "active"; v.finished_at = null; }
           await q(sb.from("groups").update(v).eq("id", group.id));
           toast("Saqlandi"); route();
@@ -997,7 +1031,7 @@
     const f = state.gFilter || "active";
     const cnt = (s) => rows.filter((r) => !s || r.status === s).length;
     actions(`<div class="seg" id="gSeg">${[["active", "Faol"], ["finished", "Yakunlangan"], ["", "Hammasi"]].map(([k, t]) => `<button data-f="${k}" class="${k === f ? "is-active" : ""}">${t} · ${cnt(k)}</button>`).join("")}</div><button class="btn btn--primary" id="addG">+ Yangi guruh</button>`);
-    $("#view").innerHTML = `<div class="toolbar"><input class="input" id="gq" placeholder="🔍 Guruh yoki ustoz" /><select class="input" id="gc"><option value="">Barcha kurslar</option>${state.courses.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("")}</select></div><div id="glist"></div>`;
+    $("#view").innerHTML = `<div class="toolbar"><input class="input" id="gq" placeholder="🔍 Guruh yoki ustoz" /><select class="input" id="gc"><option value="">Barça kurslar</option>${state.courses.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("")}</select></div><div id="glist"></div>`;
     const draw = () => {
       const qv = $("#gq").value.trim().toLowerCase(), cv = $("#gc").value;
       const list = rows.filter((r) => (!f || r.status === f) && (!cv || r.course_id === cv) && (!qv || `${r.name} ${teacherName(r.teacher_id)}`.toLowerCase().includes(qv)));
@@ -1006,11 +1040,11 @@
         return `<a class="grp" href="#group/${g.id}" style="--c:${esc(c.color || "#22c58b")};--soft:${esc(c.soft || "#e3f7ee")}">
           <div class="grp__top"><span class="pill grp__course">${esc(c.title || "Kurs tanlanmagan")}</span><span class="pill ${g.status === "active" ? "pill--done" : "pill--off"}">${GSTATUS[g.status]}</span></div>
           <h4>${esc(g.name)}</h4>
-          <div class="grp__meta"><span>👩‍🏫 ${esc(teacherName(g.teacher_id))}</span><span>📅 ${longDay(g.start_date, { day: "numeric", month: "short", year: "numeric" })} — ${longDay(g.end_date, { day: "numeric", month: "short", year: "numeric" })}</span><span>🕒 ${esc(daysText(g))}${g.time ? " · " + esc(g.time) : ""}</span><span>👥 ${n} ta o'quvchi${g.room ? " · " + esc(g.room) : ""}</span></div>
+          <div class="grp__meta"><span>👩‍🏫 ${esc(teacherName(g.teacher_id))}</span><span>📅 ${longDay(g.start_date, { day: "numeric", month: "short", year: "numeric" })} — ${longDay(g.end_date, { day: "numeric", month: "short", year: "numeric" })}</span><span>🕒 ${esc(daysText(g))}${g.time ? " · " + esc(g.time) : ""}</span><span>👥 ${n} ta öquvçi${g.room ? " · " + esc(g.room) : ""}</span></div>
           <div class="prog"><i style="width:${p.pct}%"></i></div>
-          <small>${g.status === "finished" ? "Yakunlangan" : g.start_date > today() ? `${daysBetween(today(), g.start_date)} kundan keyin boshlanadi` : `${p.pct}% o'tdi · ${p.left} kun qoldi`}</small>
+          <small>${g.status === "finished" ? "Yakunlangan" : g.start_date > today() ? `${daysBetween(today(), g.start_date)} kundan keyin boşlanadi` : `${p.pct}% ötdi · ${p.left} kun qoldi`}</small>
         </a>`;
-      }).join("")}</div>` : `<div class="card empty"><b>Guruhlar yo'q</b>${rows.length ? "Filtrni o'zgartirib ko'ring." : `"+ Yangi guruh" tugmasi orqali birinchi guruhni oching.`}</div>`;
+      }).join("")}</div>` : `<div class="card empty"><b>Guruhlar yöq</b>${rows.length ? "Filtrni özgartirib köring." : `"+ Yangi guruh" tugmasi orqali birinçi guruhni oçing.`}</div>`;
     };
     draw();
     ["#gq", "#gc"].forEach((s) => $(s).addEventListener("input", draw));
@@ -1018,7 +1052,7 @@
     $("#addG").onclick = () => groupModal();
   }
 
-  const CSTATUS = { pending: ["Tasdiqlash kutilmoqda", "pill--contacted"], active: ["Amalda", "pill--done"], revoked: ["Bekor qilingan", "pill--rejected"] };
+  const CSTATUS = { pending: ["Tasdiqlaş kutilmoqda", "pill--contacted"], active: ["Amalda", "pill--done"], revoked: ["Bekor qilingan", "pill--rejected"] };
   const certState = (c) => c.revoked ? "revoked" : c.status === "pending" ? "pending" : "active";
 
   async function viewGroup(id) {
@@ -1029,12 +1063,13 @@
       fetchAll(() => sb.from("marks").select("student_id,day,status").eq("group_id", id).order("day")),
       q(sb.from("certificates").select("id,number,status,revoked,student_id").eq("group_id", id)),
     ]);
-    if (!g) { $("#view").innerHTML = `<div class="card empty"><b>Guruh topilmadi</b><a class="link" href="#groups">← Guruhlar ro'yxatiga qaytish</a></div>`; return; }
+    if (!g) { $("#view").innerHTML = `<div class="card empty"><b>Guruh topilmadi</b><a class="link" href="#groups">← Guruhlar röyxatiga qaytiş</a></div>`; return; }
     const c = courseOf(g.course_id), p = groupProgress(g);
     $("#viewTitle").textContent = g.name;
     const studs = members.filter((m) => m.students).map((m) => ({
       ...m.students,
       joined_at: m.joined_at,
+      join_type: m.join_type || null,
       has_discount: Boolean(m.has_discount),
       custom_fee: m.custom_fee,
     })).sort((a, b) => a.full_name.localeCompare(b.full_name));
@@ -1043,9 +1078,9 @@
     const pctFor = (sid) => { const l = marks.filter((m) => m.student_id === sid); return l.length ? Math.round(l.filter((m) => m.status !== 0).length / l.length * 100) : null; };
     const planned = lessonDays(g), passed = lessonDays(g, today());
 
-    actions(`<a class="btn btn--ghost" href="#groups">← Guruhlar</a><button class="btn btn--ghost" id="gEdit">✏️ Tahrirlash</button>${g.status === "active"
-      ? `<button class="btn btn--primary" id="gFinish">🏁 Yakunlash va sertifikat yaratish</button>`
-      : `<button class="btn btn--primary" id="gIssue">🎓 Yetishmayotgan sertifikatlarni yaratish</button>`}<button class="icon-btn del" id="gDel" title="Guruhni o'chirish">🗑</button>`);
+    actions(`<a class="btn btn--ghost" href="#groups">← Guruhlar</a><button class="btn btn--ghost" id="gEdit">✏️ Tahrirlaş</button>${g.status === "active"
+      ? `<button class="btn btn--primary" id="gFinish">🏁 Yakunlaş va sertifikat yaratiş</button>`
+      : `<button class="btn btn--primary" id="gIssue">🎓 Yetişmayotgan sertifikatlarni yaratiş</button>`}<button class="icon-btn del" id="gDel" title="Guruhni öçiriş">🗑</button>`);
 
     const tab = state.gTab || "att";
     $("#view").innerHTML = `
@@ -1055,50 +1090,51 @@
           <div><small>Ustoz</small><b>${esc(teacherName(g.teacher_id))}</b></div>
           <div><small>Muddat</small><b>${longDay(g.start_date, { day: "numeric", month: "short", year: "numeric" })} — ${longDay(g.end_date, { day: "numeric", month: "short", year: "numeric" })}</b></div>
           <div><small>Jadval</small><b>${esc(daysText(g))}${g.time ? " · " + esc(g.time) : ""}</b></div>
-          <div><small>Standart to'lov</small><b>${g.fee != null ? num(g.fee) + " so'm" : "Kiritilmagan"}</b></div>
-          <div><small>Darslar</small><b>${passed.length} / ${planned.length} o'tildi</b></div>
+          <div><small>Standart tölov</small><b>${g.fee != null ? num(g.fee) + " söm" : "Kiritilmagan"}</b></div>
+          <div><small>Darslar</small><b>${passed.length} / ${planned.length} ötildi</b></div>
           <div><small>Holat</small><b><span class="pill ${g.status === "active" ? "pill--done" : "pill--off"}">${GSTATUS[g.status]}</span></b></div>
         </div>
         <div class="prog" style="margin-top:16px"><i style="width:${p.pct}%"></i></div>
       </div>
-      <div class="seg tabs" id="gTabs">${[["att", "✅ Davomat olish"], ["students", `👥 O'quvchilar · ${studs.length}`], ["journal", "📒 Jurnal"], ["payments", "💳 To'lovlar"]].map(([k, t]) => `<button data-t="${k}" class="${k === tab ? "is-active" : ""}">${t}</button>`).join("")}</div>
+      <div class="seg tabs" id="gTabs">${[["att", "✅ Davomat oliş"], ["students", `👥 Öquvçilar · ${studs.length}`], ["journal", "📒 Jurnal"], ["payments", "💳 Tölovlar"]].map(([k, t]) => `<button data-t="${k}" class="${k === tab ? "is-active" : ""}">${t}</button>`).join("")}</div>
       <div id="gBody"></div>`;
     $("#gTabs").onclick = (e) => { const b = e.target.closest("[data-t]"); if (b) { state.gTab = b.dataset.t; viewGroup(id); } };
     $("#gEdit").onclick = () => groupModal({ group: g });
     $("#gDel").onclick = async () => {
-      if (!(await confirmDlg(`"${g.name}" guruhi, uning a'zoligi va davomat belgilari o'chiriladi. Yaratilgan sertifikatlar saqlanib qoladi.`))) return;
-      await q(sb.from("groups").delete().eq("id", g.id)); toast("Guruh o'chirildi"); location.hash = "groups";
+      if (!(await confirmDlg(`"${g.name}" guruhi, uning a'zoligi va davomat belgilari öçiriladi. Yaratilgan sertifikatlar saqlanib qoladi.`))) return;
+      await q(sb.from("groups").delete().eq("id", g.id)); toast("Guruh öçirildi"); location.hash = "groups";
     };
-    const afterIssue = (n) => { toast(n ? `${n} ta sertifikat yaratildi — "Sertifikatlar" bo'limida tasdiqlang` : "Yangi sertifikat yaratilmadi (hammasida bor)"); updateCertCount(); viewGroup(id); };
+    const afterIssue = (n) => { toast(n ? `${n} ta sertifikat yaratildi — "Sertifikatlar" bölimida tasdiqlang` : "Yangi sertifikat yaratilmadi (hammasida bor)"); updateCertCount(); viewGroup(id); };
     if ($("#gFinish")) $("#gFinish").onclick = async () => {
-      if (!studs.length) { toast("Guruhda o'quvchi yo'q", true); return; }
-      if (!(await confirmDlg(`Guruh hozir yakunlanadi va ${studs.length} ta o'quvchiga sertifikat yaratiladi (tasdiqlashingiz kerak bo'ladi). Odatda bu tugash sanasidan keyin avtomatik bajariladi.`, "Ha, yakunlash"))) return;
+      if (!studs.length) { toast("Guruhda öquvçi yöq", true); return; }
+      if (!(await confirmDlg(`Guruh hozir yakunlanadi va ${studs.length} ta öquvçiga sertifikat yaratiladi (tasdiqlaşingiz kerak böladi). Odatda bu tugaş sanasidan keyin avtomatik bajariladi.`, "Ha, yakunlaş"))) return;
       afterIssue(await q(sb.rpc("finish_group", { p_group: g.id })));
     };
     if ($("#gIssue")) $("#gIssue").onclick = async () => afterIssue(await q(sb.rpc("issue_group_certificates", { p_group: g.id })));
 
     const body = $("#gBody");
-    const noStuds = `<div class="card empty"><b>Guruhda hali o'quvchi yo'q</b><button class="btn btn--primary" id="gAdd0" style="margin-top:12px">+ O'quvchi qo'shish</button></div>`;
+    const noStuds = `<div class="card empty"><b>Guruhda hali öquvçi yöq</b><button class="btn btn--primary" id="gAdd0" style="margin-top:12px">+ Öquvçi qöşiş</button></div>`;
     const openAdd = () => addStudentsModal(g, new Set(studs.map((s) => s.id)), () => { state.gTab = "students"; viewGroup(id); });
 
-    /* --- O'quvchilar --- */
+    /* --- Öquvçilar --- */
     if (tab === "students") {
       body.innerHTML = studs.length ? `<div class="card">
-        <div class="card__head"><h3>O'quvchilar ro'yxati</h3><button class="btn btn--primary btn--sm" id="gAdd">+ O'quvchi qo'shish</button></div>
-        <div class="table-wrap"><table><thead><tr><th>#</th><th>Kod</th><th>Ism / telefon</th><th>Ota-ona</th><th>To'lov tarifi</th><th>Qo'shilgan</th><th class="num">Davomat</th><th>Sertifikat</th><th></th></tr></thead><tbody>
+        <div class="card__head"><h3>Öquvçilar röyxati</h3><button class="btn btn--primary btn--sm" id="gAdd">+ Öquvçi qöşiş</button></div>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Kod</th><th>Ism / telefon</th><th>Ota-ona</th><th>Tölov tarifi</th><th>Qöşilgan</th><th class="num">Davomat</th><th>Sertifikat</th><th></th></tr></thead><tbody>
         ${studs.map((s, i) => {
           const pc = pctFor(s.id), ct = certBy[s.id];
           const feeVal = s.has_discount ? (s.custom_fee ?? 0) : (g.fee ?? 0);
+          const startD = attStartDate(s, g);
           return `<tr>
           <td class="muted">${i + 1}</td>
           <td><b class="mono">${esc(s.code)}</b></td>
           <td><b>${esc(s.full_name)}</b>${s.phone ? `<a class="sub" href="tel:${esc(s.phone.replace(/\s/g, ""))}">${esc(s.phone)}</a>` : ""}</td>
           <td>${s.parent_phone ? `<a href="tel:${esc(s.parent_phone.replace(/\s/g, ""))}">${esc(s.parent_phone)}</a>` : '<span class="muted">—</span>'}</td>
-          <td>${s.has_discount ? `<span class="pill pill--discount">Chegirmali</span><span class="sub">${num(feeVal)} so'm</span>` : `<span class="muted">Standart · ${num(feeVal)} so'm</span>`}</td>
-          <td style="white-space:nowrap">${longDay(s.joined_at, { day: "numeric", month: "short", year: "numeric" })}</td>
+          <td>${s.has_discount ? `<span class="pill pill--discount">Çegirmali</span><span class="sub">${num(feeVal)} söm</span>` : `<span class="muted">Standart · ${num(feeVal)} söm</span>`}</td>
+          <td style="white-space:nowrap">${longDay(startD, { day: "numeric", month: "short", year: "numeric" })}<span class="sub">${s.join_type === "new" ? "Yangi öquvçi" : "Avvalgi öquvçi"}</span></td>
           <td class="num">${pc == null ? '<span class="muted">—</span>' : `<span class="pct ${pc >= 85 ? "good" : "bad"}">${pc}%</span>`}</td>
           <td>${ct ? `<a href="#certs" class="pill ${CSTATUS[certState(ct)][1]}">${CSTATUS[certState(ct)][0]}</a>` : '<span class="muted">—</span>'}</td>
-          <td><div class="actions"><button class="icon-btn" data-disc="${s.id}" title="Chegirma / to'lov summasi">🏷</button><button class="icon-btn" data-sedit="${s.id}" title="Tahrirlash">✏️</button><button class="icon-btn del" data-rm="${s.id}" title="Guruhdan chiqarish">✕</button></div></td></tr>`;
+          <td><div class="actions"><button class="icon-btn" data-disc="${s.id}" title="Çegirma / tölov summasi">🏷</button><button class="icon-btn" data-sedit="${s.id}" title="Tahrirlaş">✏️</button><button class="icon-btn del" data-rm="${s.id}" title="Guruhdan çiqariş">✕</button></div></td></tr>`;
         }).join("")}
         </tbody></table></div></div>` : noStuds;
       if ($("#gAdd")) $("#gAdd").onclick = openAdd;
@@ -1112,14 +1148,14 @@
         if (ed) studentModal({ student: studs.find((s) => s.id === ed.dataset.sedit), onSaved: () => viewGroup(id) });
         if (rm) {
           const s = studs.find((x) => x.id === rm.dataset.rm);
-          if (!(await confirmDlg(`${s.full_name} guruhdan chiqariladi va shu guruhdagi davomat belgilari o'chadi. O'quvchining o'zi ro'yxatda qoladi.`, "Ha, chiqarish"))) return;
-          await q(sb.from("group_students").delete().eq("group_id", g.id).eq("student_id", s.id)); toast("Guruhdan chiqarildi"); viewGroup(id);
+          if (!(await confirmDlg(`${s.full_name} guruhdan çiqariladi va şu guruhdagi davomat belgilari öçadi. Öquvçining özi röyxatda qoladi.`, "Ha, çiqariş"))) return;
+          await q(sb.from("group_students").delete().eq("group_id", g.id).eq("student_id", s.id)); toast("Guruhdan çiqarildi"); viewGroup(id);
         }
       };
       return;
     }
 
-    /* --- Guruh to'lovlari --- */
+    /* --- Guruh tölovlari --- */
     if (tab === "payments") {
       if (!studs.length) { body.innerHTML = noStuds; body.onclick = (e) => { if (e.target.closest("#gAdd0")) openAdd(); }; return; }
       const month = state.payMonth || currentMonth();
@@ -1127,7 +1163,7 @@
       try {
         payRows = await q(sb.from("payments").select("*").eq("group_id", g.id).eq("month", month));
       } catch (err) {
-        body.innerHTML = `<div class="card empty"><b>To'lovlar jadvali topilmadi</b><p style="margin-top:6px">${esc(errText(err))}</p></div>`;
+        body.innerHTML = `<div class="card empty"><b>Tölovlar jadvali topilmadi</b><p style="margin-top:6px">${esc(errText(err))}</p></div>`;
         return;
       }
       const payByStu = Object.fromEntries((payRows || []).map((x) => [x.student_id, x]));
@@ -1135,21 +1171,21 @@
       body.innerHTML = `<div class="card">
         <div class="card__head">
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-            <h3>Guruh to'lovlari — ${esc(fmtMonth(month))}</h3>
+            <h3>Guruh tölovlari — ${esc(fmtMonth(month))}</h3>
             <input type="month" class="input" id="gpMonth" value="${esc(month)}" style="width:auto" />
           </div>
           <button class="btn btn--ghost btn--sm" id="gpXlsx">⬇ Excel (.xlsx)</button>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>O'quvchi</th><th>Tarif / Summa</th><th>To'langan</th><th>Holat</th><th>Qarz</th><th>To'lov berilgan sana</th><th>Bazaga kiritilgan sana</th><th></th></tr></thead><tbody>
-        ${items.map((it) => `<tr class="${it.hasDebt ? "debt-row" : ""}">
+        <div class="table-wrap"><table><thead><tr><th>Öquvçi</th><th>Tarif / Summa</th><th>Tölangan</th><th>Holat</th><th>Qarz</th><th>Tölov berilgan sana</th><th>Bazaga kiritilgan sana</th><th></th></tr></thead><tbody>
+        ${items.map((it) => `<tr class="${it.hasDebt ? "debt-row" : ""}" style="${it.cancelled ? "opacity:.65" : ""}">
           <td><b>${esc(it.student.full_name)}</b><span class="sub mono">${esc(it.student.code)}</span></td>
-          <td><b>${num(it.expected)} so'm</b><span class="sub">${it.hasDiscount ? '<span class="pill pill--discount" style="padding:2px 7px;font-size:11px">Chegirmali</span>' : "Standart"}</span></td>
-          <td><b>${it.payment ? num(it.paid) + " so'm" : "—"}</b></td>
+          <td><b>${num(it.expected)} söm</b><span class="sub">${it.hasDiscount ? '<span class="pill pill--discount" style="padding:2px 7px;font-size:11px">Çegirmali</span>' : "Standart"}</span></td>
+          <td><b>${it.payment ? (it.cancelled ? `<span class="muted" style="text-decoration:line-through">${num(it.rawPaid)} söm</span>` : num(it.paid) + " söm") : "—"}</b></td>
           <td><span class="pill ${PSTATUS[it.status][1]}">${PSTATUS[it.status][0]}</span></td>
-          <td>${it.hasDebt ? `<b style="color:#b84343">${num(it.debt)} so'm</b>${it.debtMonths ? `<span class="sub">${esc(it.debtMonths)}</span>` : ""}` : '<span class="muted">—</span>'}</td>
+          <td>${it.hasDebt ? `<b style="color:#b84343">${num(it.debt)} söm</b>${it.debtMonths ? `<span class="sub">${esc(it.debtMonths)}</span>` : ""}` : '<span class="muted">—</span>'}</td>
           <td style="white-space:nowrap">${it.paidAt ? fmtDateDMY(it.paidAt) : '<span class="muted">—</span>'}</td>
           <td style="white-space:nowrap">${it.enteredAt ? fmtDateDMY(it.enteredAt) : '<span class="muted">—</span>'}</td>
-          <td><div class="actions"><button class="btn btn--primary btn--sm" data-gpay="${it.student.id}">${it.payment ? "✏️ Tahrirlash" : "+ Kiritish"}</button></div></td>
+          <td><div class="actions"><button class="btn btn--primary btn--sm" data-gpay="${it.student.id}">${it.payment ? "✏️ Tahrirlaş" : "+ Kiritiş"}</button></div></td>
         </tr>`).join("")}
         </tbody></table></div>
       </div>`;
@@ -1165,51 +1201,51 @@
       return;
     }
 
-    /* --- Davomat olish --- */
+    /* --- Davomat oliş --- */
     if (tab === "att") {
       if (!studs.length) { body.innerHTML = noStuds; body.onclick = (e) => { if (e.target.closest("#gAdd0")) openAdd(); }; return; }
       const lastDay = today() < g.end_date ? today() : g.end_date;
-      // standart: bugun (dars kuni bo'lsa), aks holda oxirgi o'tilgan dars kuni
       const defDay = passed.includes(lastDay) ? lastDay : passed[passed.length - 1] || (g.start_date <= lastDay ? lastDay : g.start_date);
       let day = (state.attDays || {})[g.id] >= g.start_date && (state.attDays || {})[g.id] <= lastDay ? state.attDays[g.id] : defDay;
       const draft = {};
       const render = () => {
-        studs.forEach((s) => { if (!(s.id in draft)) { const v = mk.get(s.id + "|" + day); draft[s.id] = v == null ? null : v; } });
+        const dayStuds = studs.filter((s) => attStartDate(s, g) <= day);
+        dayStuds.forEach((s) => { if (!(s.id in draft)) { const v = mk.get(s.id + "|" + day); draft[s.id] = v == null ? null : v; } });
         const isLesson = (g.days || []).map(Number).includes(dow(day));
-        const marked = studs.filter((s) => mk.has(s.id + "|" + day)).length;
+        const marked = dayStuds.filter((s) => mk.has(s.id + "|" + day)).length;
         body.innerHTML = `<div class="card">
           <div class="card__head">
             <div class="attday"><button class="icon-btn" id="dPrev" title="Oldingi dars">‹</button><input class="input" type="date" id="dDay" value="${day}" min="${g.start_date}" max="${lastDay}" /><button class="icon-btn" id="dNext" title="Keyingi dars">›</button>
               <span class="muted" style="font-size:13px;font-weight:700">${longDay(day, { weekday: true, day: "numeric", month: "long" })}</span></div>
-            <div class="actions"><button class="btn btn--ghost btn--sm" id="allCame">Hammasi keldi</button></div>
+            <div class="actions"><button class="btn btn--ghost btn--sm" id="allCame" ${dayStuds.length ? "" : "disabled"}>Hammasi keldi</button></div>
           </div>
-          ${!isLesson ? `<div class="tplhint">Bu kun guruh jadvali bo'yicha dars kuni emas (${esc(daysText(g))}). Qo'shimcha dars bo'lsa, baribir belgilashingiz mumkin.</div>` : ""}
-          ${g.start_date > today() ? `<div class="tplhint">Guruh hali boshlanmagan — davomatni ${longDay(g.start_date, { day: "numeric", month: "long" })} dan olish mumkin.</div>` : ""}
-          <div class="attlist">${studs.map((s, i) => `<div class="attrow"><span class="muted">${i + 1}</span><div><b>${esc(s.full_name)}</b><small class="mono">${esc(s.code)}</small></div>
-            <div class="marks3" data-sid="${s.id}">${[[1, "Keldi"], [0, "Kelmadi"], [2, "Sababli"]].map(([v, t]) => `<button type="button" data-v="${v}" class="${draft[s.id] === v ? "is-on s" + v : ""}">${t}</button>`).join("")}</div></div>`).join("")}</div>
-          <div class="modal__foot"><span class="muted" style="margin-right:auto;align-self:center;font-size:13px">${marked ? `Bu kun ${marked} / ${studs.length} o'quvchi belgilangan` : "Bu kun hali belgilanmagan"}</span><button class="btn btn--primary" id="attSave" ${g.start_date > today() ? "disabled" : ""}>Saqlash</button></div>
+          ${!isLesson ? `<div class="tplhint">Bu kun guruh jadvali böyiça dars kuni emas (${esc(daysText(g))}). Qöşimça dars bölsa, baribir belgilaşingiz mumkin.</div>` : ""}
+          ${g.start_date > today() ? `<div class="tplhint">Guruh hali boşlanmagan — davomatni ${longDay(g.start_date, { day: "numeric", month: "long" })} dan oliş mumkin.</div>` : ""}
+          ${dayStuds.length ? `<div class="attlist">${dayStuds.map((s, i) => `<div class="attrow"><span class="muted">${i + 1}</span><div><b>${esc(s.full_name)}</b><small class="mono">${esc(s.code)}</small></div>
+            <div class="marks3" data-sid="${s.id}">${[[1, "Keldi"], [0, "Kelmadi"], [2, "Sababli"]].map(([v, t]) => `<button type="button" data-v="${v}" class="${draft[s.id] === v ? "is-on s" + v : ""}">${t}</button>`).join("")}</div></div>`).join("")}</div>` : `<div class="empty"><b>Uşbu sanada davomat olinadigan öquvçilar yöq</b>Guruhdagi yangi öquvçilar keyingi sanalardan boşlab qöşilgan.</div>`}
+          <div class="modal__foot"><span class="muted" style="margin-right:auto;align-self:center;font-size:13px">${dayStuds.length ? (marked ? `Bu kun ${marked} / ${dayStuds.length} öquvçi belgilangan` : "Bu kun hali belgilanmagan") : "0 ta öquvçi"}</span><button class="btn btn--primary" id="attSave" ${g.start_date > today() || !dayStuds.length ? "disabled" : ""}>Saqlaş</button></div>
         </div>`;
         const go = (d) => { (state.attDays = state.attDays || {})[g.id] = d; day = d; Object.keys(draft).forEach((k) => delete draft[k]); render(); };
         $("#dDay").onchange = (e) => { const v = e.target.value; if (v && v >= g.start_date && v <= lastDay) go(v); else e.target.value = day; };
         $("#dPrev").onclick = () => { const d = [...passed].reverse().find((x) => x < day); if (d) go(d); };
         $("#dNext").onclick = () => { const d = passed.find((x) => x > day); if (d) go(d); };
-        $("#allCame").onclick = () => { studs.forEach((s) => (draft[s.id] = 1)); render(); };
-        $(".attlist", body).onclick = (e) => {
+        $("#allCame").onclick = () => { dayStuds.forEach((s) => (draft[s.id] = 1)); render(); };
+        if ($(".attlist", body)) $(".attlist", body).onclick = (e) => {
           const b = e.target.closest("[data-v]"); if (!b) return;
           const sid = b.parentElement.dataset.sid, v = +b.dataset.v;
           draft[sid] = draft[sid] === v ? null : v;
           $$("button", b.parentElement).forEach((x) => { const on = draft[sid] === +x.dataset.v; x.className = on ? "is-on s" + x.dataset.v : ""; });
         };
         $("#attSave").onclick = async () => {
-          const up = studs.filter((s) => draft[s.id] != null).map((s) => ({ group_id: g.id, student_id: s.id, day, status: draft[s.id], updated_at: new Date().toISOString() }));
-          const del = studs.filter((s) => draft[s.id] == null && mk.has(s.id + "|" + day)).map((s) => s.id);
-          if (!up.length && !del.length) { toast("Hech kim belgilanmadi", true); return; }
+          const up = dayStuds.filter((s) => draft[s.id] != null).map((s) => ({ group_id: g.id, student_id: s.id, day, status: draft[s.id], updated_at: new Date().toISOString() }));
+          const del = dayStuds.filter((s) => draft[s.id] == null && mk.has(s.id + "|" + day)).map((s) => s.id);
+          if (!up.length && !del.length) { toast("Heç kim belgilanmadi", true); return; }
           if (up.length) await q(sb.from("marks").upsert(up));
           if (del.length) await q(sb.from("marks").delete().eq("group_id", g.id).eq("day", day).in("student_id", del));
           up.forEach((r) => mk.set(r.student_id + "|" + day, r.status));
           del.forEach((sid) => mk.delete(sid + "|" + day));
-          const missing = studs.length - up.length;
-          toast(`Davomat saqlandi${missing ? ` · ${missing} ta o'quvchi belgilanmadi` : ""}`);
+          const missing = dayStuds.length - up.length;
+          toast(`Davomat saqlandi${missing ? ` · ${missing} ta öquvçi belgilanmadi` : ""}`);
           render();
         };
       };
@@ -1223,13 +1259,13 @@
     const L = { 1: "✓", 0: "✗", 2: "S" };
     body.innerHTML = `<div class="card">
       <div class="card__head"><h3>Davomat jurnali</h3><div class="actions"><span class="legend"><span><i class="s1"></i>Keldi</span><span><i class="s0"></i>Kelmadi</span><span><i class="s2"></i>Sababli</span></span><button class="btn btn--ghost btn--sm" id="jCsv">⬇ Excel (CSV)</button></div></div>
-      <p class="muted" style="font-size:13px;margin:-6px 0 12px">Katakni bosib holatni o'zgartiring: keldi → kelmadi → sababli → bo'sh.</p>
-      ${days.length ? `<div class="table-wrap"><table class="jgrid"><thead><tr><th class="sticky">O'quvchi</th>${days.map((d) => `<th class="c" title="${longDay(d, { weekday: true, day: "numeric", month: "long" })}">${fmtDay(d)}</th>`).join("")}<th class="num">%</th></tr></thead><tbody>
-        ${studs.map((s) => { const pc = pctFor(s.id); return `<tr><td class="sticky"><b>${esc(s.full_name)}</b></td>${days.map((d) => { const v = mk.get(s.id + "|" + d); return `<td class="c"><button class="jcell ${v == null ? "" : "s" + v}" data-sid="${s.id}" data-d="${d}">${v == null ? "" : L[v]}</button></td>`; }).join("")}<td class="num">${pc == null ? "—" : `<span class="pct ${pc >= 85 ? "good" : "bad"}">${pc}%</span>`}</td></tr>`; }).join("")}
-      </tbody></table></div>` : `<div class="empty"><b>Hali darslar o'tilmagan</b>Guruh boshlangandan keyin bu yerda jurnal chiqadi.</div>`}
+      <p class="muted" style="font-size:13px;margin:-6px 0 12px">Katakni bosib holatni özgartiring: keldi → kelmadi → sababli → böş.</p>
+      ${days.length ? `<div class="table-wrap"><table class="jgrid"><thead><tr><th class="sticky">Öquvçi</th>${days.map((d) => `<th class="c" title="${longDay(d, { weekday: true, day: "numeric", month: "long" })}">${fmtDay(d)}</th>`).join("")}<th class="num">%</th></tr></thead><tbody>
+        ${studs.map((s) => { const pc = pctFor(s.id); const startD = attStartDate(s, g); return `<tr><td class="sticky"><b>${esc(s.full_name)}</b></td>${days.map((d) => { const v = mk.get(s.id + "|" + d); const locked = d < startD && v == null; return locked ? `<td class="c"><span class="jcell is-locked" title="Guruhga ${fmtDateDMY(startD)} dan qöşilgan">—</span></td>` : `<td class="c"><button class="jcell ${v == null ? "" : "s" + v}" data-sid="${s.id}" data-d="${d}">${v == null ? "" : L[v]}</button></td>`; }).join("")}<td class="num">${pc == null ? "—" : `<span class="pct ${pc >= 85 ? "good" : "bad"}">${pc}%</span>`}</td></tr>`; }).join("")}
+      </tbody></table></div>` : `<div class="empty"><b>Hali darslar ötilmagan</b>Guruh boşlangandan keyin bu yerda jurnal çiqadi.</div>`}
     </div>`;
     body.onclick = async (e) => {
-      const b = e.target.closest(".jcell"); if (!b) return;
+      const b = e.target.closest("button.jcell"); if (!b) return;
       const key = b.dataset.sid + "|" + b.dataset.d, cur = mk.get(key);
       const next = cur == null ? 1 : cur === 1 ? 0 : cur === 0 ? 2 : null;
       if (next == null) await q(sb.from("marks").delete().eq("group_id", g.id).eq("student_id", b.dataset.sid).eq("day", b.dataset.d));
@@ -1237,62 +1273,175 @@
       if (next == null) mk.delete(key); else mk.set(key, next);
       b.className = "jcell " + (next == null ? "" : "s" + next); b.textContent = next == null ? "" : L[next];
     };
-    if ($("#jCsv")) $("#jCsv").onclick = () => downloadCSV(`jurnal-${g.name}.csv`, [["Kod", "O'quvchi", ...days, "Davomat %"], ...studs.map((s) => [s.code, s.full_name, ...days.map((d) => { const v = mk.get(s.id + "|" + d); return v == null ? "" : v === 1 ? "+" : v === 0 ? "-" : "S"; }), pctFor(s.id) ?? ""])]);
+    if ($("#jCsv")) $("#jCsv").onclick = () => downloadCSV(`jurnal-${g.name}.csv`, [["Kod", "Öquvçi", ...days, "Davomat %"], ...studs.map((s) => { const startD = attStartDate(s, g); return [s.code, s.full_name, ...days.map((d) => { const v = mk.get(s.id + "|" + d); if (d < startD && v == null) return "—"; return v == null ? "" : v === 1 ? "+" : v === 0 ? "-" : "S"; }), pctFor(s.id) ?? ""]; })]);
   }
 
   async function addStudentsModal(g, existing, onDone) {
     const all = await fetchAll(() => sb.from("students").select("id,code,full_name,phone").order("full_name"));
     const avail = all.filter((s) => !existing.has(s.id));
     const sel = new Set();
-    openModal(`<h3>«${esc(g.name)}» guruhiga o'quvchi qo'shish</h3>
-      <div class="toolbar"><input class="input" id="psq" placeholder="🔍 Ism, kod yoki telefon" style="max-width:none;flex:1" /><button class="btn btn--ghost" id="psNew">+ Yangi o'quvchi</button></div>
+    const defJoin = today() >= g.start_date ? today() : g.start_date;
+    openModal(`<h3>«${esc(g.name)}» guruhiga öquvçi qöşiş</h3>
+      <div class="join-box" id="psJoinBox">
+        <div style="font-size:13px;font-weight:800;color:var(--text)">Öquvçining holati <span style="color:#b84343">*</span> <small style="font-weight:600;color:var(--muted)">(majburiy)</small></div>
+        <div class="join-opts">
+          <label class="join-opt"><input type="radio" name="psJoinType" value="new" /><div><b>Yangi öquvçi</b><small>Davomati kelgan sanasidan boşlab oçiladi</small></div></label>
+          <label class="join-opt"><input type="radio" name="psJoinType" value="existing" /><div><b>Avvalgi öquvçi</b><small>Bazaga kirmay qolgan eski öquvçi (${fmtDateDMY(g.start_date)} dan)</small></div></label>
+        </div>
+        <div id="psDateWrap" style="margin-top:10px" hidden>
+          <label class="field" style="margin:0"><span>Guruhga kelgan (qöşilgan) sana <b style="color:#b84343">*</b></span><input type="date" id="psJoinDate" value="${esc(defJoin)}" min="${esc(g.start_date)}" /><small>Oldingi sanalar uçun davomat talab qilinmaydi va körinmaydi</small></label>
+        </div>
+        <div id="psOldHint" style="margin-top:8px;font-size:12px;color:var(--em-dark);font-weight:700" hidden>Davomati guruh oçilgan sanadan (${fmtDateDMY(g.start_date)}) boşlab belgilanadi.</div>
+      </div>
+      <div class="toolbar"><input class="input" id="psq" placeholder="🔍 Ism, kod yoki telefon" style="max-width:none;flex:1" /><button class="btn btn--ghost" id="psNew">+ Yangi öquvçi</button></div>
       <div class="picklist" id="psl"></div>
-      <div class="modal__foot"><span class="muted" id="psc" style="margin-right:auto;align-self:center;font-size:13px;font-weight:700"></span><button class="btn btn--ghost" data-close>Bekor qilish</button><button class="btn btn--primary" id="psOk">Qo'shish</button></div>`);
+      <div class="modal__foot"><span class="muted" id="psc" style="margin-right:auto;align-self:center;font-size:13px;font-weight:700"></span><button class="btn btn--ghost" data-close>Bekor qiliş</button><button class="btn btn--primary" id="psOk">Qöşiş</button></div>`);
+    let joinType = "";
+    $$("input[name=psJoinType]").forEach((r) => r.addEventListener("change", () => {
+      joinType = r.value;
+      $("#psJoinBox").classList.remove("is-err");
+      $("#psDateWrap").hidden = joinType !== "new";
+      $("#psOldHint").hidden = joinType !== "existing";
+    }));
     const draw = () => {
       const qv = $("#psq").value.trim().toLowerCase();
       const list = avail.filter((s) => !qv || `${s.full_name} ${s.code} ${s.phone || ""}`.toLowerCase().includes(qv));
       $("#psl").innerHTML = list.length ? list.slice(0, 300).map((s) => `<label class="pick"><input type="checkbox" value="${s.id}" ${sel.has(s.id) ? "checked" : ""} /><b>${esc(s.full_name)}</b><span>${esc(s.code)}${s.phone ? " · " + esc(s.phone) : ""}</span></label>`).join("")
-        : `<div class="empty"><b>${avail.length ? "Topilmadi" : "Qo'shiladigan o'quvchi yo'q"}</b>"+ Yangi o'quvchi" tugmasi orqali ro'yxatga kiriting.</div>`;
+        : `<div class="empty"><b>${avail.length ? "Topilmadi" : "Qöşiladigan öquvçi yöq"}</b>"+ Yangi öquvçi" tugmasi orqali röyxatga kiriting.</div>`;
       $("#psc").textContent = sel.size ? `${sel.size} ta tanlandi` : "";
     };
     draw();
     $("#psq").addEventListener("input", draw);
     $("#psl").addEventListener("change", (e) => { const i = e.target; if (i.checked) sel.add(i.value); else sel.delete(i.value); $("#psc").textContent = sel.size ? `${sel.size} ta tanlandi` : ""; });
-    $("#psNew").onclick = () => studentModal({ groupId: g.id, onSaved: onDone });
+    $("#psNew").onclick = () => studentModal({ groupId: g.id, groupObj: g, onSaved: onDone });
     $("#psOk").onclick = async () => {
-      if (!sel.size) { toast("Kamida bitta o'quvchini tanlang", true); return; }
-      await q(sb.from("group_students").insert([...sel].map((sid) => ({ group_id: g.id, student_id: sid }))));
-      toast(`${sel.size} ta o'quvchi guruhga qo'shildi`); closeModal(); onDone();
+      if (!joinType) {
+        $("#psJoinBox").classList.add("is-err");
+        toast("Öquvçining holatini tanlang: Yangi öquvçi yoki Avvalgi öquvçi", true);
+        return;
+      }
+      let joinedAt = g.start_date;
+      if (joinType === "new") {
+        joinedAt = $("#psJoinDate").value;
+        if (!joinedAt) { toast("Guruhga kelgan sanani kiriting", true); $("#psJoinDate").focus(); return; }
+        if (joinedAt < g.start_date) { toast(`Kelgan sana guruh boşlaniş sanasidan (${fmtDateDMY(g.start_date)}) oldin bölishi mumkin emas`, true); $("#psJoinDate").focus(); return; }
+      }
+      if (!sel.size) { toast("Kamida bitta öquvçini tanlang", true); return; }
+      busy(true);
+      try {
+        await insertGroupStudents([...sel].map((sid) => ({ group_id: g.id, student_id: sid, joined_at: joinedAt, join_type: joinType })));
+        toast(`${sel.size} ta öquvçi guruhga qöşildi`);
+        closeModal(); onDone();
+      } catch (err) {
+        toast(errText(err), true);
+      } finally { busy(false); }
     };
   }
 
-  /* ================= O'QUVCHILAR ================= */
-  // student — tahrirlash uchun; groupId — yaratilgach shu guruhga qo'shiladi; leadId/courseHint — arizadan
-  async function studentModal({ student = null, values = {}, groupId = "", leadId = null, courseHint = "", title, onSaved } = {}) {
+  /* ================= ÖQUVÇILAR ================= */
+  // student — tahrirlaş uçun; groupId — yaratilgach şu guruhga qöşiladi; leadId/courseHint — arizadan
+  async function studentModal({ student = null, values = {}, groupId = "", groupObj = null, leadId = null, courseHint = "", title, onSaved } = {}) {
     const isNew = !student;
-    let groupOpts = null;
-    if (isNew && !groupId) {
-      const gs = await q(sb.from("groups").select("id,name,course_id").eq("status", "active").order("name"));
-      groupOpts = { "": "— hozircha guruhsiz —", ...Object.fromEntries(gs.map((x) => [x.id, x.name + (courseOf(x.course_id).title ? " · " + courseOf(x.course_id).title : "")])) };
-      if (courseHint && !values.group_id) values.group_id = (gs.find((x) => x.course_id === courseHint) || {}).id || "";
+    let groupOpts = null, gsList = [];
+    if (isNew) {
+      if (!groupObj) {
+        gsList = await q(sb.from("groups").select("id,name,course_id,start_date").eq("status", "active").order("name"));
+        if (groupId) groupObj = gsList.find((x) => x.id === groupId) || null;
+      }
+      if (!groupId) {
+        groupOpts = { "": "— hozirça guruhsiz —", ...Object.fromEntries(gsList.map((x) => [x.id, x.name + (courseOf(x.course_id).title ? " · " + courseOf(x.course_id).title : "")])) };
+        if (courseHint && !values.group_id) values.group_id = (gsList.find((x) => x.course_id === courseHint) || {}).id || "";
+      }
+    }
+    const initVals = isNew ? { ...values } : { ...student };
+    if (isNew && !initVals.code) {
+      initVals.code = await nextStudentCode();
     }
     formModal({
-      title: title || (isNew ? "Yangi o'quvchi" : "O'quvchini tahrirlash"),
-      values: isNew ? values : student,
+      title: title || (isNew ? "Yangi öquvçi" : "Öquvçini tahrirlaş"),
+      values: initVals,
       fields: [
-        { group: [{ name: "full_name", label: "Ism familiya", required: true, placeholder: "Masalan: Xasanova Diyora" }, { name: "code", label: "Shaxsiy kod", disabled: !isNew, upper: true, pattern: "[A-Z0-9-]+", placeholder: "Avtomatik: MG-2001", help: isNew ? "Bo'sh qoldirsangiz, avtomatik beriladi. Saytda davomatni shu kod bilan ko'radi." : "Saytda davomatni shu kod bilan ko'radi" }] },
+        { group: [{ name: "full_name", label: "Ism familiya", required: true, placeholder: "Masalan: Xasanova Diyora" }, { name: "code", label: "Şaxsiy kod", required: !isNew, upper: true, pattern: "[A-Z0-9-]+", placeholder: "Masalan: MG-2001", help: isNew ? "Keyingi tartib raqami avtomatik tanlandi — istasangiz qölda özgartiring." : "Şaxsiy kodni istalgan qiymatga tahrirlaşingiz mumkin (takrorlanmasligi kerak)." }] },
         { group: [{ name: "phone", label: "Telefon", type: "tel", placeholder: "+998 90 123 45 67" }, { name: "parent_phone", label: "Ota-ona telefoni", type: "tel", placeholder: "+998 90 123 45 67" }] },
-        { group: [{ name: "birth_date", label: "Tug'ilgan sana", type: "date" }, ...(groupOpts ? [{ name: "group_id", label: "Guruhga qo'shish", type: "select", options: groupOpts }] : [])] },
+        { group: [{ name: "birth_date", label: "Tuğilgan sana", type: "date" }, ...(groupOpts ? [{ name: "group_id", label: "Guruhga qöşiş", type: "select", options: groupOpts }] : [])] },
         { name: "note", label: "Izoh", type: "textarea", rows: 2 },
       ],
+      onOpen: (form) => {
+        if (!isNew) return;
+        const noteField = form.elements.note && form.elements.note.closest(".field");
+        const box = document.createElement("div");
+        box.className = "join-box";
+        box.id = "smJoinBox";
+        box.innerHTML = `
+          <div style="font-size:13px;font-weight:800;color:var(--text)">Guruhdagi öquvçi holati <span style="color:#b84343">*</span> <small style="font-weight:600;color:var(--muted)">(majburiy)</small></div>
+          <div class="join-opts">
+            <label class="join-opt"><input type="radio" name="_join_type" value="new" /><div><b>Yangi öquvçi</b><small>Davomati kelgan sanasidan boşlab oçiladi</small></div></label>
+            <label class="join-opt"><input type="radio" name="_join_type" value="existing" /><div><b>Avvalgi öquvçi</b><small>Bazaga kirmay qolgan eski öquvçi</small></div></label>
+          </div>
+          <div id="smDateWrap" style="margin-top:10px" hidden>
+            <label class="field" style="margin:0"><span>Guruhga kelgan (qöşilgan) sana <b style="color:#b84343">*</b></span><input type="date" name="_joined_at" value="${esc(today())}" /></label>
+          </div>
+          <div id="smOldHint" style="margin-top:8px;font-size:12px;color:var(--em-dark);font-weight:700" hidden></div>`;
+        if (noteField) noteField.before(box);
+        const curG = () => {
+          const gid = groupId || (form.elements.group_id && form.elements.group_id.value) || "";
+          if (!gid) return null;
+          return groupObj && groupObj.id === gid ? groupObj : gsList.find((x) => x.id === gid) || { id: gid, start_date: today() };
+        };
+        const syncBox = () => {
+          const g = curG();
+          box.hidden = !g;
+          if (!g) return;
+          const jt = ($$("input[name=_join_type]:checked", box)[0] || {}).value || "";
+          $("#smDateWrap", box).hidden = jt !== "new";
+          const dInp = form.elements._joined_at;
+          if (dInp && g.start_date) {
+            dInp.min = g.start_date;
+            if (!dInp.value || dInp.value < g.start_date) dInp.value = today() >= g.start_date ? today() : g.start_date;
+          }
+          const oh = $("#smOldHint", box);
+          oh.hidden = jt !== "existing";
+          if (jt === "existing" && g.start_date) oh.textContent = `Davomati guruh oçilgan sanadan (${fmtDateDMY(g.start_date)}) boşlab belgilanadi.`;
+        };
+        if (form.elements.group_id) form.elements.group_id.addEventListener("change", syncBox);
+        $$("input[name=_join_type]", box).forEach((r) => r.addEventListener("change", () => { box.classList.remove("is-err"); syncBox(); }));
+        syncBox();
+      },
       onSave: async (v) => {
+        const form = $("#mForm");
         const gid = groupId || v.group_id; delete v.group_id;
+        if (v.code) {
+          const { data: dup } = await sb.from("students").select("id,full_name").eq("code", v.code).maybeSingle();
+          if (dup && (isNew || dup.id !== student.id)) {
+            toast(`"${v.code}" şaxsiy kodi allaqaçon "${dup.full_name}" öquvçisiga biriktirilgan`, true);
+            throw new Error("duplicate-code");
+          }
+        }
+        let joinType = "", joinedAt = null;
+        if (isNew && gid) {
+          const g = groupObj && groupObj.id === gid ? groupObj : gsList.find((x) => x.id === gid);
+          const gStart = (g && g.start_date) || today();
+          joinType = ($$("input[name=_join_type]:checked", form)[0] || {}).value || "";
+          if (!joinType) {
+            const jb = $("#smJoinBox", form);
+            if (jb) jb.classList.add("is-err");
+            toast("Öquvçining guruhdagi holatini tanlang: Yangi öquvçi yoki Avvalgi öquvçi", true);
+            throw new Error("join-type-required");
+          }
+          if (joinType === "new") {
+            joinedAt = form.elements._joined_at && form.elements._joined_at.value;
+            if (!joinedAt) { toast("Guruhga kelgan sanani kiriting", true); throw new Error("join-date-required"); }
+            if (joinedAt < gStart) { toast(`Kelgan sana guruh boşlaniş sanasidan (${fmtDateDMY(gStart)}) oldin bölishi mumkin emas`, true); throw new Error("join-date-min"); }
+          } else {
+            joinedAt = gStart;
+          }
+        }
         if (isNew) {
           if (!v.code) delete v.code;
           if (leadId) v.lead_id = leadId;
           const row = await q(sb.from("students").insert(v).select().single());
-          if (gid) await q(sb.from("group_students").insert({ group_id: gid, student_id: row.id }));
-          toast(`O'quvchi qo'shildi · kodi: ${row.code}${gid ? " · guruhga biriktirildi" : ""}`);
+          if (gid) await insertGroupStudents([{ group_id: gid, student_id: row.id, joined_at: joinedAt, join_type: joinType }]);
+          toast(`Öquvçi qöşildi · kodi: ${row.code}${gid ? " · guruhga biriktirildi" : ""}`);
         } else {
           await q(sb.from("students").update(v).eq("id", student.id));
           toast("Saqlandi");
@@ -1316,17 +1465,17 @@
       return gs.some((g) => g.status === "active") ? "studying" : "completed";
     };
     const stateCount = { studying: rows.filter((s) => studState(s) === "studying").length, completed: rows.filter((s) => studState(s) === "completed").length, none: rows.filter((s) => studState(s) === "none").length };
-    actions(`<button class="btn btn--ghost" id="csvS">⬇ Excel (CSV)</button><button class="btn btn--primary" id="addS">+ Yangi o'quvchi</button>`);
+    actions(`<button class="btn btn--ghost" id="csvS">⬇ Excel (CSV)</button><button class="btn btn--primary" id="addS">+ Yangi öquvçi</button>`);
     $("#view").innerHTML = `<div class="card">
       <div class="toolbar"><input class="input" id="sq" placeholder="🔍 Ism, kod yoki telefon" />
-        <select class="input" id="sg"><option value="">Barcha guruhlar</option><option value="-">Guruhsizlar</option>${groups.map((x) => `<option value="${x.id}">${esc(x.name)}${x.status === "finished" ? " (yakunlangan)" : ""}</option>`).join("")}</select>
-        <select class="input" id="st"><option value="">Barcha holatlar (${rows.length})</option><option value="studying">Hozir o'qiyotgan (${stateCount.studying})</option><option value="completed">Kursni yakunlagan (${stateCount.completed})</option><option value="none">Guruhsiz (${stateCount.none})</option></select>
+        <select class="input" id="sg"><option value="">Barça guruhlar</option><option value="-">Guruhsizlar</option>${groups.map((x) => `<option value="${x.id}">${esc(x.name)}${x.status === "finished" ? " (yakunlangan)" : ""}</option>`).join("")}</select>
+        <select class="input" id="st"><option value="">Barça holatlar (${rows.length})</option><option value="studying">Hozir öqiyotgan (${stateCount.studying})</option><option value="completed">Kursni yakunlagan (${stateCount.completed})</option><option value="none">Guruhsiz (${stateCount.none})</option></select>
         <span class="count-badge" id="scount"></span></div>
-      <div class="table-wrap"><table><thead><tr><th>№</th><th>Kod</th><th>Ism / telefon</th><th>Ota-ona</th><th>Guruhlar</th><th>Qo'shilgan</th><th></th></tr></thead><tbody id="stb"></tbody></table></div></div>`;
+      <div class="table-wrap"><table><thead><tr><th>№</th><th>Kod</th><th>Ism / telefon</th><th>Ota-ona</th><th>Guruhlar</th><th>Qöşilgan</th><th></th></tr></thead><tbody id="stb"></tbody></table></div></div>`;
     const draw = () => {
       const qv = $("#sq").value.trim().toLowerCase(), gv = $("#sg").value, sv = $("#st").value;
       const list = rows.filter((s) => (!gv || (gv === "-" ? !gids(s).length : gids(s).includes(gv))) && (!sv || studState(s) === sv) && (!qv || `${s.full_name} ${s.code} ${s.phone || ""} ${s.parent_phone || ""}`.toLowerCase().includes(qv)));
-      $("#scount").textContent = `${list.length} / ${rows.length} ta o'quvchi`;
+      $("#scount").textContent = `${list.length} / ${rows.length} ta öquvçi`;
       $("#stb").innerHTML = list.length ? list.map((s, i) => `<tr>
         <td class="muted">${i + 1}</td>
         <td><b class="mono">${esc(s.code)}</b></td>
@@ -1334,20 +1483,20 @@
         <td>${s.parent_phone ? esc(s.parent_phone) : '<span class="muted">—</span>'}</td>
         <td>${gids(s).length ? gids(s).map((id) => gmap[id] ? `<a class="pill ${gmap[id].status === "active" ? "pill--done" : "pill--off"}" href="#group/${id}">${esc(gmap[id].name)}</a>` : "").join(" ") : '<span class="pill pill--contacted">Guruhsiz</span>'}</td>
         <td style="white-space:nowrap">${longDay(s.created_at, { day: "numeric", month: "short", year: "numeric" })}</td>
-        <td><div class="actions"><button class="icon-btn" data-edit="${s.id}" title="Tahrirlash">✏️</button><button class="icon-btn del" data-del="${s.id}" title="O'chirish">🗑</button></div></td></tr>`).join("")
-        : `<tr><td colspan="7"><div class="empty"><b>O'quvchilar yo'q</b>"+ Yangi o'quvchi" tugmasi yoki guruh sahifasi orqali qo'shing.</div></td></tr>`;
+        <td><div class="actions"><button class="icon-btn" data-edit="${s.id}" title="Tahrirlaş">✏️</button><button class="icon-btn del" data-del="${s.id}" title="Öçiriş">🗑</button></div></td></tr>`).join("")
+        : `<tr><td colspan="7"><div class="empty"><b>Öquvçilar yöq</b>"+ Yangi öquvçi" tugmasi yoki guruh sahifasi orqali qöşing.</div></td></tr>`;
     };
     draw();
     ["#sq", "#sg", "#st"].forEach((s) => $(s).addEventListener("input", draw));
     $("#addS").onclick = () => studentModal({ onSaved: viewStudents });
-    $("#csvS").onclick = () => downloadCSV("oquvchilar.csv", [["Kod", "Ism familiya", "Telefon", "Ota-ona telefoni", "Tug'ilgan sana", "Guruhlar", "Izoh"], ...rows.map((s) => [s.code, s.full_name, s.phone, s.parent_phone, s.birth_date, gids(s).map((id) => (gmap[id] || {}).name).filter(Boolean).join(", "), s.note])]);
+    $("#csvS").onclick = () => downloadCSV("oquvchilar.csv", [["Kod", "Ism familiya", "Telefon", "Ota-ona telefoni", "Tuğilgan sana", "Guruhlar", "Izoh"], ...rows.map((s) => [s.code, s.full_name, s.phone, s.parent_phone, s.birth_date, gids(s).map((id) => (gmap[id] || {}).name).filter(Boolean).join(", "), s.note])]);
     $("#stb").onclick = async (e) => {
       const ed = e.target.closest("[data-edit]"), dl = e.target.closest("[data-del]");
       if (ed) studentModal({ student: rows.find((s) => s.id === ed.dataset.edit), onSaved: viewStudents });
       if (dl) {
         const s = rows.find((x) => x.id === dl.dataset.del);
-        if (!(await confirmDlg(`${s.full_name} (${s.code}) butunlay o'chiriladi: guruhlardagi a'zoligi va davomati ham o'chadi. Sertifikatlari saqlanib qoladi.`))) return;
-        await q(sb.from("students").delete().eq("id", s.id)); toast("O'chirildi"); viewStudents();
+        if (!(await confirmDlg(`${s.full_name} (${s.code}) butunlay öçiriladi: guruhlardagi a'zoligi va davomati ham öçadi. Sertifikatlari saqlanib qoladi.`))) return;
+        await q(sb.from("students").delete().eq("id", s.id)); toast("Öçirildi"); viewStudents();
       }
     };
   }
@@ -1372,18 +1521,18 @@
     const pending = certState(c) === "pending";
     openModal(`<h3>Sertifikat №${esc(c.number)}</h3>
       <div class="certmeta"><b>${esc(c.full_name)}</b><span>${esc(c.course)}</span><span>${longDay(c.issued_at, { day: "numeric", month: "long", year: "numeric" })}</span><span class="pill ${CSTATUS[certState(c)][1]}">${CSTATUS[certState(c)][0]}</span>${c.attendance_pct != null ? `<span>Davomat: ${c.attendance_pct}%</span>` : ""}</div>
-      ${pending ? `<div class="tplhint">Bu sertifikat hali tasdiqlanmagan: QR havola ishlamaydi va yuklab olib bo'lmaydi. Tasdiqlangan kun sertifikatdagi sana bo'ladi.</div>` : ""}
+      ${pending ? `<div class="tplhint">Bu sertifikat hali tasdiqlanmagan: QR havola işlamaydi va yuklab olib bölmaydi. Tasdiqlangan kun sertifikatdagi sana böladi.</div>` : ""}
       <div id="certPrev"></div>
-      ${pending ? "" : `<div class="certlink"><input class="input" readonly value="${esc(url)}" /><button class="btn btn--ghost btn--sm" id="cpy">Nusxalash</button><a class="btn btn--ghost btn--sm" href="${esc(url)}" target="_blank" rel="noopener">Ochish ↗</a></div>`}
+      ${pending ? "" : `<div class="certlink"><input class="input" readonly value="${esc(url)}" /><button class="btn btn--ghost btn--sm" id="cpy">Nusxalaş</button><a class="btn btn--ghost btn--sm" href="${esc(url)}" target="_blank" rel="noopener">Oçiş ↗</a></div>`}
       <div class="modal__foot">${pending
-        ? `<button class="btn btn--ghost" data-close>Yopish</button><button class="btn btn--primary" id="cApprove">✅ Tasdiqlash va faollashtirish</button>`
-        : `<button class="btn btn--ghost" id="dlPng">🖼 PNG</button><button class="btn btn--primary" id="dlPdf">⬇ PDF yuklab olish</button>`}</div>`, true);
+        ? `<button class="btn btn--ghost" data-close>Yopiş</button><button class="btn btn--primary" id="cApprove">✅ Tasdiqlaş va faollaştiriş</button>`
+        : `<button class="btn btn--ghost" id="dlPng">🖼 PNG</button><button class="btn btn--primary" id="dlPdf">⬇ PDF yuklab oliş</button>`}</div>`, true);
     await window.Cert.mount($("#certPrev"), c, tpl);
     if (pending) { $("#cApprove").onclick = () => { closeModal(); onApprove && onApprove(); }; return; }
-    $("#cpy").onclick = () => navigator.clipboard.writeText(url).then(() => toast("Havola nusxalandi"), () => toast("Nusxalab bo'lmadi", true));
+    $("#cpy").onclick = () => navigator.clipboard.writeText(url).then(() => toast("Havola nusxalandi"), () => toast("Nusxalab bölmadi", true));
     const dl = async (btn, type) => {
       const label = btn.textContent; btn.disabled = true; btn.textContent = "Tayyorlanmoqda..."; busy(true);
-      try { await window.Cert.download(c, tpl, type); } catch (e) { toast("Yuklab bo'lmadi: " + e.message, true); }
+      try { await window.Cert.download(c, tpl, type); } catch (e) { toast("Yuklab bölmadi: " + e.message, true); }
       busy(false); btn.disabled = false; btn.textContent = label;
     };
     $("#dlPdf").onclick = () => dl($("#dlPdf"), "pdf");
@@ -1395,17 +1544,17 @@
     tpl.logos.forEach((u, i) => (values["logo" + i] = u));
     Object.assign(values, { sname: tpl.signer.name, stitle: tpl.signer.title, simage: tpl.signer.image });
     formModal({
-      title: "Sertifikat shabloni",
+      title: "Sertifikat şabloni",
       values,
       fields: [
-        { type: "hint", label: "Logotiplar, imzo va muhr rasmlarini markazning asl fayllaridan yuklang. Imzo bilan muhrni bitta shaffof fonli PNG rasm qilib yuklash eng yaxshi natija beradi." },
+        { type: "hint", label: "Logotiplar, imzo va muhr rasmlarini markazning asl fayllaridan yuklang. Imzo bilan muhrni bitta şaffof fonli PNG rasm qilib yuklaş eng yaxşi natija beradi." },
         { group: [{ name: "heading", label: "Sarlavha", required: true }, { name: "done", label: "Kurs nomidan keyingi matn", required: true }] },
-        { type: "sub", label: "Logotiplar (chapdan o'ngga)" },
+        { type: "sub", label: "Logotiplar (çapdan öngga)" },
         { name: "logo0", label: "1-logotip", type: "image", folder: "cert" },
         { name: "logo1", label: "2-logotip", type: "image", folder: "cert" },
         { name: "logo2", label: "3-logotip", type: "image", folder: "cert" },
         { type: "sub", label: "Imzo va muhr" },
-        { group: [{ name: "sname", label: "Ism-familiya", placeholder: "Abduganiev Sherdil" }, { name: "stitle", label: "Lavozimi", placeholder: "Director of \"IT Park Farg'ona\" LLC" }] },
+        { group: [{ name: "sname", label: "Ism-familiya", placeholder: "Abduganiev Şerdil" }, { name: "stitle", label: "Lavozimi", placeholder: "Director of \"IT Park Farğona\" LLC" }] },
         { name: "simage", label: "Imzo va muhr rasmi", type: "image", folder: "cert" },
       ],
       onSave: async (v) => {
@@ -1415,25 +1564,24 @@
           signer: { name: v.sname || "", title: v.stitle || "", image: v.simage || "" },
         };
         await q(sb.from("settings").upsert({ key: "certificate", value, updated_at: new Date().toISOString() }));
-        toast("Shablon saqlandi"); viewCerts();
+        toast("Şablon saqlandi"); viewCerts();
       },
     });
   }
 
-  // Qo'lda sertifikat: ism va kurs tizimdan (o'quvchi + guruh / kurs) olinadi
   async function newCertModal(tpl) {
     const [studs, links] = await Promise.all([
       fetchAll(() => sb.from("students").select("id,code,full_name").order("full_name")),
       fetchAll(() => sb.from("group_students").select("group_id,student_id,groups(id,name,course_id)")),
     ]);
-    if (!studs.length) { toast("Avval O'quvchilar bo'limida o'quvchi qo'shing", true); return; }
+    if (!studs.length) { toast("Avval Öquvçilar bölimida öquvçi qöşing", true); return; }
     const groupsOf = (sid) => links.filter((l) => l.student_id === sid && l.groups).map((l) => l.groups);
     formModal({
       title: "Yangi sertifikat",
       values: { issued_at: today() },
       fields: [
-        { type: "hint", label: "Ism-familiya va kurs nomi tizimdagi ma'lumotdan olinadi. Ism xato bo'lsa, avval O'quvchilar bo'limida tuzating." },
-        { name: "student_id", label: "O'quvchi", type: "select", required: true, options: { "": "— o'quvchini tanlang —", ...Object.fromEntries(studs.map((x) => [x.id, `${x.full_name} · ${x.code}`])) } },
+        { type: "hint", label: "Ism-familiya va kurs nomi tizimdagi ma'lumotdan olinadi. Ism xato bölsa, avval Öquvçilar bölimida tuzating." },
+        { name: "student_id", label: "Öquvçi", type: "select", required: true, options: { "": "— öquvçini tanlang —", ...Object.fromEntries(studs.map((x) => [x.id, `${x.full_name} · ${x.code}`])) } },
         { group: [{ name: "group_id", label: "Guruh", type: "select", options: { "": "— guruhsiz —" } }, { name: "course_id", label: "Kurs", type: "select", options: courseOpts("— kursni tanlang —") }] },
         { name: "issued_at", label: "Berilgan sana", type: "date", required: true },
       ],
@@ -1480,17 +1628,16 @@
   async function viewCerts() {
     if (!state.courses.length) await loadCourses();
     const [rows, tpl] = await Promise.all([fetchAll(() => sb.from("certificates").select("*").order("created_at", { ascending: false })), loadTpl()]);
-    // guruh nomlari (crm.sql bo'lmasa — jim o'tkazib yuboriladi)
     const gr = await sb.from("groups").select("id,name");
     const gname = Object.fromEntries(((!gr.error && gr.data) || []).map((x) => [x.id, x.name]));
     const counts = { pending: 0, active: 0, revoked: 0 };
     rows.forEach((r) => counts[certState(r)]++);
     if (state.cFilter == null) state.cFilter = counts.pending ? "pending" : "";
     const f = state.cFilter;
-    actions(`<button class="btn btn--ghost" id="tplBtn">🎨 Shablon</button><button class="btn btn--primary" id="addCert">+ Yangi sertifikat</button>`);
+    actions(`<button class="btn btn--ghost" id="tplBtn">🎨 Şablon</button><button class="btn btn--primary" id="addCert">+ Yangi sertifikat</button>`);
     const missing = !tpl.logos.some(Boolean) || !tpl.signer.image;
-    $("#view").innerHTML = `${missing ? `<div class="tplhint">⚠️ Shablonga logotiplar va imzo/muhr rasmlari hali to'liq yuklanmagan — sertifikatlarda ular bo'sh chiqadi. "🎨 Shablon" tugmasi orqali markazning asl fayllarini yuklang.</div>` : ""}
-      ${counts.pending ? `<div class="tplhint">🎓 ${counts.pending} ta sertifikat tasdiqlashni kutmoqda. Ular guruh muddati tugaganda avtomatik yaratildi — tasdiqlanmaguncha QR orqali tekshirib bo'lmaydi va yuklab olinmaydi.</div>` : ""}
+    $("#view").innerHTML = `${missing ? `<div class="tplhint">⚠️ Şablonga logotiplar va imzo/muhr rasmlari hali töliq yuklanmagan — sertifikatlarda ular böş çiqadi. "🎨 Şablon" tugmasi orqali markazning asl fayllarini yuklang.</div>` : ""}
+      ${counts.pending ? `<div class="tplhint">🎓 ${counts.pending} ta sertifikat tasdiqlaşni kutmoqda. Ular guruh muddati tugaganda avtomatik yaratildi — tasdiqlanmagunça QR orqali tekşirib bölmaydi va yuklab olinmaydi.</div>` : ""}
       <div class="card">
         <div class="toolbar">
           <div class="seg" id="cSeg">${[["pending", "Kutilmoqda"], ["active", "Amalda"], ["revoked", "Bekor qilingan"], ["", "Hammasi"]].map(([k, t]) => `<button data-f="${k}" class="${k === f ? "is-active" : ""}">${t} · ${k ? counts[k] : rows.length}</button>`).join("")}</div>
@@ -1498,7 +1645,7 @@
           <button class="btn btn--primary btn--sm" id="approveAll" hidden></button>
           <span class="muted" id="ccount" style="margin-left:auto;font-size:13px;font-weight:700"></span>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>Raqam</th><th>F.I.Sh.</th><th>Kurs / guruh</th><th class="num">Davomat</th><th>Sana</th><th>Holat</th><th></th></tr></thead><tbody id="ctb"></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Raqam</th><th>F.I.Ş.</th><th>Kurs / guruh</th><th class="num">Davomat</th><th>Sana</th><th>Holat</th><th></th></tr></thead><tbody id="ctb"></tbody></table></div>
       </div>`;
     let list = [];
     const draw = () => {
@@ -1507,7 +1654,7 @@
       $("#ccount").textContent = `${list.length} ta`;
       const pend = list.filter((r) => certState(r) === "pending");
       $("#approveAll").hidden = !pend.length;
-      $("#approveAll").textContent = `✅ Ko'rsatilganlarni tasdiqlash (${pend.length})`;
+      $("#approveAll").textContent = `✅ Körsatilganlarni tasdiqlaş (${pend.length})`;
       $("#ctb").innerHTML = list.length ? list.map((r) => { const st = certState(r); return `<tr>
         <td><b class="mono">${esc(r.number)}</b></td>
         <td><b>${esc(r.full_name)}</b></td>
@@ -1516,27 +1663,26 @@
         <td style="white-space:nowrap">${longDay(r.issued_at, { day: "2-digit", month: "short", year: "numeric" })}</td>
         <td><span class="pill ${CSTATUS[st][1]}">${CSTATUS[st][0]}</span></td>
         <td><div class="actions">
-          ${st === "pending" ? `<button class="btn btn--primary btn--sm" data-approve="${r.id}">✅ Tasdiqlash</button>` : ""}
-          <button class="icon-btn" data-show="${r.id}" title="Ko'rish${st === "pending" ? "" : " va yuklab olish"}">👁</button>
-          ${st !== "pending" ? `<a class="icon-btn" href="${esc(window.Cert.verifyUrl(r.number))}" target="_blank" rel="noopener" title="Tekshirish sahifasini ochish">🔗</a>
-          <button class="icon-btn" data-revoke="${r.id}" title="${r.revoked ? "Qayta tiklash" : "Bekor qilish"}">${r.revoked ? "↩" : "⛔"}</button>` : ""}
-          <button class="icon-btn del" data-del="${r.id}" title="O'chirish">🗑</button>
+          ${st === "pending" ? `<button class="btn btn--primary btn--sm" data-approve="${r.id}">✅ Tasdiqlaş</button>` : ""}
+          <button class="icon-btn" data-show="${r.id}" title="Köriş${st === "pending" ? "" : " va yuklab oliş"}">👁</button>
+          ${st !== "pending" ? `<a class="icon-btn" href="${esc(window.Cert.verifyUrl(r.number))}" target="_blank" rel="noopener" title="Tekşiriş sahifasini oçiş">🔗</a>
+          <button class="icon-btn" data-revoke="${r.id}" title="${r.revoked ? "Qayta tiklaş" : "Bekor qiliş"}">${r.revoked ? "↩" : "⛔"}</button>` : ""}
+          <button class="icon-btn del" data-del="${r.id}" title="Öçiriş">🗑</button>
         </div></td></tr>`; }).join("")
-        : `<tr><td colspan="7"><div class="empty"><b>${f === "pending" ? "Tasdiqlash kutayotgan sertifikat yo'q" : "Sertifikatlar yo'q"}</b>${f === "pending" ? "Guruh muddati tugaganda sertifikatlar shu yerda paydo bo'ladi." : `"+ Yangi sertifikat" tugmasi orqali yarating.`}</div></td></tr>`;
+        : `<tr><td colspan="7"><div class="empty"><b>${f === "pending" ? "Tasdiqlaş kutayotgan sertifikat yöq" : "Sertifikatlar yöq"}</b>${f === "pending" ? "Guruh muddati tugaganda sertifikatlar şu yerda paydo böladi." : `"+ Yangi sertifikat" tugmasi orqali yarating.`}</div></td></tr>`;
     };
     draw();
     $("#cq").addEventListener("input", draw);
     $("#cSeg").onclick = (e) => { const b = e.target.closest("[data-f]"); if (b) { state.cFilter = b.dataset.f; viewCerts(); } };
-    // tasdiqlash: sertifikat faollashadi, berilgan sana — tasdiqlangan kun
     const approve = async (items) => {
       const ids = items.map((r) => r.id);
       await q(sb.rpc("approve_certificates", { p_ids: ids }));
-      toast(ids.length > 1 ? `${ids.length} ta sertifikat tasdiqlandi va faollashdi` : "Sertifikat tasdiqlandi va faollashdi");
+      toast(ids.length > 1 ? `${ids.length} ta sertifikat tasdiqlandi va faollaşdi` : "Sertifikat tasdiqlandi va faollaşdi");
       updateCertCount(); viewCerts();
     };
     $("#approveAll").onclick = async () => {
       const pend = list.filter((r) => certState(r) === "pending");
-      if (!(await confirmDlg(`${pend.length} ta sertifikat tasdiqlanadi va QR orqali tekshirish mumkin bo'ladi. Davom etasizmi?`, "Ha, tasdiqlash"))) return;
+      if (!(await confirmDlg(`${pend.length} ta sertifikat tasdiqlanadi va QR orqali tekşiriş mumkin böladi. Davom etasizmi?`, "Ha, tasdiqlaş"))) return;
       approve(pend);
     };
     $("#tplBtn").onclick = () => tplModal(tpl);
@@ -1548,13 +1694,13 @@
       if (rv) {
         const r = rows.find((x) => x.id === rv.dataset.revoke);
         await q(sb.from("certificates").update({ revoked: !r.revoked }).eq("id", r.id));
-        r.revoked = !r.revoked; viewCerts(); toast(r.revoked ? "Sertifikat bekor qilindi — tekshirish sahifasida shunday ko'rinadi" : "Sertifikat qayta tiklandi");
+        r.revoked = !r.revoked; viewCerts(); toast(r.revoked ? "Sertifikat bekor qilindi — tekşiriş sahifasida şunday körinadi" : "Sertifikat qayta tiklandi");
       }
       if (dl) {
         const r = rows.find((x) => x.id === dl.dataset.del);
-        if (!(await confirmDlg(`№${r.number} (${r.full_name}) sertifikati butunlay o'chiriladi va QR havolasi ishlamay qoladi. Faqat xato yaratilgan bo'lsa o'chiring, aks holda "Bekor qilish"dan foydalaning.`))) return;
+        if (!(await confirmDlg(`№${r.number} (${r.full_name}) sertifikati butunlay öçiriladi va QR havolasi işlamay qoladi. Faqat xato yaratilgan bölsa öçiring, aks holda "Bekor qiliş"dan foydalaning.`))) return;
         await q(sb.from("certificates").delete().eq("id", r.id));
-        updateCertCount(); viewCerts(); toast("O'chirildi");
+        updateCertCount(); viewCerts(); toast("Öçirildi");
       }
     };
   }
@@ -1563,25 +1709,25 @@
   const NKIND = { news: "Yangilik", announcement: "E'lon" };
   const newsFields = () => [
     { group: [{ name: "kind", label: "Turi", type: "select", options: NKIND, required: true }, { name: "published_at", label: "Sana", type: "date", required: true }] },
-    { name: "title", label: "Sarlavha", required: true, placeholder: "Masalan: Yangi guruhlarga qabul boshlandi" },
-    { name: "body", label: "Matn / tavsif", type: "textarea", rows: 5, required: true, placeholder: "Yangilik yoki e'lonning to'liq matni..." },
-    { name: "image", label: "Rasm (ixtiyoriy)", type: "image", folder: "news", help: "Tavsiya: 1200×800 px, 5 MB gacha" },
-    { name: "video_url", label: "Video (ixtiyoriy)", type: "video", folder: "news-videos", help: "MP4, WebM, MOV, OGG (50 MB gacha) yoki YouTube / Vimeo havolasi" },
-    { name: "active", label: "Saytda ko'rsatilsin", type: "check" },
+    { name: "title", label: "Sarlavha", required: true, placeholder: "Masalan: Yangi guruhlarga qabul boşlandi" },
+    { name: "body", label: "Matn / tavsif", type: "textarea", rows: 5, required: true, placeholder: "Yangilik yoki e'lonning töliq matni..." },
+    { name: "image", label: "Rasm (ixtiyoriy)", type: "image", folder: "news", help: "Tavsiya: 1200×800 px, 5 MB gaça" },
+    { name: "video_url", label: "Video (ixtiyoriy)", type: "video", folder: "news-videos", help: "MP4, WebM, MOV, OGG (50 MB gaça) yoki YouTube / Vimeo havolasi" },
+    { name: "active", label: "Saytda körsatilsin", type: "check" },
   ];
   async function viewNews() {
     let rows = [];
     try {
       rows = await q(sb.from("news").select("*").order("published_at", { ascending: false }).order("created_at", { ascending: false }));
     } catch (_) {
-      $("#view").innerHTML = `<div class="card empty"><b>Yangiliklar jadvali topilmadi</b>Supabase SQL Editor'da <code>supabase/news.sql</code> faylini ishga tushiring.</div>`;
+      $("#view").innerHTML = `<div class="card empty"><b>Yangiliklar jadvali topilmadi</b>Supabase SQL Editor'da <code>supabase/news.sql</code> faylini işga tuşiring.</div>`;
       return;
     }
     actions(`<button class="btn btn--primary" id="addNews">+ Yangi e'lon / yangilik</button>`);
     $("#view").innerHTML = `<div class="card">
       <div class="toolbar">
-        <input class="input" id="nq" placeholder="🔍 Sarlavha yoki matn bo'yicha qidirish" />
-        <select class="input" id="nk"><option value="">Barchasi</option><option value="news">Yangiliklar</option><option value="announcement">E'lonlar</option></select>
+        <input class="input" id="nq" placeholder="🔍 Sarlavha yoki matn böyiça qidiriş" />
+        <select class="input" id="nk"><option value="">Barçasi</option><option value="news">Yangiliklar</option><option value="announcement">E'lonlar</option></select>
         <span class="muted" id="ncount" style="margin-left:auto;font-size:13px;font-weight:700"></span>
       </div>
       <div id="nlist"></div>
@@ -1592,14 +1738,14 @@
       $("#ncount").textContent = `${list.length} ta`;
       $("#nlist").innerHTML = list.length ? `<div class="ents">${list.map((r) => `
         <div class="ent">
-          <div class="ent__img">${r.video_url ? "🎬" : "📰"}${r.image ? `<img src="${esc(imgUrl(r.image))}" alt="" />` : ""}<span class="pill ${r.active ? "pill--done" : "pill--off"}">${r.active ? "Saytda" : "Yashirin"}</span>${r.video_url ? `<span class="ent__vbadge">🎬 Video</span>` : ""}</div>
+          <div class="ent__img">${r.video_url ? "🎬" : "📰"}${r.image ? `<img src="${esc(imgUrl(r.image))}" alt="" />` : ""}<span class="pill ${r.active ? "pill--done" : "pill--off"}">${r.active ? "Saytda" : "Yaşirin"}</span>${r.video_url ? `<span class="ent__vbadge">🎬 Video</span>` : ""}</div>
           <div class="ent__body">
             <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:12px"><span class="pill ${r.kind === "announcement" ? "pill--contacted" : "pill--new"}">${esc(NKIND[r.kind] || r.kind)}</span><span class="muted">${longDay(r.published_at, { day: "numeric", month: "short", year: "numeric" })}</span></div>
             <h4>${esc(r.title)}</h4>
             <p style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(r.body || "")}</p>
           </div>
-          <div class="ent__foot"><span class="muted" style="font-size:12px">${r.video_url ? "Video bor" : r.image ? "Rasmli" : "Matnli"}</span><div class="actions"><button class="icon-btn" data-copynews="${r.id}" title="Havolani nusxalash">🔗</button><button class="icon-btn" data-edit="${r.id}" title="Tahrirlash">✏️</button><button class="icon-btn del" data-del="${r.id}" title="O'chirish">🗑</button></div></div>
-        </div>`).join("")}</div>` : `<div class="empty"><b>Yangiliklar va e'lonlar yo'q</b>"+ Yangi e'lon / yangilik" tugmasi orqali qo'shing.</div>`;
+          <div class="ent__foot"><span class="muted" style="font-size:12px">${r.video_url ? "Video bor" : r.image ? "Rasmli" : "Matnli"}</span><div class="actions"><button class="icon-btn" data-copynews="${r.id}" title="Havolani nusxalaş">🔗</button><button class="icon-btn" data-edit="${r.id}" title="Tahrirlaş">✏️</button><button class="icon-btn del" data-del="${r.id}" title="Öçiriş">🗑</button></div></div>
+        </div>`).join("")}</div>` : `<div class="empty"><b>Yangiliklar va e'lonlar yöq</b>"+ Yangi e'lon / yangilik" tugmasi orqali qöşing.</div>`;
     };
     draw();
     ["#nq", "#nk"].forEach((s) => $(s).addEventListener("input", draw));
@@ -1609,7 +1755,7 @@
       values: { kind: "news", published_at: today(), active: true },
       onSave: async (v) => {
         await q(sb.from("news").insert({ ...v, body: v.body || "" }));
-        toast("Qo'shildi");
+        toast("Qöşildi");
         viewNews();
       },
     });
@@ -1625,7 +1771,7 @@
       if (ed) {
         const r = rows.find((x) => x.id === ed.dataset.edit);
         formModal({
-          title: "Tahrirlash",
+          title: "Tahrirlaş",
           fields: newsFields(),
           values: r,
           onSave: async (v) => {
@@ -1636,9 +1782,9 @@
         });
       }
       if (dl) {
-        if (!(await confirmDlg("Bu yangilik/e'lon butunlay o'chiriladi. Davom etasizmi?"))) return;
+        if (!(await confirmDlg("Bu yangilik/e'lon butunlay öçiriladi. Davom etasizmi?"))) return;
         await q(sb.from("news").delete().eq("id", dl.dataset.del));
-        toast("O'chirildi");
+        toast("Öçirildi");
         viewNews();
       }
     };
@@ -1652,24 +1798,24 @@
     while (stats.length < 4) stats.push({ value: 0, suffix: "", label: "" });
     $("#view").innerHTML = `<form id="setForm" novalidate>
       <div class="card"><div class="card__head"><h3>Aloqa ma'lumotlari</h3></div>
-        <div class="grid3">${fieldHtml({ name: "phone", label: "Telefon 1" }, site.phone)}${fieldHtml({ name: "phone2", label: "Telefon 2 (pastki qism va aloqada)" }, site.phone2 || "")}${fieldHtml({ name: "hours", label: "Ish vaqti" }, site.hours)}</div>
-        <div class="grid2">${fieldHtml({ name: "address", label: "Manzil" }, site.address)}${fieldHtml({ name: "mapUrl", label: "Joylashuv (Google / Yandex Maps havolasi)", placeholder: "https://maps.google.com/..." }, site.mapUrl || "")}</div>
+        <div class="grid3">${fieldHtml({ name: "phone", label: "Telefon 1" }, site.phone)}${fieldHtml({ name: "phone2", label: "Telefon 2 (pastki qism va aloqada)" }, site.phone2 || "")}${fieldHtml({ name: "hours", label: "İş vaqti" }, site.hours)}</div>
+        <div class="grid2">${fieldHtml({ name: "address", label: "Manzil" }, site.address)}${fieldHtml({ name: "mapUrl", label: "Joylaşuv (Google / Yandex Maps havolasi)", placeholder: "https://maps.google.com/..." }, site.mapUrl || "")}</div>
         <div class="grid3">${fieldHtml({ name: "googleForm", label: "Google Form havolasi" }, site.googleForm)}${fieldHtml({ name: "telegram", label: "Telegram havolasi" }, site.telegram)}${fieldHtml({ name: "instagram", label: "Instagram havolasi" }, site.instagram)}</div>
         <div class="grid2">${fieldHtml({ name: "youtube", label: "YouTube havolasi" }, site.youtube || "")}${fieldHtml({ name: "facebook", label: "Facebook havolasi" }, site.facebook || "")}</div>
       </div>
-      <div class="card"><div class="card__head"><h3>Bosh sahifadagi raqamlar</h3><span class="muted" style="font-size:13px">Saytdagi 4 ta statistika kartasi</span></div>
+      <div class="card"><div class="card__head"><h3>Boş sahifadagi raqamlar</h3><span class="muted" style="font-size:13px">Saytdagi 4 ta statistika kartasi</span></div>
         ${stats.slice(0, 4).map((s, i) => `<div class="grid3">${fieldHtml({ name: `sv${i}`, label: `${i + 1}. Raqam`, type: "number" }, s.value)}${fieldHtml({ name: `ss${i}`, label: "Belgi (+, %)" }, s.suffix)}${fieldHtml({ name: `sl${i}`, label: "Izoh" }, s.label)}</div>`).join("")}
       </div>
-      <div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn btn--primary" type="submit">Saqlash</button></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:18px"><button class="btn btn--primary" type="submit">Saqlaş</button></div>
     </form>
     <form id="passForm" class="card" style="margin-top:24px" novalidate autocomplete="off">
-      <div class="card__head"><h3>Xavfsizlik — Parolni o'zgartirish</h3><span class="muted" style="font-size:13px">Parol Supabase Auth orqali shifrlangan (bcrypt) holda saqlanadi</span></div>
+      <div class="card__head"><h3>Xavfsizlik — Parolni özgartiriş</h3><span class="muted" style="font-size:13px">Parol Supabase Auth orqali şifrlangan (bcrypt) holda saqlanadi</span></div>
       <div class="grid3">
         <label class="field"><span>Joriy parol</span><input type="password" name="current_password" required autocomplete="current-password" placeholder="••••••••" /></label>
         <label class="field"><span>Yangi parol</span><input type="password" name="new_password" required minlength="6" autocomplete="new-password" placeholder="Kamida 6 ta belgi" /></label>
-        <label class="field"><span>Yangi parolni tasdiqlash</span><input type="password" name="confirm_password" required minlength="6" autocomplete="new-password" placeholder="Yangi parolni qayta kiriting" /></label>
+        <label class="field"><span>Yangi parolni tasdiqlaş</span><input type="password" name="confirm_password" required minlength="6" autocomplete="new-password" placeholder="Yangi parolni qayta kiriting" /></label>
       </div>
-      <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn--primary" type="submit">Parolni yangilash</button></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn btn--primary" type="submit">Parolni yangilaş</button></div>
     </form>`;
     $("#setForm").addEventListener("submit", async (e) => {
       e.preventDefault(); const f = e.target.elements;
@@ -1686,20 +1832,20 @@
       const nw = el.new_password.value;
       const cf = el.confirm_password.value;
       if (!cur) { toast("Joriy parolni kiriting", true); return; }
-      if (nw.length < 6) { toast("Yangi parol kamida 6 ta belgidan iborat bo'lishi kerak", true); return; }
-      if (nw !== cf) { toast("Yangi parol va tasdiqlash mos kelmadi", true); return; }
-      if (nw === cur) { toast("Yangi parol joriy paroldan farq qilishi kerak", true); return; }
+      if (nw.length < 6) { toast("Yangi parol kamida 6 ta belgidan iborat bölişi kerak", true); return; }
+      if (nw !== cf) { toast("Yangi parol va tasdiqlaş mos kelmadi", true); return; }
+      if (nw === cur) { toast("Yangi parol joriy paroldan farq qilişi kerak", true); return; }
       const btn = $("button[type=submit]", f);
       btn.disabled = true; busy(true);
       try {
         const { data: { user }, error: uErr } = await sb.auth.getUser();
-        if (uErr || !user || !user.email) throw uErr || new Error("Foydalanuvchi aniqlanmadi");
+        if (uErr || !user || !user.email) throw uErr || new Error("Foydalanuvçi aniqlanmadi");
         const { error: vErr } = await sb.auth.signInWithPassword({ email: user.email, password: cur });
-        if (vErr) { toast("Joriy parol noto'g'ri", true); return; }
+        if (vErr) { toast("Joriy parol notöğri", true); return; }
         const { error: upErr } = await sb.auth.updateUser({ password: nw });
         if (upErr) throw upErr;
         f.reset();
-        toast("Parol muvaffaqiyatli o'zgartirildi");
+        toast("Parol muvaffaqiyatli özgartirildi");
       } catch (err) {
         toast(errText(err), true);
       } finally {
@@ -1708,12 +1854,13 @@
     });
   }
 
-  /* ================= TO'LOVLAR, QARZDORLAR VA MOLIYAVIY HISOBOT ================= */
+  /* ================= TÖLOVLAR, QARZDORLAR VA MOLIYAVIY HISOBOT ================= */
   const PSTATUS = {
-    paid: ["To'liq to'ladi (berdi)", "pill--paid"],
-    unpaid: ["To'lamadi (bermadi)", "pill--unpaid"],
+    paid: ["Töliq töladi (berdi)", "pill--paid"],
+    unpaid: ["Tölamadi (bermadi)", "pill--unpaid"],
     debtor: ["Qarzdor", "pill--debtor"],
-    no_debt: ["Qarzi yo'q", "pill--nodebt"],
+    no_debt: ["Qarzi yöq", "pill--nodebt"],
+    cancelled: ["Bekor qilingan", "pill--rejected"],
     unmarked: ["Belgilanmagan", "pill--unmarked"],
   };
 
@@ -1723,9 +1870,11 @@
     const stdFee = Number(group.fee || 0);
     const customFee = membership && membership.custom_fee != null ? Number(membership.custom_fee) : null;
     const expected = payment ? Number(payment.expected_amount || 0) : (hasDiscount ? (customFee ?? 0) : stdFee);
-    const paid = payment ? Number(payment.paid_amount || 0) : 0;
-    const status = payment ? payment.status : "unmarked";
-    const isSettled = status === "paid" || status === "no_debt";
+    const isCancelled = Boolean(payment && payment.cancelled);
+    const rawPaid = payment ? Number(payment.paid_amount || 0) : 0;
+    const paid = isCancelled ? 0 : rawPaid;
+    const status = isCancelled ? "cancelled" : (payment ? payment.status : "unmarked");
+    const isSettled = status === "paid" || status === "no_debt" || isCancelled;
     const debt = isSettled ? 0 : Number((payment && payment.debt_amount) || 0);
     const debtMonths = isSettled ? "" : String((payment && payment.debt_months) || "").trim();
     const hasDebt = !isSettled && (status === "debtor" || debt > 0 || Boolean(debtMonths));
@@ -1739,6 +1888,8 @@
       hasDiscount,
       expected,
       paid,
+      rawPaid,
+      cancelled: isCancelled,
       status,
       debt,
       debtMonths,
@@ -1751,16 +1902,16 @@
 
   function exportPaymentsXLSX(filename, items) {
     const headers = [
-      "O'quvchi", "Guruh", "Fan", "Belgilangan summa (so'm)", "Chegirma holati",
-      "To'langan summa (so'm)", "To'lov holati", "Qarz summasi (so'm)",
-      "Qarzdor oylar", "To'lov berilgan sana", "Bazaga kiritilgan sana",
+      "Öquvçi", "Guruh", "Fan", "Belgilangan summa (söm)", "Çegirma holati",
+      "Tölangan summa (söm)", "Tölov holati", "Qarz summasi (söm)",
+      "Qarzdor oylar", "Tölov berilgan sana", "Bazaga kiritilgan sana",
     ];
     const rows = items.map((it) => [
       `${it.student.full_name} (${it.student.code || ""})`,
       it.group ? it.group.name : "—",
       it.course && it.course.title ? it.course.title : "—",
       it.expected,
-      it.hasDiscount ? "Chegirmali" : "Oddiy (standart)",
+      it.hasDiscount ? "Çegirmali" : "Oddiy (standart)",
       it.payment ? it.paid : 0,
       (PSTATUS[it.status] && PSTATUS[it.status][0]) || it.status,
       it.debt,
@@ -1768,21 +1919,21 @@
       it.paidAt ? fmtDateDMY(it.paidAt) : "—",
       it.enteredAt ? fmtDateDMY(it.enteredAt) : "—",
     ]);
-    return downloadXLSX(filename, [{ name: "To'lovlar", rows: [headers, ...rows] }]);
+    return downloadXLSX(filename, [{ name: "Tölovlar", rows: [headers, ...rows] }]);
   }
 
   async function discountModal(student, group, onSaved) {
     const stdFee = Number(group.fee || 0);
     formModal({
-      title: `To'lov tarifi — ${student.full_name}`,
+      title: `Tölov tarifi — ${student.full_name}`,
       values: {
         has_discount: Boolean(student.has_discount),
         custom_fee: student.custom_fee != null ? student.custom_fee : stdFee,
       },
       fields: [
-        { type: "hint", label: `Guruh: ${group.name}. Standart guruh summasi: ${num(stdFee)} so'm. Chegirmali o'quvchi belgilansa, to'lov summasi admin tomonidan qo'lda kiritiladi.` },
-        { name: "has_discount", label: "Chegirmali o'quvchi", type: "check" },
-        { name: "custom_fee", label: "Chegirmali oylik summa (so'm)", type: "number", placeholder: "Masalan: 250000" },
+        { type: "hint", label: `Guruh: ${group.name}. Standart guruh summasi: ${num(stdFee)} söm. Çegirmali öquvçi belgilansa, tölov summasi admin tomonidan qölda kiritiladi.` },
+        { name: "has_discount", label: "Çegirmali öquvçi", type: "check" },
+        { name: "custom_fee", label: "Çegirmali oylik summa (söm)", type: "number", placeholder: "Masalan: 250000" },
       ],
       onOpen: (form) => {
         const E = form.elements;
@@ -1800,7 +1951,7 @@
           custom_fee: v.has_discount ? Number(v.custom_fee || 0) : null,
         };
         await q(sb.from("group_students").update(payload).eq("group_id", group.id).eq("student_id", student.id));
-        toast("To'lov tarifi saqlandi");
+        toast("Tölov tarifi saqlandi");
         onSaved && onSaved();
       },
     });
@@ -1817,7 +1968,7 @@
     return out;
   }
 
-  // Eski bitta fan bo'yicha to'lov oynasi (zaxira sifatida saqlanadi)
+  // Eski bitta fan böyiça tölov oynasi (zaxira sifatida saqlanadi)
   async function paymentModalSingleLegacy({ group, student, membership, month, existingPayment = null, onSaved } = {}) {
     const c = courseOf(group.course_id);
     const stdFee = Number(group.fee || 0);
@@ -1829,40 +1980,40 @@
     const initPaid = existingPayment ? Number(existingPayment.paid_amount || 0) : "";
     const initDebt = existingPayment ? Number(existingPayment.debt_amount || 0) : "";
     const initDebtMonths = existingPayment ? (existingPayment.debt_months || "") : "";
-    const initPaidAt = existingPayment ? (existingPayment.paid_at || "") : ""; // Qo'lda tanlanadi — avtomatik qo'yilmaydi!
+    const initPaidAt = existingPayment ? (existingPayment.paid_at || "") : "";
     const enteredAtText = existingPayment ? fmtDateDMY(existingPayment.entered_at) : `${fmtDateDMY(today())} (avtomatik yoziladi)`;
     const monthChips = recentMonthLabels(month, 6);
 
-    openModal(`<h3>To'lovni kiritish — ${esc(student.full_name)}</h3>
+    openModal(`<h3>Tölovni kiritiş — ${esc(student.full_name)}</h3>
       <div class="pay-box">
         <div><b>Guruh:</b> ${esc(group.name)} · <b>Fan:</b> ${esc(c.title || "—")} · <b>Oy:</b> ${esc(fmtMonth(month))}</div>
-        <div style="margin-top:4px;color:var(--muted);font-size:12.5px">Guruh standart summasi: <b>${num(stdFee)} so'm</b> · Bazaga kiritilgan sana: <b>${esc(enteredAtText)}</b></div>
+        <div style="margin-top:4px;color:var(--muted);font-size:12.5px">Guruh standart summasi: <b>${num(stdFee)} söm</b> · Bazaga kiritilgan sana: <b>${esc(enteredAtText)}</b></div>
       </div>
       <form id="payForm" novalidate>
-        <label class="field field--check"><input type="checkbox" name="has_discount" ${initDisc ? "checked" : ""} /> Chegirmali o'quvchi (to'lov summasini qo'lda kiritish)</label>
+        <label class="field field--check"><input type="checkbox" name="has_discount" ${initDisc ? "checked" : ""} /> Çegirmali öquvçi (tölov summasini qölda kiritiş)</label>
         <div class="grid2">
-          <label class="field"><span>Belgilangan aniq summa (so'm)</span><input type="number" name="expected_amount" min="0" value="${esc(initExpected)}" required /><small id="expHint"></small></label>
-          <label class="field"><span>To'lov holati</span><select name="status">
-            <option value="paid" ${initStatus === "paid" ? "selected" : ""}>To'liq to'ladi (berdi)</option>
-            <option value="unpaid" ${initStatus === "unpaid" ? "selected" : ""}>To'lamadi (bermadi)</option>
+          <label class="field"><span>Belgilangan aniq summa (söm)</span><input type="number" name="expected_amount" min="0" value="${esc(initExpected)}" required /><small id="expHint"></small></label>
+          <label class="field"><span>Tölov holati</span><select name="status">
+            <option value="paid" ${initStatus === "paid" ? "selected" : ""}>Töliq töladi (berdi)</option>
+            <option value="unpaid" ${initStatus === "unpaid" ? "selected" : ""}>Tölamadi (bermadi)</option>
             <option value="debtor" ${initStatus === "debtor" ? "selected" : ""}>Qarzdor</option>
-            <option value="no_debt" ${initStatus === "no_debt" ? "selected" : ""}>Qarzi yo'q</option>
+            <option value="no_debt" ${initStatus === "no_debt" ? "selected" : ""}>Qarzi yöq</option>
           </select></label>
         </div>
         <div class="grid2">
-          <label class="field"><span>Qancha to'lagani (so'm)</span><input type="number" name="paid_amount" min="0" value="${esc(initPaid)}" placeholder="0" /></label>
-          <label class="field"><span>O'quvchi to'lov bergan sana (kun, oy, yil)</span><input type="date" name="paid_at" value="${esc(initPaidAt)}" /><small>Admin tomonidan qo'lda belgilanadi (avtomatik qo'yilmaydi)</small></label>
+          <label class="field"><span>Qança tölagani (söm)</span><input type="number" name="paid_amount" min="0" value="${esc(initPaid)}" placeholder="0" /></label>
+          <label class="field"><span>Öquvçi tölov bergan sana (kun, oy, yil)</span><input type="date" name="paid_at" value="${esc(initPaidAt)}" /><small>Admin tomonidan qölda belgilanadi (avtomatik qöyilmaydi)</small></label>
         </div>
         <div id="debtBox" class="pay-box" style="background:#fff9f9;border-color:#f5dada">
           <div class="grid2">
-            <label class="field" style="margin-bottom:6px"><span>Qarzdorlik summasi (so'm)</span><input type="number" name="debt_amount" min="0" value="${esc(initDebt)}" placeholder="Masalan: 150000" /></label>
-            <label class="field" style="margin-bottom:6px"><span>Qaysi oy(lar) uchun qarzdorlik</span><input type="text" name="debt_months" value="${esc(initDebtMonths)}" placeholder="Masalan: Dekabr 2026" /></label>
+            <label class="field" style="margin-bottom:6px"><span>Qarzdorlik summasi (söm)</span><input type="number" name="debt_amount" min="0" value="${esc(initDebt)}" placeholder="Masalan: 150000" /></label>
+            <label class="field" style="margin-bottom:6px"><span>Qaysi oy(lar) uçun qarzdorlik</span><input type="text" name="debt_months" value="${esc(initDebtMonths)}" placeholder="Masalan: Dekabr 2026" /></label>
           </div>
           <div class="month-chips" id="mChips">${monthChips.map((m) => `<button type="button" class="month-chip" data-mchip="${esc(m)}">${esc(m)}</button>`).join("")}</div>
-          <small style="display:block;color:var(--muted);font-size:12px;margin-top:8px">Eslatma: Sababli dars qoldirilganda to'langan summa belgilangan summadan kam bo'lishi mumkin — «To'liq to'ladi» yoki «Qarzi yo'q» belgilansa, qolgan farq avtomatik qarz bo'lib qolmaydi.</small>
+          <small style="display:block;color:var(--muted);font-size:12px;margin-top:8px">Eslatma: Sababli dars qoldirilganda tölangan summa belgilangan summadan kam bölishi mumkin — «Töliq töladi» yoki «Qarzi yöq» belgilansa, qolgan farq avtomatik qarz bölib qolmaydi.</small>
         </div>
         <label class="field"><span>Izoh (ixtiyoriy)</span><textarea name="note" rows="2" placeholder="Masalan: 2 ta sababli dars ayirildi">${esc(existingPayment ? (existingPayment.note || "") : "")}</textarea></label>
-        <div class="modal__foot"><button type="button" class="btn btn--ghost" data-close>Bekor qilish</button><button class="btn btn--primary" type="submit">Saqlash</button></div>
+        <div class="modal__foot"><button type="button" class="btn btn--ghost" data-close>Bekor qiliş</button><button class="btn btn--primary" type="submit">Saqlaş</button></div>
       </form>`);
 
     const form = $("#payForm"), E = form.elements;
@@ -1871,9 +2022,9 @@
       E.expected_amount.readOnly = !disc;
       if (!disc) {
         E.expected_amount.value = stdFee;
-        $("#expHint").textContent = "Oddiy o'quvchi — guruh standart summasi avtomatik qo'yildi";
+        $("#expHint").textContent = "Oddiy öquvçi — guruh standart summasi avtomatik qöyildi";
       } else {
-        $("#expHint").textContent = "Chegirmali o'quvchi — summani qo'lda kiriting";
+        $("#expHint").textContent = "Çegirmali öquvçi — summani qölda kiriting";
       }
     };
     const syncStatus = () => {
@@ -1921,7 +2072,7 @@
       const debtMonths = settled ? null : (E.debt_months.value.trim() || null);
 
       if ((status === "paid" || paid > 0) && !paidAt) {
-        toast("O'quvchi to'lov bergan sanani (kun, oy, yil) qo'lda belgilang", true);
+        toast("Öquvçi tölov bergan sanani (kun, oy, yil) qölda belgilang", true);
         E.paid_at.focus();
         return;
       }
@@ -1955,21 +2106,21 @@
           updated_at: new Date().toISOString(),
         };
         await q(sb.from("payments").upsert(payload, { onConflict: "group_id,student_id,month" }));
-        toast("To'lov ma'lumotlari saqlandi");
+        toast("Tölov ma'lumotlari saqlandi");
         closeModal();
         updateDebtorsCount();
         onSaved && onSaved();
       } catch (_) {
-        /* xato toastda ko'rsatildi */
+        /* xato toastda körsatildi */
       } finally {
         btn.disabled = false;
       }
     });
   }
 
-  /* ================= TO'LOV KVITANSIYASI (CHEK) ================= */
+  /* ================= TÖLOV KVITANSIYASI (ÇEK) ================= */
   const RECEIPT_DEFAULTS = {
-    centerName: "IT Park Marg'ilon",
+    centerName: "IT Park Marğilon",
     tagline: "Zamonaviy ta'lim markazi",
     heading: "TÖLOV KVITANSIYASI",
     logo: "",
@@ -1978,14 +2129,14 @@
     adminSignLabel: "Administrator imzosi",
     adminSignName: "",
     adminSignImage: "",
-    studentSignLabel: "O'quvchi (Ota-ona) imzosi",
+    studentSignLabel: "Öquvçi (Ota-ona) imzosi",
     studentSignName: "",
     studentSignImage: "",
     phone: "",
     telegram: "",
     instagram: "",
     address: "",
-    footer: "Ushbu kvitansiya to'lov faktini tasdiqlaydi. Ma'lumotlar tizimda saqlanadi.",
+    footer: "Uşbu kvitansiya tölov faktini tasdiqlaydi. Ma'lumotlar tizimda saqlanadi.",
     note: "",
   };
 
@@ -2013,15 +2164,15 @@
   }
 
   function receiptNumber(key, date) {
-    // O'quvchi + oy uchun barqaror chek raqami: fanlar qo'shilsa ham o'zgarmaydi.
+    // Öquvçi + oy uçun barqaror çek raqami: fanlar qöşilsa ham özgarmaydi.
     const year = String(date || today()).slice(0, 4) || String(new Date().getFullYear());
     let h = 0;
     for (const ch of String(key || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
     return `KV-${year}-${String(h % 1000000).padStart(6, "0")}`;
   }
 
-  // Eski yozuvlarda "berdi" belgilangan, ammo summa 0 qolgan bo'lishi mumkin.
-  // Bunday holatda chekda belgilangan summa to'langan deb ko'rsatiladi.
+  // Eski yozuvlarda "berdi" belgilangan, ammo summa 0 qolgan bölishi mumkin.
+  // Bunday holatda çekda belgilangan summa tölangan deb körsatiladi.
   const receiptPaid = (p, expected) => {
     const paid = Number((p && p.paid_amount) || 0);
     if (!paid && p && p.status === "paid" && Number(expected) > 0) return Number(expected);
@@ -2035,15 +2186,18 @@
       fetchAll(() => sb.from("group_students").select("*, groups(*)").eq("student_id", studentId)),
       fetchAll(() => sb.from("payments").select("*").eq("student_id", studentId).eq("month", month)),
     ]);
-    if (!stud) throw new Error("O'quvchi topilmadi");
-    const payBy = new Map((pays || []).map((p) => [p.group_id, p]));
+    if (!stud) throw new Error("Öquvçi topilmadi");
+    const activePays = (pays || []).filter((p) => !p.cancelled);
+    const payBy = new Map(activePays.map((p) => [p.group_id, p]));
     const subjects = [];
     const seen = new Set();
     for (const m of (mems || [])) {
       const g = m.groups;
       if (!g || seen.has(g.id)) continue;
-      seen.add(g.id);
       const p = payBy.get(g.id) || null;
+      const joinYM = attStartDate(m, g).slice(0, 7);
+      if (!p && activePays.length > 0 && joinYM > month) continue;
+      seen.add(g.id);
       const hasDisc = p ? Boolean(p.has_discount) : Boolean(m.has_discount);
       const customFee = m.custom_fee != null ? Number(m.custom_fee) : null;
       const expected = p ? Number(p.expected_amount || 0) : (hasDisc ? (customFee ?? 0) : Number(g.fee || 0));
@@ -2062,8 +2216,7 @@
         payment: p,
       });
     }
-    // Guruhdan chiqarilgan bo'lsa ham, o'sha oy uchun to'lov yozuvi bo'lsa chekda ko'rsatamiz
-    const missing = (pays || []).filter((p) => p.group_id && !seen.has(p.group_id));
+    const missing = activePays.filter((p) => p.group_id && !seen.has(p.group_id));
     if (missing.length) {
       const gs = await q(sb.from("groups").select("id,name,course_id,fee").in("id", missing.map((p) => p.group_id)));
       const gMap = Object.fromEntries((gs || []).map((g) => [g.id, g]));
@@ -2088,8 +2241,8 @@
       }
     }
     subjects.sort((a, b) => String(a.course).localeCompare(String(b.course)) || String(a.group).localeCompare(String(b.group)));
-    const paidPays = (pays || []).filter((p) => Number(p.paid_amount || 0) > 0 || p.status === "paid");
-    const primary = paidPays.slice().sort((a, b) => String(a.id || "").localeCompare(String(b.id || "")))[0] || (pays || [])[0] || null;
+    const paidPays = activePays.filter((p) => Number(p.paid_amount || 0) > 0 || p.status === "paid");
+    const primary = paidPays.slice().sort((a, b) => String(a.id || "").localeCompare(String(b.id || "")))[0] || activePays[0] || null;
     const date = (paidPays.map((p) => p.paid_at || p.entered_at).filter(Boolean).sort().pop())
       || (primary && (primary.paid_at || primary.entered_at)) || today();
     const method = (paidPays.find((p) => p.payment_method) || {}).payment_method || (primary && primary.payment_method) || "Naqd";
@@ -2114,20 +2267,21 @@
     busy(true);
     try {
       const [tpl, data] = await Promise.all([loadReceiptTpl(), receiptDataFor(studentId, month)]);
-      openModal(`<h3>To'lov kvitansiyasi — ${esc(data.student.full_name)}</h3>
-        <div class="tplhint">Kvitansiya bazadagi to'lov ma'lumotlari asosida avtomatik tayyorlandi. O'lchamni tanlang: to'liq A4 yoki yarmiga kichraytirilgan, sahifa markazida joylashgan nusxa.</div>
+      openModal(`<h3>Tölov kvitansiyasi — ${esc(data.student.full_name)}</h3>
+        <div class="tplhint">Kvitansiya bazadagi tölov ma'lumotlari asosida avtomatik tayyorlandi. Ölçamni tanlang: töliq A4 yoki yarmiga kiçraytirilgan, sahifa markazida joylaşgan nusxa.</div>
         <div class="rcptsize" id="rcptSize">
-          <button type="button" class="is-active" data-kind="full">📄 To'liq A4</button>
+          <button type="button" class="is-active" data-kind="full">📄 Töliq A4</button>
           <button type="button" data-kind="half">🔎 Yarim (markazda)</button>
           <button type="button" data-kind="duo">📑 2 nusxa (A4)</button>
         </div>
         <div id="rcptPrev"></div>
         <div class="modal__foot">
-          <button class="btn btn--ghost" data-close>Yopish</button>
-          <button class="btn btn--ghost" id="rcptTpl">🎨 Ko'rinishni sozlash</button>
-          <button class="btn btn--ghost" id="rcptPrint">🖨 Chop etish</button>
+          <button class="btn btn--ghost" data-close>Yopiş</button>
+          <button class="btn btn--ghost" id="rcptEditBtn">✏️ Tahrirlaş</button>
+          <button class="btn btn--ghost" id="rcptTpl">🎨 Körinişni sozlaş</button>
+          <button class="btn btn--ghost" id="rcptPrint">🖨 Çop etiş</button>
           <button class="btn btn--ghost" id="rcptPng">🖼 PNG</button>
-          <button class="btn btn--primary" id="rcptPdf">⬇ PDF yuklab olish</button>
+          <button class="btn btn--primary" id="rcptPdf">⬇ PDF yuklab oliş</button>
         </div>`, true);
       let kind = "full";
       const mountPrev = () => window.Receipt.mount($("#rcptPrev"), data, tpl, kind);
@@ -2138,22 +2292,26 @@
         kind = b.dataset.kind;
         $$("#rcptSize [data-kind]").forEach((x) => x.classList.toggle("is-active", x === b));
         try { await mountPrev(); }
-        catch (err) { toast("Ko'rsatib bo'lmadi: " + (err.message || err), true); }
+        catch (err) { toast("Körsatib bölmadi: " + (err.message || err), true); }
       };
       const dl = async (btn, type) => {
         const label = btn.textContent;
         btn.disabled = true; btn.textContent = "Tayyorlanmoqda..."; busy(true);
         try { await window.Receipt.download(data, tpl, type, kind); }
-        catch (e) { toast("Yuklab bo'lmadi: " + (e.message || e), true); }
+        catch (e) { toast("Yuklab bölmadi: " + (e.message || e), true); }
         busy(false); btn.disabled = false; btn.textContent = label;
       };
       $("#rcptPdf").onclick = () => dl($("#rcptPdf"), "pdf");
       $("#rcptPng").onclick = () => dl($("#rcptPng"), "png");
       $("#rcptPrint").onclick = async () => {
         try { await window.Receipt.print(data, tpl, kind); }
-        catch (e) { toast("Chop etib bo'lmadi: " + (e.message || e), true); }
+        catch (e) { toast("Çop etib bölmadi: " + (e.message || e), true); }
       };
       $("#rcptTpl").onclick = () => receiptSettingsModal(() => openReceipt(studentId, month));
+      $("#rcptEditBtn").onclick = () => editReceiptModal(studentId, month, () => {
+        if (location.hash.startsWith("#receipts")) viewReceipts();
+        else if (location.hash.startsWith("#payments")) viewPayments();
+      });
     } catch (err) {
       toast(errText(err), true);
     } finally { busy(false); }
@@ -2162,24 +2320,24 @@
   function receiptSettingsModal(onSaved) {
     loadReceiptTpl().then((tpl) => {
       formModal({
-        title: "To'lov kvitansiyasi ko'rinishi",
+        title: "Tölov kvitansiyasi körinişi",
         values: tpl,
         fields: [
-          { type: "hint", label: "Bu sozlamalar barcha kvitansiyalarga umumiy qo'llanadi. Markaz nomi, logotip, matnlar, imzolar, ranglar va kontakt ma'lumotlarini o'zgartirishingiz mumkin." },
-          { group: [{ name: "centerName", label: "Markaz / brend nomi", required: true }, { name: "tagline", label: "Qisqa shior / izoh" }] },
+          { type: "hint", label: "Bu sozlamalar barça kvitansiyalarga umumiy qöllanadi. Markaz nomi, logotip, matnlar, imzolar, ranglar va kontakt ma'lumotlarini özgartirişingiz mumkin." },
+          { group: [{ name: "centerName", label: "Markaz / brend nomi", required: true }, { name: "tagline", label: "Qisqa şior / izoh" }] },
           { name: "heading", label: "Kvitansiya sarlavhasi", required: true, placeholder: "TÖLOV KVITANSIYASI" },
-          { name: "logo", label: "Logotip (yuqori chap burchak)", type: "image", folder: "receipt", help: "Bo'sh qoldirilsa saytning asosiy logotipi ishlatiladi" },
-          { group: [{ name: "accent", label: "Asosiy yashil rang", type: "color" }, { name: "soft", label: "Yumshoq fon rangi", type: "color" }] },
+          { name: "logo", label: "Logotip (yuqori çap burçak)", type: "image", folder: "receipt", help: "Böş qoldirilsa saytning asosiy logotipi işlatiladi" },
+          { group: [{ name: "accent", label: "Asosiy yaşil rang", type: "color" }, { name: "soft", label: "Yumşoq fon rangi", type: "color" }] },
           { type: "sub", label: "Imzolar" },
           { group: [{ name: "adminSignLabel", label: "Administrator imzosi yozuvi" }, { name: "adminSignName", label: "Administrator ismi (ixtiyoriy)" }] },
           { name: "adminSignImage", label: "Administrator imzo rasmi (ixtiyoriy)", type: "image", folder: "receipt" },
-          { group: [{ name: "studentSignLabel", label: "O'quvchi (Ota-ona) imzosi yozuvi" }, { name: "studentSignName", label: "Qo'shimcha izoh (ixtiyoriy)" }] },
-          { name: "studentSignImage", label: "O'quvchi imzo rasmi (ixtiyoriy)", type: "image", folder: "receipt" },
+          { group: [{ name: "studentSignLabel", label: "Öquvçi (Ota-ona) imzosi yozuvi" }, { name: "studentSignName", label: "Qöşimça izoh (ixtiyoriy)" }] },
+          { name: "studentSignImage", label: "Öquvçi imzo rasmi (ixtiyoriy)", type: "image", folder: "receipt" },
           { type: "sub", label: "Kontakt va ijtimoiy tarmoqlar" },
           { group: [{ name: "phone", label: "Telefon raqam" }, { name: "telegram", label: "Telegram" }] },
           { group: [{ name: "instagram", label: "Instagram" }, { name: "address", label: "Manzil" }] },
-          { name: "footer", label: "Pastki qo'shimcha matn", type: "textarea", rows: 2 },
-          { name: "note", label: "Kvitansiyadagi qo'shimcha izoh (ixtiyoriy)", type: "textarea", rows: 2 },
+          { name: "footer", label: "Pastki qöşimça matn", type: "textarea", rows: 2 },
+          { name: "note", label: "Kvitansiyadagi qöşimça izoh (ixtiyoriy)", type: "textarea", rows: 2 },
         ],
         onSave: async (v) => {
           const value = {
@@ -2203,11 +2361,340 @@
             note: v.note || "",
           };
           await q(sb.from("settings").upsert({ key: "receipt", value, updated_at: new Date().toISOString() }));
-          toast("Kvitansiya ko'rinishi saqlandi");
+          toast("Kvitansiya körinişi saqlandi");
           onSaved && setTimeout(onSaved, 0);
         },
       });
     }).catch((err) => toast(errText(err), true));
+  }
+
+  async function toggleCancelReceipt(studentId, month, cancel, reason = null) {
+    const payload = {
+      cancelled: Boolean(cancel),
+      cancelled_at: cancel ? new Date().toISOString() : null,
+      cancel_reason: cancel ? (reason || null) : null,
+      updated_at: new Date().toISOString(),
+    };
+    const { error } = await sb.from("payments").update(payload).eq("student_id", studentId).eq("month", month);
+    if (error) {
+      if (/cancelled/i.test(error.message || "")) {
+        toast("Bazada 'cancelled' ustuni yöq — Supabase SQL Editor'da supabase/updates.sql faylini Run qiling (yoki 'Öçiriş' tugmasidan foydalaning).", true);
+      } else {
+        toast(errText(error), true);
+      }
+      throw error;
+    }
+    updateDebtorsCount();
+  }
+
+  async function deleteReceipt(studentId, month) {
+    await q(sb.from("payments").delete().eq("student_id", studentId).eq("month", month));
+    updateDebtorsCount();
+  }
+
+  async function editReceiptModal(studentId, month, onSaved) {
+    if (!state.courses.length) await loadCourses();
+    const [stud, mems, allStudentPays, allGroups] = await Promise.all([
+      q(sb.from("students").select("*").eq("id", studentId).maybeSingle()),
+      fetchAll(() => sb.from("group_students").select("*, groups(*)").eq("student_id", studentId)),
+      fetchAll(() => sb.from("payments").select("*").eq("student_id", studentId).order("month", { ascending: false })),
+      q(sb.from("groups").select("id,name,course_id,fee,status").order("start_date", { ascending: false })),
+    ]);
+    if (!stud) { toast("Öquvçi topilmadi", true); return; }
+    const gMap = Object.fromEntries((allGroups || []).map((g) => [g.id, g]));
+    const pays = (allStudentPays || []).filter((p) => p.month === month);
+    const otherMonths = [...new Set((allStudentPays || []).map((p) => p.month).filter((m) => m !== month))].sort().reverse();
+    const payByGroup = new Map(pays.map((p) => [p.group_id, p]));
+
+    const rows = [];
+    const usedGroupIds = new Set();
+    for (const p of pays) {
+      usedGroupIds.add(p.group_id);
+      const g = gMap[p.group_id] || { id: p.group_id, name: "Noma'lum guruh", course_id: null, fee: p.expected_amount };
+      const m = (mems || []).find((x) => x.group_id === p.group_id) || null;
+      const expected = Number(p.expected_amount || 0);
+      const paid = Number(p.paid_amount || 0);
+      const settled = p.status === "paid" || p.status === "no_debt";
+      rows.push({
+        paymentId: p.id,
+        group: g,
+        membership: m,
+        hasDisc: Boolean(p.has_discount),
+        expected,
+        paid,
+        status: p.status || "paid",
+        debt: settled ? 0 : Number(p.debt_amount || 0),
+        enteredAt: p.entered_at || today(),
+        checked: true,
+      });
+    }
+    for (const m of (mems || [])) {
+      const g = m.groups;
+      if (!g || usedGroupIds.has(g.id)) continue;
+      usedGroupIds.add(g.id);
+      const hasDisc = Boolean(m.has_discount);
+      const expected = hasDisc ? Number(m.custom_fee ?? 0) : Number(g.fee || 0);
+      rows.push({
+        paymentId: null,
+        group: g,
+        membership: m,
+        hasDisc,
+        expected,
+        paid: expected,
+        status: "paid",
+        debt: 0,
+        enteredAt: today(),
+        checked: false,
+      });
+    }
+
+    const groupOptsList = [];
+    const seenOpt = new Set();
+    for (const m of (mems || [])) {
+      if (m.groups && !seenOpt.has(m.groups.id)) { seenOpt.add(m.groups.id); groupOptsList.push(m.groups); }
+    }
+    for (const g of (allGroups || [])) {
+      if (!seenOpt.has(g.id)) { seenOpt.add(g.id); groupOptsList.push(g); }
+    }
+
+    const primary = pays.find((p) => !p.cancelled) || pays[0] || {};
+    const initPaidAt = pays.map((p) => p.paid_at).filter(Boolean).sort().pop() || "";
+    const initMethod = primary.payment_method || "Naqd";
+    const initDebtMonths = pays.map((p) => p.debt_months).filter(Boolean).join(", ");
+    const initNote = [...new Set(pays.map((p) => p.note).filter(Boolean))].join("; ");
+    const initCancelled = pays.length > 0 && pays.every((p) => Boolean(p.cancelled));
+    const initCancelReason = primary.cancel_reason || "";
+    const methodOpts = ["Naqd", "Plastik", "Pul ötkazmasi", "Boşqa"];
+    const dateMismatch = initPaidAt && /^\d{4}-\d{2}/.test(initPaidAt) && initPaidAt.slice(0, 7) !== month;
+
+    openModal(`<h3>Kvitansiyani tahrirlaş — ${esc(stud.full_name)}</h3>
+      <div class="pay-box">
+        <div><b>Öquvçi:</b> ${esc(stud.full_name)} <span class="mono muted">${esc(stud.code || "")}</span> · <b>Joriy oy:</b> ${esc(fmtMonth(month))}</div>
+        ${otherMonths.length ? `<div style="margin-top:4px;font-size:12px;color:var(--muted)">Uşbu öquvçining boşqa oylardagi yozuvlari (mustaqil saqlanadi): <b>${otherMonths.map(fmtMonth).map(esc).join(", ")}</b></div>` : ""}
+        ${dateMismatch ? `<div style="margin-top:6px;font-size:12.5px;color:#94690b;font-weight:700">⚠️ Diqqat: Tölov sanasi (${fmtDateDMY(initPaidAt)}) "${esc(fmtMonth(month))}" oyiga mos emas. Agar bu avvalgi oyning xato kiritilgan tölovi bölsa, pastdan oyni töğrilang!</div>` : ""}
+      </div>
+      <form id="rcEditForm" novalidate>
+        <div class="grid3">
+          <label class="field"><span>Qaysi oy uçun <b style="color:#b84343">*</b></span><input type="month" name="month" value="${esc(month)}" required /><small>Özgartirilsa, yozuv tanlangan oyga köçiriladi</small></label>
+          <label class="field"><span>Tölov berilgan sana</span><input type="date" name="paid_at" value="${esc(initPaidAt)}" /></label>
+          <label class="field"><span>Tölov şakli</span><select name="payment_method">${methodOpts.map((m) => `<option value="${esc(m)}" ${initMethod === m ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
+        </div>
+        <div class="table-wrap" style="max-height:38vh;overflow:auto;margin-bottom:12px">
+          <table class="paymulti"><thead><tr><th style="width:34px"></th><th>Fan / Guruh</th><th class="num">Belgilangan</th><th class="num">Tölangan</th><th>Holat</th><th class="num">Qarz</th></tr></thead>
+          <tbody>${rows.map((r, i) => `<tr data-rerow="${i}" class="${r.checked ? "" : "is-off"}">
+            <td><input type="checkbox" data-resel ${r.checked ? "checked" : ""} title="Kvitansiyaga kiritiş" /></td>
+            <td class="fan">
+              <select class="input input--mini" data-regroup style="margin-bottom:4px">${groupOptsList.map((g) => `<option value="${esc(g.id)}" ${g.id === r.group.id ? "selected" : ""}>${esc(courseName(g.course_id))} · ${esc(g.name)}</option>`).join("")}</select>
+              <label class="paymini"><input type="checkbox" data-redisc ${r.hasDisc ? "checked" : ""} /> Çegirmali</label>
+            </td>
+            <td><input type="number" class="input input--mini" data-reexp min="0" value="${esc(r.expected)}" /></td>
+            <td><input type="number" class="input input--mini" data-repaid min="0" value="${esc(r.paid)}" placeholder="0" /></td>
+            <td><select class="input input--mini" data-restatus>
+              <option value="paid" ${r.status === "paid" ? "selected" : ""}>Töliq töladi</option>
+              <option value="unpaid" ${r.status === "unpaid" ? "selected" : ""}>Tölamadi</option>
+              <option value="debtor" ${r.status === "debtor" ? "selected" : ""}>Qarzdor</option>
+              <option value="no_debt" ${r.status === "no_debt" ? "selected" : ""}>Qarzi yöq</option>
+            </select></td>
+            <td><input type="number" class="input input--mini" data-redebt min="0" value="${esc(r.debt)}" placeholder="0" /></td>
+          </tr>`).join("")}</tbody></table>
+        </div>
+        <div class="grid2">
+          <label class="field"><span>Qarzdor oylar (agar qarz bölsa)</span><input type="text" name="debt_months" value="${esc(initDebtMonths)}" placeholder="Masalan: Noyabr 2026" /></label>
+          <label class="field"><span>Izoh</span><input type="text" name="note" value="${esc(initNote)}" placeholder="Izoh..." /></label>
+        </div>
+        <div class="grid2">
+          <label class="field"><span>Kvitansiya holati</span><select name="cancelled">
+            <option value="0" ${!initCancelled ? "selected" : ""}>✅ Faol (amalda)</option>
+            <option value="1" ${initCancelled ? "selected" : ""}>⛔ Bekor qilingan (faolsizlantirilgan)</option>
+          </select></label>
+          <label class="field" id="rcCancelReasonWrap" ${initCancelled ? "" : "hidden"}><span>Bekor qiliş sababi (ixtiyoriy)</span><input type="text" name="cancel_reason" value="${esc(initCancelReason)}" placeholder="Masalan: Notöğri oy kiritilgan" /></label>
+        </div>
+        <div class="modal__foot" style="flex-wrap:wrap">
+          <button type="button" class="btn btn--danger-soft" id="rcEditDel" style="margin-right:auto">🗑 Kvitansiyani öçiriş</button>
+          <button type="button" class="btn btn--ghost" data-close>Bekor qiliş</button>
+          <button class="btn btn--primary" type="submit">Saqlaş</button>
+        </div>
+      </form>`, true);
+
+    const form = $("#rcEditForm"), E = form.elements;
+    const trs = $$("[data-rerow]", form);
+    const syncDebt = (tr) => {
+      const st = $("[data-restatus]", tr).value;
+      const exp = Math.max(0, Number($("[data-reexp]", tr).value || 0));
+      const paid = Math.max(0, Number($("[data-repaid]", tr).value || 0));
+      const debtEl = $("[data-redebt]", tr);
+      const settled = st === "paid" || st === "no_debt";
+      if (settled) { debtEl.value = 0; debtEl.disabled = true; }
+      else { debtEl.disabled = false; debtEl.value = Math.max(0, exp - paid); }
+    };
+    const syncRow = (tr) => {
+      const on = $("[data-resel]", tr).checked;
+      tr.classList.toggle("is-off", !on);
+      $$("input, select", tr).forEach((el) => { if (!el.matches("[data-resel]")) el.disabled = !on; });
+      if (on) syncDebt(tr);
+    };
+    trs.forEach((tr) => {
+      $("[data-resel]", tr).addEventListener("change", () => syncRow(tr));
+      $("[data-reexp]", tr).addEventListener("input", () => syncDebt(tr));
+      $("[data-repaid]", tr).addEventListener("input", () => syncDebt(tr));
+      $("[data-restatus]", tr).addEventListener("change", () => {
+        const st = $("[data-restatus]", tr).value;
+        const paidEl = $("[data-repaid]", tr);
+        if ((st === "paid" || st === "no_debt") && Number(paidEl.value || 0) <= 0) paidEl.value = $("[data-reexp]", tr).value || "";
+        syncDebt(tr);
+      });
+      syncRow(tr);
+    });
+    E.cancelled.addEventListener("change", () => { $("#rcCancelReasonWrap").hidden = E.cancelled.value !== "1"; });
+
+    $("#rcEditDel").onclick = async () => {
+      if (!(await confirmDlg(`${stud.full_name} ning ${fmtMonth(month)} oyidagi kvitansiyasi va tölov yozuvi butunlay öçiriladi. Boşqa oylar saqlanib qoladi.`))) return;
+      await deleteReceipt(studentId, month);
+      toast("Kvitansiya öçirildi");
+      closeModal();
+      onSaved && onSaved();
+    };
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const newMonth = E.month.value;
+      if (!/^\d{4}-\d{2}$/.test(newMonth)) { toast("Töğri oyni tanlang", true); E.month.focus(); return; }
+      const paidAt = E.paid_at.value || null;
+      const method = E.payment_method.value || "Naqd";
+      const debtMonths = E.debt_months.value.trim() || null;
+      const noteVal = E.note.value.trim() || null;
+      const isCanc = E.cancelled.value === "1";
+      const cancelReason = isCanc ? (E.cancel_reason.value.trim() || null) : null;
+
+      const selected = [];
+      const unselectedExistingIds = [];
+      const seenGroups = new Set();
+      for (const tr of trs) {
+        const row = rows[+tr.dataset.rerow];
+        const checked = $("[data-resel]", tr).checked;
+        if (!checked) {
+          if (row.paymentId) unselectedExistingIds.push(row.paymentId);
+          continue;
+        }
+        const gid = $("[data-regroup]", tr).value;
+        if (seenGroups.has(gid)) { toast("Bir xil guruh ikki marta tanlandi — ortiqçasini olib taşlang", true); return; }
+        seenGroups.add(gid);
+        const status = $("[data-restatus]", tr).value;
+        const expected = Math.max(0, Number($("[data-reexp]", tr).value || 0));
+        const paid = Math.max(0, Number($("[data-repaid]", tr).value || 0));
+        const settled = status === "paid" || status === "no_debt";
+        const debt = settled ? 0 : Math.max(0, Number($("[data-redebt]", tr).value || 0));
+        selected.push({ row, gid, status, expected, paid, debt, hasDisc: $("[data-redisc]", tr).checked });
+      }
+      if (!selected.length) { toast("Kamida bitta fan tanlanişi kerak (yoki 'Kvitansiyani öçiriş'dan foydalaning)", true); return; }
+      const anyPaid = selected.some((x) => x.paid > 0 || x.status === "paid" || x.status === "no_debt");
+      if (!isCanc && anyPaid && !paidAt) { toast("Tölov berilgan sanani kiriting", true); E.paid_at.focus(); return; }
+
+      if (newMonth !== month) {
+        const targetExisting = (allStudentPays || []).filter((p) => p.month === newMonth);
+        const conflict = selected.find((x) => targetExisting.some((tp) => tp.group_id === x.gid && tp.id !== x.row.paymentId));
+        if (conflict) {
+          const cg = gMap[conflict.gid];
+          toast(`${fmtMonth(newMonth)} oyida "${cg ? cg.name : "bu fan"}" uçun allaqaçon tölov yozuvi mavjud. Avval öşa oyni tahrirlang yoki öçiring.`, true);
+          return;
+        }
+      }
+
+      const btn = $("button[type=submit]", form);
+      btn.disabled = true; busy(true);
+      try {
+        if (unselectedExistingIds.length) {
+          await q(sb.from("payments").delete().in("id", unselectedExistingIds));
+        }
+        const nowIso = new Date().toISOString();
+        for (const x of selected) {
+          const payload = {
+            group_id: x.gid,
+            student_id: studentId,
+            month: newMonth,
+            expected_amount: x.expected,
+            has_discount: x.hasDisc,
+            paid_amount: x.paid,
+            status: x.status,
+            debt_amount: x.debt,
+            debt_months: (x.status === "paid" || x.status === "no_debt") ? null : debtMonths,
+            paid_at: paidAt,
+            entered_at: x.row.enteredAt || today(),
+            note: noteVal,
+            payment_method: method,
+            cancelled: isCanc,
+            cancelled_at: isCanc ? nowIso : null,
+            cancel_reason: cancelReason,
+            updated_at: nowIso,
+          };
+          let res;
+          if (x.row.paymentId) {
+            res = await sb.from("payments").update(payload).eq("id", x.row.paymentId);
+          } else {
+            res = await sb.from("payments").upsert(payload, { onConflict: "group_id,student_id,month" });
+          }
+          if (res.error && /cancelled|cancel_reason|cancelled_at/i.test(res.error.message || "")) {
+            if (isCanc) throw new Error("Bazada 'cancelled' ustuni yöq — avval supabase/updates.sql faylini Run qiling");
+            const { cancelled, cancelled_at, cancel_reason, ...rest } = payload;
+            res = x.row.paymentId
+              ? await sb.from("payments").update(rest).eq("id", x.row.paymentId)
+              : await sb.from("payments").upsert(rest, { onConflict: "group_id,student_id,month" });
+          }
+          if (res.error && /payment_method/i.test(res.error.message || "")) {
+            const { payment_method, cancelled, cancelled_at, cancel_reason, ...rest } = payload;
+            res = x.row.paymentId
+              ? await sb.from("payments").update(rest).eq("id", x.row.paymentId)
+              : await sb.from("payments").upsert(rest, { onConflict: "group_id,student_id,month" });
+          }
+          if (res.error) throw res.error;
+        }
+        toast(newMonth !== month ? `Kvitansiya ${fmtMonth(newMonth)} oyiga ötkazildi va saqlandi` : "Kvitansiya yangilandi");
+        updateDebtorsCount();
+        closeModal();
+        onSaved && onSaved();
+      } catch (err) {
+        toast(errText(err), true);
+      } finally {
+        busy(false); btn.disabled = false;
+      }
+    });
+  }
+
+  async function newReceiptPickerModal(onSaved) {
+    const [studs, mems] = await Promise.all([
+      fetchAll(() => sb.from("students").select("id,full_name,code,phone").order("full_name")),
+      fetchAll(() => sb.from("group_students").select("group_id,student_id,groups(*)")),
+    ]);
+    const gByStu = new Map();
+    for (const m of (mems || [])) {
+      if (!m.groups) continue;
+      if (!gByStu.has(m.student_id)) gByStu.set(m.student_id, []);
+      gByStu.get(m.student_id).push({ m, g: m.groups });
+    }
+    const elig = (studs || []).filter((s) => gByStu.has(s.id));
+    if (!elig.length) { toast("Avval öquvçini guruhga biriktiring", true); return; }
+    openModal(`<h3>Yangi kvitansiya / tölov yaratiş</h3>
+      <div class="toolbar"><input class="input" id="nrcQ" placeholder="🔍 Öquvçi ismi yoki kodi" style="max-width:none;flex:1" /><input type="month" class="input" id="nrcM" value="${esc(state.payMonth || currentMonth())}" style="width:auto" /></div>
+      <div class="picklist" id="nrcList"></div>
+      <div class="modal__foot"><button class="btn btn--ghost" data-close>Yopiş</button></div>`);
+    const draw = () => {
+      const qv = $("#nrcQ").value.trim().toLowerCase();
+      const list = elig.filter((s) => !qv || `${s.full_name} ${s.code} ${s.phone || ""}`.toLowerCase().includes(qv));
+      $("#nrcList").innerHTML = list.length ? list.slice(0, 200).map((s) => {
+        const gs = gByStu.get(s.id);
+        return `<button type="button" class="pick" data-nrcsid="${s.id}" style="text-align:left;width:100%;background:#fff"><b>${esc(s.full_name)}</b><span>${esc(s.code)} · ${gs.map((x) => esc(x.g.name)).join(", ")}</span></button>`;
+      }).join("") : `<div class="empty"><b>Topilmadi</b></div>`;
+    };
+    draw();
+    $("#nrcQ").addEventListener("input", draw);
+    $("#nrcList").onclick = (e) => {
+      const b = e.target.closest("[data-nrcsid]"); if (!b) return;
+      const stu = elig.find((s) => s.id === b.dataset.nrcsid);
+      const first = (gByStu.get(stu.id) || [])[0];
+      const mVal = $("#nrcM").value || currentMonth();
+      closeModal();
+      paymentModal({ group: first.g, student: stu, membership: first.m, month: mVal, onSaved });
+    };
   }
 
   async function viewReceipts() {
@@ -2223,84 +2710,135 @@
     for (const p of (payments || [])) {
       const expected = Number(p.expected_amount || 0);
       const paid = receiptPaid(p, expected);
-      if (!(paid > 0 || p.status === "paid" || p.status === "no_debt")) continue;
+      if (!(paid > 0 || p.status === "paid" || p.status === "no_debt" || p.cancelled)) continue;
       const key = `${p.student_id}|${p.month}`;
       let r = map.get(key);
       if (!r) {
-        r = { studentId: p.student_id, month: p.month, payments: [], totalPaid: 0, totalDebt: 0, courseIds: new Set() };
+        r = { studentId: p.student_id, month: p.month, payments: [], totalPaid: 0, totalDebt: 0, courseIds: new Set(), hasActive: false };
         map.set(key, r);
       }
-      const settled = p.status === "paid" || p.status === "no_debt";
       r.payments.push(p);
-      r.totalPaid += paid;
-      r.totalDebt += settled ? 0 : (Number(p.debt_amount || 0) > 0 ? Number(p.debt_amount || 0) : Math.max(0, Number(p.expected_amount || 0) - paid));
+      if (!p.cancelled) {
+        r.hasActive = true;
+        const settled = p.status === "paid" || p.status === "no_debt";
+        r.totalPaid += paid;
+        r.totalDebt += settled ? 0 : (Number(p.debt_amount || 0) > 0 ? Number(p.debt_amount || 0) : Math.max(0, expected - paid));
+      }
       const g = gMap[p.group_id];
       if (g && g.course_id) r.courseIds.add(g.course_id);
     }
     const rows = [...map.values()].map((r) => {
-      const sorted = r.payments.slice().sort((a, b) => String(a.id || "").localeCompare(String(b.id || "")));
+      const relevant = r.hasActive ? r.payments.filter((p) => !p.cancelled) : r.payments;
+      const sorted = relevant.slice().sort((a, b) => String(a.id || "").localeCompare(String(b.id || "")));
       const primary = sorted[0];
-      const paidPays = r.payments.filter((p) => Number(p.paid_amount || 0) > 0 || p.status === "paid");
+      const paidPays = relevant.filter((p) => Number(p.paid_amount || 0) > 0 || p.status === "paid");
       const date = (paidPays.map((p) => p.paid_at || p.entered_at).filter(Boolean).sort().pop()) || (primary && (primary.paid_at || primary.entered_at)) || today();
+      const rawPaidAt = (paidPays.map((p) => p.paid_at).filter(Boolean).sort().pop()) || (primary && primary.paid_at) || "";
+      const dateMismatch = Boolean(rawPaidAt && /^\d{4}-\d{2}/.test(rawPaidAt) && rawPaidAt.slice(0, 7) !== r.month);
       const method = (paidPays.find((p) => p.payment_method) || {}).payment_method || (primary && primary.payment_method) || "Naqd";
       return {
         ...r,
-        student: sMap[r.studentId] || { full_name: "O'quvchi", code: "" },
+        isCancelled: !r.hasActive,
+        student: sMap[r.studentId] || { full_name: "Öquvçi", code: "" },
         courses: [...r.courseIds].map(courseName).filter((x) => x && x !== "—").join(", "),
         number: receiptNumber(`${r.studentId}|${r.month}`, date),
         date,
+        rawPaidAt,
+        dateMismatch,
         method,
       };
     }).filter((r) => r.student).sort((a, b) => String(b.month).localeCompare(String(a.month)) || String(a.student.full_name).localeCompare(String(b.student.full_name)));
 
+    const activeRows = rows.filter((r) => !r.isCancelled);
+    const cancelledCount = rows.length - activeRows.length;
     const months = [...new Set(rows.map((r) => r.month))].sort().reverse();
-    const totalPaidAll = rows.reduce((a, r) => a + r.totalPaid, 0);
-    const totalDebtAll = rows.reduce((a, r) => a + r.totalDebt, 0);
-    actions(`<button class="btn btn--ghost" id="rcTpl">🎨 Kvitansiya ko'rinishi</button>`);
+    const totalPaidAll = activeRows.reduce((a, r) => a + r.totalPaid, 0);
+    const totalDebtAll = activeRows.reduce((a, r) => a + r.totalDebt, 0);
+    const rcStatusFilter = state.rcStatus || "active";
+    actions(`<button class="btn btn--ghost" id="rcTpl">🎨 Kvitansiya körinişi</button><button class="btn btn--primary" id="rcNew">+ Yangi kvitansiya / tölov</button>`);
 
     $("#view").innerHTML = `
       <div class="fin-kpis" style="grid-template-columns:repeat(3,1fr)">
-        <div class="kpi" style="--k:var(--em-soft)"><small>Jami kvitansiyalar</small><b>${rows.length} ta</b><em class="flat">Bitta o'quvchi · bitta oy uchun bitta nusxa</em></div>
-        <div class="kpi" style="--k:var(--em-soft)"><small>Kvitansiyalardagi to'langan summa</small><b style="color:var(--em-dark)">${num(totalPaidAll)} so'm</b><em class="flat">Barcha cheklar bo'yicha</em></div>
-        <div class="kpi" style="--k:var(--red-soft)"><small>Qolgan qarz summasi</small><b style="color:#b84343">${num(totalDebtAll)} so'm</b><em class="flat">Cheklarda ko'rsatilgan qarz</em></div>
+        <div class="kpi" style="--k:var(--em-soft)"><small>Faol kvitansiyalar</small><b>${activeRows.length} ta</b><em class="flat">${cancelledCount ? `${cancelledCount} ta bekor qilingan` : "Bitta öquvçi · bitta oy uçun bitta nusxa"}</em></div>
+        <div class="kpi" style="--k:var(--em-soft)"><small>Kvitansiyalardagi tölangan summa</small><b style="color:var(--em-dark)">${num(totalPaidAll)} söm</b><em class="flat">Faol çeklar böyiça</em></div>
+        <div class="kpi" style="--k:var(--red-soft)"><small>Qolgan qarz summasi</small><b style="color:#b84343">${num(totalDebtAll)} söm</b><em class="flat">Faol çeklarda körsatilgan qarz</em></div>
       </div>
       <div class="card">
         <div class="toolbar">
-          <input class="input" id="rcq" placeholder="🔍 O'quvchi, kod, fan yoki chek raqami" />
-          <select class="input" id="rcm"><option value="">Barcha oylar</option>${months.map((m) => `<option value="${esc(m)}">${esc(fmtMonth(m))}</option>`).join("")}</select>
+          <input class="input" id="rcq" placeholder="🔍 Öquvçi, kod, fan yoki çek raqami" />
+          <select class="input" id="rcm"><option value="">Barça oylar</option>${months.map((m) => `<option value="${esc(m)}">${esc(fmtMonth(m))}</option>`).join("")}</select>
+          <select class="input" id="rcst">
+            <option value="active" ${rcStatusFilter === "active" ? "selected" : ""}>Faol (${activeRows.length})</option>
+            <option value="cancelled" ${rcStatusFilter === "cancelled" ? "selected" : ""}>Bekor qilingan (${cancelledCount})</option>
+            <option value="all" ${rcStatusFilter === "all" ? "selected" : ""}>Barçasi (${rows.length})</option>
+          </select>
           <span class="muted" id="rcCount" style="margin-left:auto;font-size:13px;font-weight:700"></span>
         </div>
-        <p class="muted" style="font-size:12.5px;margin:-6px 0 12px">To'lov "berdi" deb belgilanganda kvitansiya avtomatik yaratiladi. Bu yerdan istalgan chekni qayta ochish, PDF/PNG yuklab olish yoki chop etish mumkin.</p>
-        <div class="table-wrap"><table><thead><tr><th>#</th><th>Kvitansiya №</th><th>O'quvchi</th><th>Oy</th><th>Fanlar</th><th class="num">To'langan</th><th class="num">Qarz</th><th>Sana</th><th>To'lov shakli</th><th></th></tr></thead><tbody id="rctb"></tbody></table></div>
+        <p class="muted" style="font-size:12.5px;margin:-6px 0 12px">Har bir oy alohida mustaqil saqlanadi. Istalgan kvitansiyani ✏️ tahrirlaş, ⛔ bekor qiliş/faollaştiriş yoki 🗑 öçiriş mumkin.</p>
+        <div class="table-wrap"><table><thead><tr><th>#</th><th>Kvitansiya №</th><th>Öquvçi</th><th>Oy</th><th>Fanlar</th><th class="num">Tölangan</th><th class="num">Qarz</th><th>Sana</th><th>Tölov şakli</th><th></th></tr></thead><tbody id="rctb"></tbody></table></div>
       </div>`;
 
     let shown = [];
     const draw = () => {
-      const qv = $("#rcq").value.trim().toLowerCase(), mv = $("#rcm").value;
-      shown = rows.filter((r) => (!mv || r.month === mv) && (!qv || `${r.number} ${r.student.full_name} ${r.student.code || ""} ${r.courses} ${fmtMonth(r.month)}`.toLowerCase().includes(qv)));
+      const qv = $("#rcq").value.trim().toLowerCase(), mv = $("#rcm").value, sv = $("#rcst").value;
+      state.rcStatus = sv;
+      shown = rows.filter((r) => (sv === "all" || (sv === "cancelled" ? r.isCancelled : !r.isCancelled)) && (!mv || r.month === mv) && (!qv || `${r.number} ${r.student.full_name} ${r.student.code || ""} ${r.courses} ${fmtMonth(r.month)}`.toLowerCase().includes(qv)));
       $("#rcCount").textContent = `${shown.length} ta kvitansiya`;
-      $("#rctb").innerHTML = shown.length ? shown.map((r, i) => `<tr>
+      $("#rctb").innerHTML = shown.length ? shown.map((r, i) => `<tr style="${r.isCancelled ? "opacity:.65" : ""}">
         <td class="muted">${i + 1}</td>
-        <td><b class="mono">${esc(r.number)}</b></td>
+        <td><b class="mono">${esc(r.number)}</b>${r.isCancelled ? `<span class="sub"><span class="pill pill--rejected" style="padding:2px 7px;font-size:11px">Bekor qilingan</span></span>` : ""}</td>
         <td><b>${esc(r.student.full_name)}</b><span class="sub mono">${esc(r.student.code || "")}</span></td>
-        <td><b>${esc(fmtMonth(r.month))}</b></td>
+        <td><b>${esc(fmtMonth(r.month))}</b>${r.dateMismatch ? `<span class="warn-tag" title="Tölov sanasi boşqa oyda — tekşiriş tavsiya etiladi">⚠ Sana ≠ Oy</span>` : ""}</td>
         <td>${esc(r.courses || "—")}</td>
-        <td class="num"><b style="color:var(--em-dark)">${num(r.totalPaid)} so'm</b></td>
-        <td class="num">${r.totalDebt > 0 ? `<b style="color:#b84343">${num(r.totalDebt)} so'm</b>` : '<span class="muted">—</span>'}</td>
+        <td class="num"><b style="color:${r.isCancelled ? "var(--muted);text-decoration:line-through" : "var(--em-dark)"}">${num(r.totalPaid)} söm</b></td>
+        <td class="num">${!r.isCancelled && r.totalDebt > 0 ? `<b style="color:#b84343">${num(r.totalDebt)} söm</b>` : '<span class="muted">—</span>'}</td>
         <td style="white-space:nowrap">${fmtDateDMY(r.date)}</td>
         <td>${esc(r.method)}</td>
-        <td><div class="actions"><button class="icon-btn" data-rcview="${i}" title="Ko'rish">👁</button><button class="icon-btn" data-rcpdf="${i}" title="PDF yuklab olish">📄</button><button class="icon-btn" data-rcprint="${i}" title="Chop etish">🖨</button></div></td>
-      </tr>`).join("") : `<tr><td colspan="10"><div class="empty"><b>Kvitansiyalar topilmadi</b>To'lov "berdi" deb belgilangach shu yerda avtomatik paydo bo'ladi.</div></td></tr>`;
+        <td><div class="actions">
+          ${r.isCancelled ? "" : `<button class="icon-btn" data-rcview="${i}" title="Köriş (A4)">👁</button>`}
+          <button class="icon-btn" data-rcedit="${i}" title="Tahrirlaş">✏️</button>
+          <button class="icon-btn" data-rctog="${i}" title="${r.isCancelled ? "Qayta faollaştiriş" : "Bekor qiliş / faolsizlantiriş"}">${r.isCancelled ? "↩" : "⛔"}</button>
+          <button class="icon-btn del" data-rcdel="${i}" title="Öçiriş">🗑</button>
+          ${r.isCancelled ? "" : `<button class="icon-btn" data-rcpdf="${i}" title="PDF yuklab oliş">📄</button><button class="icon-btn" data-rcprint="${i}" title="Çop etiş">🖨</button>`}
+        </div></td>
+      </tr>`).join("") : `<tr><td colspan="10"><div class="empty"><b>Kvitansiyalar topilmadi</b>Tanlangan filtr böyiça kvitansiya yöq.</div></td></tr>`;
     };
     draw();
     $("#rcTpl").onclick = () => receiptSettingsModal(() => viewReceipts());
-    ["#rcq", "#rcm"].forEach((s) => $(s).addEventListener("input", draw));
+    $("#rcNew").onclick = () => newReceiptPickerModal(() => viewReceipts());
+    ["#rcq", "#rcm", "#rcst"].forEach((s) => $(s).addEventListener("input", draw));
     $("#rcm").addEventListener("change", draw);
+    $("#rcst").addEventListener("change", draw);
 
     const runReceipt = async (idx, action) => {
       const r = shown[idx];
       if (!r) return;
       if (action === "view") return openReceipt(r.studentId, r.month);
+      if (action === "edit") return editReceiptModal(r.studentId, r.month, () => viewReceipts());
+      if (action === "toggle") {
+        const nextCancel = !r.isCancelled;
+        const ok = await confirmDlg(
+          nextCancel
+            ? `${r.student.full_name} ning ${fmtMonth(r.month)} oyidagi kvitansiyasi bekor qilinadi. Statistika, qarz hisobi va öquvçi şaxsiy kodida faol sifatida körinmaydi.`
+            : `${r.student.full_name} ning ${fmtMonth(r.month)} oyidagi kvitansiyasi qayta faollaştırılsinmi?`,
+          nextCancel ? "Ha, bekor qiliş" : "Ha, faollaştiriş"
+        );
+        if (!ok) return;
+        busy(true);
+        try {
+          await toggleCancelReceipt(r.studentId, r.month, nextCancel);
+          toast(nextCancel ? "Kvitansiya bekor qilindi" : "Kvitansiya qayta faollaştirildi");
+          viewReceipts();
+        } catch (_) {} finally { busy(false); }
+        return;
+      }
+      if (action === "delete") {
+        if (!(await confirmDlg(`${r.student.full_name} ning ${fmtMonth(r.month)} oyidagi kvitansiyasi va tölov yozuvi butunlay öçiriladi. Boşqa oylar saqlanib qoladi.`))) return;
+        await deleteReceipt(r.studentId, r.month);
+        toast("Kvitansiya öçirildi");
+        viewReceipts();
+        return;
+      }
       busy(true);
       try {
         const [tpl, data] = await Promise.all([loadReceiptTpl(), receiptDataFor(r.studentId, r.month)]);
@@ -2311,28 +2849,35 @@
       } finally { busy(false); }
     };
     $("#rctb").onclick = (e) => {
-      const v = e.target.closest("[data-rcview]"), p = e.target.closest("[data-rcpdf]"), pr = e.target.closest("[data-rcprint]");
+      const v = e.target.closest("[data-rcview]"), ed = e.target.closest("[data-rcedit]"),
+            tg = e.target.closest("[data-rctog]"), dl = e.target.closest("[data-rcdel]"),
+            p = e.target.closest("[data-rcpdf]"), pr = e.target.closest("[data-rcprint]");
       if (v) runReceipt(+v.dataset.rcview, "view");
+      if (ed) runReceipt(+ed.dataset.rcedit, "edit");
+      if (tg) runReceipt(+tg.dataset.rctog, "toggle");
+      if (dl) runReceipt(+dl.dataset.rcdel, "delete");
       if (p) runReceipt(+p.dataset.rcpdf, "pdf");
       if (pr) runReceipt(+pr.dataset.rcprint, "print");
     };
   }
 
-  /* ================= KO'P FANLI TO'LOV OYNASI ================= */
-  // Bitta o'quvchi bir nechta fanda o'qisa — barcha fanlari bitta oynada,
-  // har bir fan bo'yicha summa va holat alohida belgilanadi.
+  /* ================= KÖP FANLI TÖLOV OYNASI ================= */
+  // Bitta öquvçi bir neçta fanda öqisa — barça fanlari bitta oynada,
+  // har bir fan böyiça summa va holat alohida belgilanadi.
   async function paymentModal({ group, student, membership, month, existingPayment = null, onSaved } = {}) {
     if (!state.courses.length) await loadCourses();
-    let mems = [], pays = [];
+    let mems = [], pays = [], allStudentPays = [];
     try {
-      [mems, pays] = await Promise.all([
+      [mems, allStudentPays] = await Promise.all([
         fetchAll(() => sb.from("group_students").select("*, groups(*)").eq("student_id", student.id)),
-        fetchAll(() => sb.from("payments").select("*").eq("student_id", student.id).eq("month", month)),
+        fetchAll(() => sb.from("payments").select("month,cancelled").eq("student_id", student.id)),
       ]);
+      pays = await fetchAll(() => sb.from("payments").select("*").eq("student_id", student.id).eq("month", month));
     } catch (err) {
       toast(errText(err), true);
       return;
     }
+    const existingMonths = [...new Set((allStudentPays || []).filter((p) => !p.cancelled).map((p) => p.month))].sort().reverse();
     const payBy = new Map((pays || []).map((p) => [p.group_id, p]));
     const targetId = group && group.id;
     const rows = (mems || []).filter((m) => m.groups).map((m) => {
@@ -2342,12 +2887,10 @@
       const customFee = m.custom_fee != null ? Number(m.custom_fee) : null;
       const expected = p ? Number(p.expected_amount || 0) : (hasDisc ? (customFee ?? 0) : Number(g.fee || 0));
       const status = p ? p.status : "paid";
-      // Yangi to'lovda "berdi" tanlangan bo'lsa, summa avtomatik to'ldiriladi —
-      // admin faqat sanani tasdiqlaydi, kvitansiyada to'g'ri summa chiqadi.
       const paid = p ? Number(p.paid_amount || 0) : (status === "paid" ? expected : "");
       const settled = status === "paid" || status === "no_debt";
       const debt = settled ? 0 : (p ? Number(p.debt_amount || 0) : "");
-      return { group: g, membership: m, payment: p, hasDisc, expected, paid, status, debt, checked: g.id === targetId };
+      return { group: g, membership: m, payment: p, hasDisc, expected, paid, status, debt, checked: g.id === targetId || Boolean(p) };
     });
     if (targetId && !rows.some((r) => r.group.id === targetId)) {
       const p = payBy.get(targetId) || null;
@@ -2363,65 +2906,87 @@
         checked: true,
       });
     }
-    if (!rows.length) { toast("O'quvchi hech qaysi guruhga biriktirilmagan", true); return; }
+    if (!rows.length) { toast("Öquvçi heç qaysi guruhga biriktirilmagan", true); return; }
     rows.sort((a, b) => (a.group.id === targetId ? -1 : b.group.id === targetId ? 1 : 0) || String(courseName(a.group.course_id)).localeCompare(String(courseName(b.group.course_id))) || String(a.group.name).localeCompare(String(b.group.name)));
 
     const existing = (pays || []).find((p) => p.payment_method) || (pays || [])[0] || null;
+    const isCancelledMonth = (pays || []).length > 0 && (pays || []).every((p) => Boolean(p.cancelled));
     const initPaidAt = (pays || []).map((p) => p.paid_at).filter(Boolean).sort().pop() || "";
     const initDebtMonths = (pays || []).map((p) => p.debt_months).filter(Boolean).join(", ");
-    const initNote = (pays || []).map((p) => p.note).filter(Boolean).join("; ");
-    const methodOpts = ["Naqd", "Plastik", "Pul o'tkazmasi", "Boshqa"];
+    const initNote = [...new Set((pays || []).map((p) => p.note).filter(Boolean))].join("; ");
+    const methodOpts = ["Naqd", "Plastik", "Pul ötkazmasi", "Boşqa"];
 
-    openModal(`<h3>To'lov kiritish — ${esc(student.full_name)}</h3>
+    openModal(`<h3>Tölov kiritiş — ${esc(student.full_name)}</h3>
       <div class="pay-box">
-        <div><b>O'quvchi:</b> ${esc(student.full_name)} <span class="mono muted">${esc(student.code || "")}</span> · <b>To'lov oyi:</b> ${esc(fmtMonth(month))}${month < currentMonth() ? ` <span class="pill pill--rejected">Kechikkan oy</span>` : ""}</div>
-        <div style="margin-top:4px;color:var(--muted);font-size:12.5px">O'quvchi ${rows.length} ta fanda o'qiydi. Kerakli fanlarni belgilang — har bir fan uchun summa va holat alohida hisoblanadi.</div>
+        <div><b>Öquvçi:</b> ${esc(student.full_name)} <span class="mono muted">${esc(student.code || "")}</span> · <b>Tölov oyi:</b> ${esc(fmtMonth(month))}${month < currentMonth() ? ` <span class="pill pill--rejected">Keçikkan oy</span>` : ""}${isCancelledMonth ? ` <span class="pill pill--rejected">Bekor qilingan</span>` : ""}</div>
+        <div style="margin-top:4px;color:var(--muted);font-size:12.5px">Öquvçi ${rows.length} ta fanda öqiydi. Har bir oy alohida mustaqil saqlanadi.${existingMonths.length ? ` Mavjud faol oylar: <b>${existingMonths.map(fmtMonth).map(esc).join(", ")}</b>.` : ""}</div>
       </div>
       <form id="payForm" novalidate>
         <div class="paymonth">
-          <label class="field"><span>To'lov qaysi oy uchun? <b style="color:#b84343">*</b></span><input type="month" name="pay_month" value="${esc(month)}" required /><small>Kechikkan to'lov bo'lsa, o'tgan oyni tanlang — forma shu oy ma'lumotlari bilan yangilanadi.</small></label>
+          <label class="field"><span>Tölov qaysi oy uçun? <b style="color:#b84343">*</b></span><input type="month" name="pay_month" value="${esc(month)}" required /><small>Boşqa oyga tölov kiritiş uçun oyni tanlang — forma faqat öşa oy ma'lumotlari bilan yangilanadi (boşqa oylarga ta'sir qilmaydi).</small></label>
         </div>
         <div class="toolbar" style="margin-bottom:10px">
-          <label class="field--check" style="font-size:13px"><input type="checkbox" id="payAll" /> Barcha fanlarni tanlash</label>
+          <label class="field--check" style="font-size:13px"><input type="checkbox" id="payAll" /> Barça fanlarni tanlaş</label>
           <span class="muted" id="paySelCount" style="margin-left:auto;font-size:12.5px;font-weight:700"></span>
         </div>
-        <div class="table-wrap" style="max-height:44vh;overflow:auto">
-          <table class="paymulti"><thead><tr><th style="width:34px"><input type="checkbox" id="payAllHead" /></th><th>Fan / Guruh</th><th class="num">Belgilangan (so'm)</th><th class="num">To'langan (so'm)</th><th>Holat</th><th class="num">Qarz (so'm)</th></tr></thead>
+        <div class="table-wrap" style="max-height:40vh;overflow:auto">
+          <table class="paymulti"><thead><tr><th style="width:34px"><input type="checkbox" id="payAllHead" /></th><th>Fan / Guruh</th><th class="num">Belgilangan (söm)</th><th class="num">Tölangan (söm)</th><th>Holat</th><th class="num">Qarz (söm)</th></tr></thead>
           <tbody>${rows.map((r, i) => `<tr data-prow="${i}" class="${r.checked ? "" : "is-off"}">
             <td><input type="checkbox" data-psel ${r.checked ? "checked" : ""} /></td>
-            <td class="fan"><b>${esc(courseName(r.group.course_id))}</b><span>${esc(r.group.name)}</span><label class="paymini"><input type="checkbox" data-pdisc ${r.hasDisc ? "checked" : ""} /> Chegirmali</label></td>
+            <td class="fan"><b>${esc(courseName(r.group.course_id))}</b><span>${esc(r.group.name)}</span><label class="paymini"><input type="checkbox" data-pdisc ${r.hasDisc ? "checked" : ""} /> Çegirmali</label></td>
             <td><input type="number" class="input input--mini" data-pexp min="0" value="${esc(r.expected)}" /></td>
             <td><input type="number" class="input input--mini" data-ppaid min="0" value="${esc(r.paid)}" placeholder="0" /></td>
             <td><select class="input input--mini" data-pstatus>
-              <option value="paid" ${r.status === "paid" ? "selected" : ""}>To'liq to'ladi (berdi)</option>
-              <option value="unpaid" ${r.status === "unpaid" ? "selected" : ""}>To'lamadi (bermadi)</option>
+              <option value="paid" ${r.status === "paid" ? "selected" : ""}>Töliq töladi (berdi)</option>
+              <option value="unpaid" ${r.status === "unpaid" ? "selected" : ""}>Tölamadi (bermadi)</option>
               <option value="debtor" ${r.status === "debtor" ? "selected" : ""}>Qarzdor</option>
-              <option value="no_debt" ${r.status === "no_debt" ? "selected" : ""}>Qarzi yo'q</option>
+              <option value="no_debt" ${r.status === "no_debt" ? "selected" : ""}>Qarzi yöq</option>
             </select></td>
             <td><input type="number" class="input input--mini" data-pdebt min="0" value="${esc(r.debt)}" placeholder="0" /></td>
           </tr>`).join("")}</tbody></table>
         </div>
         <div class="grid2" style="margin-top:12px">
-          <label class="field"><span>O'quvchi to'lov bergan sana</span><input type="date" name="paid_at" value="${esc(initPaidAt)}" /><small>To'lov "berdi" bo'lsa, sana majburiy</small></label>
-          <label class="field"><span>To'lov shakli</span><select name="payment_method">${methodOpts.map((m) => `<option value="${esc(m)}" ${((existing && existing.payment_method) || "Naqd") === m ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
+          <label class="field"><span>Öquvçi tölov bergan sana</span><input type="date" name="paid_at" value="${esc(initPaidAt)}" /><small>Tölov "berdi" bölsa, sana majburiy</small></label>
+          <label class="field"><span>Tölov şakli</span><select name="payment_method">${methodOpts.map((m) => `<option value="${esc(m)}" ${((existing && existing.payment_method) || "Naqd") === m ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></label>
         </div>
         <div class="grid2">
-          <label class="field"><span>Qaysi oy(lar) uchun qarzdorlik</span><input type="text" name="debt_months" value="${esc(initDebtMonths)}" placeholder="Masalan: Dekabr 2026" /></label>
+          <label class="field"><span>Qaysi oy(lar) uçun qarzdorlik</span><input type="text" name="debt_months" value="${esc(initDebtMonths)}" placeholder="Masalan: Dekabr 2026" /></label>
           <label class="field"><span>Izoh (ixtiyoriy)</span><input type="text" name="note" value="${esc(initNote)}" placeholder="Masalan: 2 ta sababli dars ayirildi" /></label>
         </div>
-        <div class="modal__foot"><button type="button" class="btn btn--ghost" data-close>Bekor qilish</button><button class="btn btn--primary" type="submit">Saqlash</button></div>
+        <div class="modal__foot" style="flex-wrap:wrap">
+          ${(pays || []).length ? `<button type="button" class="btn btn--danger-soft" id="payDelMonth">🗑 Öçiriş</button><button type="button" class="btn btn--ghost" id="payTogCancel" style="margin-right:auto">${isCancelledMonth ? "↩ Faollaştiriş" : "⛔ Bekor qiliş"}</button>` : ""}
+          <button type="button" class="btn btn--ghost" data-close>Yopiş</button>
+          <button class="btn btn--primary" type="submit">Saqlaş</button>
+        </div>
       </form>`, true);
 
     const form = $("#payForm");
     const trs = $$("[data-prow]", form);
-    // Oy o'zgarsa, shu oyning mavjud to'lovlari qayta yuklanadi. Shu sabab
-    // kechikkan to'lovni o'tgan oyga ham to'g'ri kiritish mumkin.
     form.elements.pay_month.addEventListener("change", () => {
       const nm = form.elements.pay_month.value;
       if (!nm || nm === month) return;
       closeModal();
       paymentModal({ group, student, membership, month: nm, onSaved });
     });
+
+    if ($("#payDelMonth")) $("#payDelMonth").onclick = async () => {
+      if (!(await confirmDlg(`${student.full_name} ning ${fmtMonth(month)} oyidagi tölov va kvitansiyasi öçiriladi. Boşqa oylar saqlanib qoladi.`))) return;
+      await deleteReceipt(student.id, month);
+      toast(`${fmtMonth(month)} tölovi öçirildi`);
+      closeModal();
+      onSaved && onSaved();
+    };
+    if ($("#payTogCancel")) $("#payTogCancel").onclick = async () => {
+      const nextC = !isCancelledMonth;
+      if (!(await confirmDlg(nextC ? `${fmtMonth(month)} tölovi/kvitansiyasi bekor qilinsinmi?` : `${fmtMonth(month)} tölovi qayta faollaştirilsinmi?`, nextC ? "Ha, bekor qiliş" : "Ha, faollaştiriş"))) return;
+      busy(true);
+      try {
+        await toggleCancelReceipt(student.id, month, nextC);
+        toast(nextC ? "Bekor qilindi" : "Qayta faollaştirildi");
+        closeModal();
+        onSaved && onSaved();
+      } catch (_) {} finally { busy(false); }
+    };
 
     const syncDebt = (tr) => {
       const status = $("[data-pstatus]", tr).value;
@@ -2484,7 +3049,7 @@
       const selected = trs.filter((tr) => $("[data-psel]", tr).checked);
       if (!selected.length) { toast("Kamida bitta fanni tanlang", true); return; }
       const payMonth = E.pay_month.value || month;
-      if (!/^\d{4}-\d{2}$/.test(payMonth)) { toast("To'lov qaysi oy uchun ekanini tanlang", true); E.pay_month.focus(); return; }
+      if (!/^\d{4}-\d{2}$/.test(payMonth)) { toast("Tölov qaysi oy uçun ekanini tanlang", true); E.pay_month.focus(); return; }
       const paidAt = E.paid_at.value || null;
       const method = E.payment_method.value || "Naqd";
       const debtMonths = E.debt_months.value.trim() || null;
@@ -2499,9 +3064,9 @@
         return { tr, p, status, expected, paid, debt, hasDisc: $("[data-pdisc]", tr).checked };
       });
       const anyPaid = plans.some((x) => x.paid > 0 || x.status === "paid" || x.status === "no_debt");
-      if (anyPaid && !paidAt) { toast("O'quvchi to'lov bergan sanani belgilang", true); E.paid_at.focus(); return; }
+      if (anyPaid && !paidAt) { toast("Öquvçi tölov bergan sanani belgilang", true); E.paid_at.focus(); return; }
       const badDebt = plans.find((x) => x.status === "debtor" && x.debt <= 0 && !debtMonths);
-      if (badDebt) { toast("Qarzdor fan uchun qarz summasi yoki qarzdor oyni kiriting", true); $("[data-pdebt]", badDebt.tr).focus(); return; }
+      if (badDebt) { toast("Qarzdor fan uçun qarz summasi yoki qarzdor oyni kiriting", true); $("[data-pdebt]", badDebt.tr).focus(); return; }
 
       const btn = $("button[type=submit]", form);
       btn.disabled = true;
@@ -2526,16 +3091,23 @@
             entered_at: (x.p.payment && x.p.payment.entered_at) || today(),
             note: noteVal,
             payment_method: method,
+            cancelled: false,
+            cancelled_at: null,
+            cancel_reason: null,
             updated_at: new Date().toISOString(),
           };
           let res = await sb.from("payments").upsert(payload, { onConflict: "group_id,student_id,month" });
+          if (res.error && /cancelled|cancel_reason|cancelled_at/i.test(res.error.message || "")) {
+            const { cancelled, cancelled_at, cancel_reason, ...rest } = payload;
+            res = await sb.from("payments").upsert(rest, { onConflict: "group_id,student_id,month" });
+          }
           if (res.error && /payment_method/i.test(res.error.message || "")) {
-            const { payment_method, ...rest } = payload;
+            const { payment_method, cancelled, cancelled_at, cancel_reason, ...rest } = payload;
             res = await sb.from("payments").upsert(rest, { onConflict: "group_id,student_id,month" });
           }
           if (res.error) throw res.error;
         }
-        toast(`${plans.length} ta fan bo'yicha ${fmtMonth(payMonth)} to'lovi saqlandi`);
+        toast(`${plans.length} ta fan böyiça ${fmtMonth(payMonth)} tölovi saqlandi`);
         state.payMonth = payMonth;
         closeModal();
         updateDebtorsCount();
@@ -2552,38 +3124,39 @@
   async function debtorDetailModal(item, allStudentPayments, onEdit) {
     const history = (allStudentPayments || []).filter((p) => p.student_id === item.student.id && (!item.group || p.group_id === item.group.id))
       .sort((a, b) => String(b.month).localeCompare(String(a.month)));
-    openModal(`<h3>${esc(item.student.full_name)} — To'lov va qarzdorlik</h3>
+    openModal(`<h3>${esc(item.student.full_name)} — Tölov va qarzdorlik</h3>
       <div class="detail-grid">
-        <div class="detail-box"><small>O'quvchi kodi</small><b class="mono">${esc(item.student.code || "—")}</b></div>
+        <div class="detail-box"><small>Öquvçi kodi</small><b class="mono">${esc(item.student.code || "—")}</b></div>
         <div class="detail-box"><small>Telefon</small><b>${item.student.phone ? esc(item.student.phone) : "—"}</b></div>
         <div class="detail-box"><small>Guruh / Fan</small><b>${esc(item.group ? item.group.name : "—")} · ${esc(item.course && item.course.title ? item.course.title : "—")}</b></div>
-        <div class="detail-box"><small>Belgilangan summa</small><b>${num(item.expected)} so'm ${item.hasDiscount ? "(Chegirmali)" : "(Standart)"}</b></div>
-        <div class="detail-box ${item.hasDebt ? "is-danger" : "is-ok"}"><small>Qarzdorlik summasi</small><b>${item.hasDebt ? num(item.debt) + " so'm" : "Qarzi yo'q"}</b></div>
+        <div class="detail-box"><small>Belgilangan summa</small><b>${num(item.expected)} söm ${item.hasDiscount ? "(Çegirmali)" : "(Standart)"}</b></div>
+        <div class="detail-box ${item.hasDebt ? "is-danger" : "is-ok"}"><small>Qarzdorlik summasi</small><b>${item.hasDebt ? num(item.debt) + " söm" : "Qarzi yöq"}</b></div>
         <div class="detail-box ${item.hasDebt ? "is-danger" : ""}"><small>Qarzdor oylar</small><b>${esc(item.debtMonths || (item.status === "unmarked" ? fmtMonth(item.month) + " (belgilanmagan)" : "—"))}</b></div>
-        <div class="detail-box"><small>O'quvchi to'lov bergan sana</small><b>${item.paidAt ? fmtDateDMY(item.paidAt) : "—"}</b></div>
+        <div class="detail-box"><small>Öquvçi tölov bergan sana</small><b>${item.paidAt ? fmtDateDMY(item.paidAt) : "—"}</b></div>
         <div class="detail-box"><small>Bazaga kiritilgan sana</small><b>${item.enteredAt ? fmtDateDMY(item.enteredAt) : "—"}</b></div>
       </div>
       ${item.note ? `<div class="pay-box"><b>Izoh:</b> ${esc(item.note)}</div>` : ""}
-      <h4 style="margin:14px 0 10px;font-size:15px">Barcha oylar bo'yicha to'lovlar tarixi</h4>
+      <h4 style="margin:14px 0 10px;font-size:15px">Barça oylar böyiça tölovlar tarixi</h4>
       <div class="table-wrap" style="max-height:40vh;overflow-y:auto">
-        <table><thead><tr><th>Oy</th><th>Belgilangan</th><th>To'langan</th><th>Holat</th><th>Qarz</th><th>To'lov sanasi</th><th>Kiritilgan sana</th></tr></thead>
+        <table><thead><tr><th>Oy</th><th>Belgilangan</th><th>Tölangan</th><th>Holat</th><th>Qarz</th><th>Tölov sanasi</th><th>Kiritilgan sana</th></tr></thead>
         <tbody>${history.length ? history.map((h) => {
-          const settled = h.status === "paid" || h.status === "no_debt";
+          const stKey = h.cancelled ? "cancelled" : h.status;
+          const settled = h.cancelled || h.status === "paid" || h.status === "no_debt";
           const dVal = settled ? 0 : Number(h.debt_amount || 0);
-          return `<tr>
+          return `<tr style="${h.cancelled ? "opacity:.65" : ""}">
             <td><b>${esc(fmtMonth(h.month))}</b></td>
-            <td>${num(h.expected_amount)} so'm</td>
-            <td><b>${num(h.paid_amount)} so'm</b></td>
-            <td><span class="pill ${PSTATUS[h.status][1]}">${PSTATUS[h.status][0]}</span></td>
-            <td>${dVal > 0 ? `<b style="color:#b84343">${num(dVal)} so'm</b>${h.debt_months ? `<span class="sub">${esc(h.debt_months)}</span>` : ""}` : "—"}</td>
+            <td>${num(h.expected_amount)} söm</td>
+            <td><b>${h.cancelled ? "0" : num(h.paid_amount)} söm</b></td>
+            <td><span class="pill ${PSTATUS[stKey][1]}">${PSTATUS[stKey][0]}</span></td>
+            <td>${dVal > 0 ? `<b style="color:#b84343">${num(dVal)} söm</b>${h.debt_months ? `<span class="sub">${esc(h.debt_months)}</span>` : ""}` : "—"}</td>
             <td>${h.paid_at ? fmtDateDMY(h.paid_at) : "—"}</td>
             <td>${h.entered_at ? fmtDateDMY(h.entered_at) : "—"}</td>
           </tr>`;
-        }).join("") : `<tr><td colspan="7"><div class="empty" style="padding:20px">Hali to'lov yozuvlari kiritilmagan</div></td></tr>`}</tbody></table>
+        }).join("") : `<tr><td colspan="7"><div class="empty" style="padding:20px">Hali tölov yozuvlari kiritilmagan</div></td></tr>`}</tbody></table>
       </div>
       <div class="modal__foot">
-        <button class="btn btn--ghost" data-close>Yopish</button>
-        <button class="btn btn--primary" id="dmEdit">💳 To'lovni kiritish / tahrirlash</button>
+        <button class="btn btn--ghost" data-close>Yopiş</button>
+        <button class="btn btn--primary" id="dmEdit">💳 Tölovni kiritiş / tahrirlaş</button>
       </div>`, true);
     $("#dmEdit").onclick = () => { closeModal(); onEdit && onEdit(); };
   }
@@ -2598,7 +3171,7 @@
     return { groups, memberships, payments };
   }
 
-  /* ================= TO'LOVLAR MENYUSI ================= */
+  /* ================= TÖLOVLAR MENYUSI ================= */
   async function viewPayments() {
     const { groups, memberships, payments } = await loadPaymentDataset();
     const month = state.payMonth || currentMonth();
@@ -2612,20 +3185,21 @@
     actions(`<input type="month" class="input" id="pMonth" value="${esc(month)}" style="width:auto" /><button class="btn btn--ghost" id="pXlsx">⬇ Excel (.xlsx)</button>`);
     $("#view").innerHTML = `<div class="card">
       <div class="toolbar">
-        <input class="input" id="pq" placeholder="🔍 O'quvchi, kod yoki guruh" />
-        <select class="input" id="pg"><option value="">Barcha guruhlar</option>${groups.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select>
-        <select class="input" id="pc"><option value="">Barcha fanlar</option>${state.courses.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("")}</select>
+        <input class="input" id="pq" placeholder="🔍 Öquvçi, kod yoki guruh" />
+        <select class="input" id="pg"><option value="">Barça guruhlar</option>${groups.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select>
+        <select class="input" id="pc"><option value="">Barça fanlar</option>${state.courses.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("")}</select>
         <select class="input" id="ps">
-          <option value="">Barcha holatlar</option>
+          <option value="">Barça holatlar</option>
           <option value="unmarked">Belgilanmagan</option>
-          <option value="paid">To'liq to'ladi (berdi)</option>
-          <option value="unpaid">To'lamadi (bermadi)</option>
+          <option value="paid">Töliq töladi (berdi)</option>
+          <option value="unpaid">Tölamadi (bermadi)</option>
           <option value="debtor">Qarzdor</option>
-          <option value="no_debt">Qarzi yo'q</option>
+          <option value="no_debt">Qarzi yöq</option>
+          <option value="cancelled">Bekor qilingan</option>
         </select>
         <span class="muted" id="pCount" style="margin-left:auto;font-size:13px;font-weight:700"></span>
       </div>
-      <div class="table-wrap"><table><thead><tr><th>O'quvchi</th><th>Guruh / Fan</th><th>Belgilangan summa</th><th>To'langan</th><th>Holat</th><th>Qarz</th><th>To'lov sanasi</th><th>Kiritilgan sana</th><th></th></tr></thead><tbody id="ptb"></tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Öquvçi</th><th>Guruh / Fan</th><th>Belgilangan summa</th><th>Tölangan</th><th>Holat</th><th>Qarz</th><th>Tölov sanasi</th><th>Kiritilgan sana</th><th></th></tr></thead><tbody id="ptb"></tbody></table></div>
     </div>`;
 
     let shown = [];
@@ -2633,24 +3207,24 @@
       const qv = $("#pq").value.trim().toLowerCase(), gv = $("#pg").value, cv = $("#pc").value, sv = $("#ps").value;
       shown = allItems.filter((it) => (!gv || it.group.id === gv) && (!cv || it.group.course_id === cv) && (!sv || it.status === sv) && (!qv || `${it.student.full_name} ${it.student.code} ${it.group.name}`.toLowerCase().includes(qv)));
       $("#pCount").textContent = `${shown.length} ta`;
-      $("#ptb").innerHTML = shown.length ? shown.map((it, idx) => `<tr class="${it.hasDebt ? "debt-row" : ""}">
+      $("#ptb").innerHTML = shown.length ? shown.map((it, idx) => `<tr class="${it.hasDebt ? "debt-row" : ""}" style="${it.cancelled ? "opacity:.65" : ""}">
         <td><b>${esc(it.student.full_name)}</b><span class="sub mono">${esc(it.student.code || "")}</span></td>
         <td><a class="link" href="#group/${it.group.id}">${esc(it.group.name)}</a><span class="sub">${esc(it.course && it.course.title ? it.course.title : "—")}</span></td>
-        <td><b>${num(it.expected)} so'm</b><span class="sub">${it.hasDiscount ? '<span class="pill pill--discount" style="padding:2px 7px;font-size:11px">Chegirmali</span>' : "Oddiy (standart)"}</span></td>
-        <td><b>${it.payment ? num(it.paid) + " so'm" : "—"}</b></td>
+        <td><b>${num(it.expected)} söm</b><span class="sub">${it.hasDiscount ? '<span class="pill pill--discount" style="padding:2px 7px;font-size:11px">Çegirmali</span>' : "Oddiy (standart)"}</span></td>
+        <td><b>${it.payment ? (it.cancelled ? `<span class="muted" style="text-decoration:line-through">${num(it.rawPaid)} söm</span>` : num(it.paid) + " söm") : "—"}</b></td>
         <td><span class="pill ${PSTATUS[it.status][1]}">${PSTATUS[it.status][0]}</span></td>
-        <td>${it.hasDebt ? `<b style="color:#b84343">${num(it.debt)} so'm</b>${it.debtMonths ? `<span class="sub">${esc(it.debtMonths)}</span>` : ""}` : '<span class="muted">—</span>'}</td>
+        <td>${it.hasDebt ? `<b style="color:#b84343">${num(it.debt)} söm</b>${it.debtMonths ? `<span class="sub">${esc(it.debtMonths)}</span>` : ""}` : '<span class="muted">—</span>'}</td>
         <td style="white-space:nowrap">${it.paidAt ? fmtDateDMY(it.paidAt) : '<span class="muted">—</span>'}</td>
         <td style="white-space:nowrap">${it.enteredAt ? fmtDateDMY(it.enteredAt) : '<span class="muted">—</span>'}</td>
-        <td><div class="actions"><button class="icon-btn" data-pdet="${idx}" title="Batafsil">👁</button><button class="btn btn--primary btn--sm" data-pedit="${idx}">${it.payment ? "✏️" : "+ To'lov"}</button></div></td>
-      </tr>`).join("") : `<tr><td colspan="9"><div class="empty"><b>Yozuvlar topilmadi</b>Guruhlarga o'quvchi biriktirilgach to'lovlar shu yerda ko'rinadi.</div></td></tr>`;
+        <td><div class="actions"><button class="icon-btn" data-pdet="${idx}" title="Batafsil">👁</button><button class="btn btn--primary btn--sm" data-pedit="${idx}">${it.payment ? "✏️" : "+ Tölov"}</button>${it.payment ? `<button class="icon-btn del" data-pdel="${idx}" title="Tölov yozuvini öçiriş">🗑</button>` : ""}</div></td>
+      </tr>`).join("") : `<tr><td colspan="9"><div class="empty"><b>Yozuvlar topilmadi</b>Guruhlarga öquvçi biriktirilgaç tölovlar şu yerda körinadi.</div></td></tr>`;
     };
     draw();
     $("#pMonth").onchange = (e) => { if (e.target.value) { state.payMonth = e.target.value; viewPayments(); } };
     ["#pq", "#pg", "#pc", "#ps"].forEach((s) => $(s).addEventListener("input", draw));
     $("#pXlsx").onclick = () => exportPaymentsXLSX(`tolovlar-${month}.xlsx`, shown);
-    $("#ptb").onclick = (e) => {
-      const ed = e.target.closest("[data-pedit]"), dt = e.target.closest("[data-pdet]");
+    $("#ptb").onclick = async (e) => {
+      const ed = e.target.closest("[data-pedit]"), dt = e.target.closest("[data-pdet]"), dl = e.target.closest("[data-pdel]");
       if (ed) {
         const it = shown[+ed.dataset.pedit];
         if (it) paymentModal({ group: it.group, student: it.student, membership: it.membership, month, existingPayment: it.payment, onSaved: viewPayments });
@@ -2658,6 +3232,15 @@
       if (dt) {
         const it = shown[+dt.dataset.pdet];
         if (it) debtorDetailModal(it, payments, () => paymentModal({ group: it.group, student: it.student, membership: it.membership, month, existingPayment: it.payment, onSaved: viewPayments }));
+      }
+      if (dl) {
+        const it = shown[+dl.dataset.pdel];
+        if (!it || !it.payment) return;
+        if (!(await confirmDlg(`${it.student.full_name} ning "${it.group.name}" guruhi böyiça ${fmtMonth(month)} tölov yozuvi öçiriladi.`))) return;
+        await q(sb.from("payments").delete().eq("id", it.payment.id));
+        updateDebtorsCount();
+        toast("Tölov yozuvi öçirildi");
+        viewPayments();
       }
     };
   }
@@ -2670,10 +3253,10 @@
     const mMap = new Map(memberships.map((m) => [`${m.group_id}|${m.student_id}`, m]));
     const payByMonth = new Map(payments.filter((p) => p.month === month).map((p) => [`${p.group_id}|${p.student_id}`, p]));
 
-    // 1. Barcha oylar bo'yicha aniq qarzdorlar (doimo ko'rinib turadi)
     const activeDebtorItems = [];
     const debtorKeys = new Set();
     for (const p of payments) {
+      if (p.cancelled) continue;
       const settled = p.status === "paid" || p.status === "no_debt";
       const isDebtor = !settled && (p.status === "debtor" || Number(p.debt_amount || 0) > 0 || Boolean(String(p.debt_months || "").trim()));
       if (!isDebtor) continue;
@@ -2683,7 +3266,6 @@
       if (p.month === month) debtorKeys.add(`${p.group_id}|${p.student_id}`);
     }
 
-    // 2. Tanlangan oyda hali belgilanmagan yoki to'lamagan guruh o'quvchilari
     const currentMonthItems = [];
     for (const m of memberships) {
       const g = gMap[m.group_id];
@@ -2701,26 +3283,26 @@
     actions(`<input type="month" class="input" id="dMonth" value="${esc(month)}" style="width:auto" /><button class="btn btn--ghost" id="dXlsx">⬇ Excel (.xlsx)</button>`);
     $("#view").innerHTML = `
       <div class="fin-kpis" style="grid-template-columns:repeat(3,1fr)">
-        <div class="kpi" style="--k:var(--red-soft)"><small>Jami qarzdorlar (barcha oylar)</small><b style="color:#b84343">${activeDebtorItems.length} ta</b><em class="down">Jami qarz: ${num(totalDebtSum)} so'm</em></div>
-        <div class="kpi" style="--k:var(--amber-soft)"><small>${esc(fmtMonth(month))} — belgilanmaganlar</small><b>${unmarkedCount} ta</b><em class="flat">To'lov holati kutilmoqda</em></div>
-        <div class="kpi" style="--k:var(--sky-soft)"><small>${esc(fmtMonth(month))} — to'lamaganlar</small><b>${unpaidCount} ta</b><em class="flat">To'lamadi (bermadi)</em></div>
+        <div class="kpi" style="--k:var(--red-soft)"><small>Jami qarzdorlar (barça oylar)</small><b style="color:#b84343">${activeDebtorItems.length} ta</b><em class="down">Jami qarz: ${num(totalDebtSum)} söm</em></div>
+        <div class="kpi" style="--k:var(--amber-soft)"><small>${esc(fmtMonth(month))} — belgilanmaganlar</small><b>${unmarkedCount} ta</b><em class="flat">Tölov holati kutilmoqda</em></div>
+        <div class="kpi" style="--k:var(--sky-soft)"><small>${esc(fmtMonth(month))} — tölamaganlar</small><b>${unpaidCount} ta</b><em class="flat">Tölamadi (bermadi)</em></div>
       </div>
       <div class="card">
         <div class="toolbar">
-          <input class="input" id="dq" placeholder="🔍 O'quvchi, kod, guruh yoki oy" />
+          <input class="input" id="dq" placeholder="🔍 Öquvçi, kod, guruh yoki oy" />
           <select class="input" id="dm">
             <option value="need_action">Qarzdor va belgilanmaganlar</option>
             <option value="debtors">Faqat aniq qarzdorlar</option>
             <option value="unmarked">Belgilanmaganlar (${esc(fmtMonth(month))})</option>
-            <option value="unpaid">To'lamaganlar (${esc(fmtMonth(month))})</option>
-            <option value="all">Barcha guruh va o'quvchilar</option>
+            <option value="unpaid">Tölamaganlar (${esc(fmtMonth(month))})</option>
+            <option value="all">Barça guruh va öquvçilar</option>
           </select>
-          <select class="input" id="dg"><option value="">Barcha guruhlar</option>${groups.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select>
-          <select class="input" id="dc"><option value="">Barcha fanlar</option>${state.courses.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("")}</select>
+          <select class="input" id="dg"><option value="">Barça guruhlar</option>${groups.map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join("")}</select>
+          <select class="input" id="dc"><option value="">Barça fanlar</option>${state.courses.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`).join("")}</select>
           <span class="muted" id="dCount" style="margin-left:auto;font-size:13px;font-weight:700"></span>
         </div>
-        <p class="muted" style="font-size:12.5px;margin:-6px 0 12px">Batafsil ma'lumot (to'lov sanasi, bazaga kiritilgan sana va tarix) uchun qator ustiga bosing.</p>
-        <div class="table-wrap"><table><thead><tr><th>O'quvchi</th><th>Fan / Kurs · Guruh</th><th>Holat</th><th>Qarz summasi</th><th>Qarzdor oylar</th><th></th></tr></thead><tbody id="dtb"></tbody></table></div>
+        <p class="muted" style="font-size:12.5px;margin:-6px 0 12px">Batafsil ma'lumot (tölov sanasi, bazaga kiritilgan sana va tarix) uçun qator ustiga bosing.</p>
+        <div class="table-wrap"><table><thead><tr><th>Öquvçi</th><th>Fan / Kurs · Guruh</th><th>Holat</th><th>Qarz summasi</th><th>Qarzdor oylar</th><th></th></tr></thead><tbody id="dtb"></tbody></table></div>
       </div>`;
 
     let shown = [];
@@ -2739,10 +3321,10 @@
         <td><b>${esc(it.student.full_name)}</b><span class="sub mono">${esc(it.student.code || "")}</span></td>
         <td><b>${esc(it.course && it.course.title ? it.course.title : "—")}</b><span class="sub">${esc(it.group.name)}</span></td>
         <td><span class="pill ${PSTATUS[it.status][1]}">${PSTATUS[it.status][0]}</span></td>
-        <td>${it.hasDebt ? `<b style="color:#b84343">${num(it.debt)} so'm</b>` : '<span class="muted">—</span>'}</td>
+        <td>${it.hasDebt ? `<b style="color:#b84343">${num(it.debt)} söm</b>` : '<span class="muted">—</span>'}</td>
         <td>${it.debtMonths ? `<b>${esc(it.debtMonths)}</b>` : `<span class="muted">${esc(fmtMonth(it.month))}</span>`}</td>
-        <td><div class="actions"><button class="btn btn--primary btn--sm" data-dedit="${idx}">${it.payment ? "✏️ To'lov" : "+ Belgilash"}</button></div></td>
-      </tr>`).join("") : `<tr><td colspan="6"><div class="empty"><b>Ro'yxat bo'sh</b>Tanlangan filtr bo'yicha qarzdor yoki belgilanmagan o'quvchilar yo'q.</div></td></tr>`;
+        <td><div class="actions"><button class="btn btn--primary btn--sm" data-dedit="${idx}">${it.payment ? "✏️ Tölov" : "+ Belgilaş"}</button></div></td>
+      </tr>`).join("") : `<tr><td colspan="6"><div class="empty"><b>Röyxat böş</b>Tanlangan filtr böyiça qarzdor yoki belgilanmagan öquvçilar yöq.</div></td></tr>`;
     };
     draw();
     $("#dMonth").onchange = (e) => { if (e.target.value) { state.debtMonth = e.target.value; viewDebtors(); } };
@@ -2766,6 +3348,7 @@
   /* ================= MOLIYAVIY HISOBOT ================= */
   async function viewFinance() {
     const { groups, memberships, payments } = await loadPaymentDataset();
+    const activePayments = payments.filter((p) => !p.cancelled);
     const month = state.finMonth || currentMonth();
     const year = month.slice(0, 4);
     const janMonth = `${year}-01`;
@@ -2773,8 +3356,9 @@
     const sMap = Object.fromEntries(memberships.filter((m) => m.students).map((m) => [m.student_id, m.students]));
 
     const debtOf = (p) => (p.status === "paid" || p.status === "no_debt") ? 0 : Number(p.debt_amount || 0);
-    const monthRows = payments.filter((p) => p.month === month);
-    const ytdRows = payments.filter((p) => p.month >= janMonth && p.month <= month);
+    const monthRows = activePayments.filter((p) => p.month === month);
+    const cancelledMonthCount = payments.filter((p) => p.month === month && p.cancelled).length;
+    const ytdRows = activePayments.filter((p) => p.month >= janMonth && p.month <= month);
 
     const mIncome = monthRows.reduce((a, p) => a + Number(p.paid_amount || 0), 0);
     const mDebt = monthRows.reduce((a, p) => a + debtOf(p), 0);
@@ -2810,37 +3394,37 @@
     actions(`<input type="month" class="input" id="fMonth" value="${esc(month)}" style="width:auto" /><button class="btn btn--primary" id="fXlsx">⬇ Excel (.xlsx)</button>`);
     $("#view").innerHTML = `
       <div class="fin-kpis">
-        <div class="kpi" style="--k:var(--em-soft)"><small>${esc(fmtMonth(month))} — Jami tushum</small><b style="color:var(--em-dark)">${num(mIncome)} so'm</b><em class="flat">${monthRows.length} ta to'lov yozuvi</em></div>
-        <div class="kpi" style="--k:var(--red-soft)"><small>${esc(fmtMonth(month))} — Jami qarz</small><b style="color:#b84343">${num(mDebt)} so'm</b><em class="flat">Berilmagan (qarzdor) summa</em></div>
-        <div class="kpi" style="--k:var(--sky-soft)"><small>${esc(year)}-yil boshidan (${esc(fmtMonth(janMonth))} — ${esc(fmtMonth(month))}) jami tushum</small><b style="color:#1b6ca8">${num(yIncome)} so'm</b><em class="up">${ytdRows.length} ta jami yozuv</em></div>
-        <div class="kpi" style="--k:var(--amber-soft)"><small>${esc(year)}-yil boshidan shu oygacha jami qarz</small><b style="color:#9a5b0c">${num(yDebt)} so'm</b><em class="flat">Davr bo'yicha jami qarz</em></div>
+        <div class="kpi" style="--k:var(--em-soft)"><small>${esc(fmtMonth(month))} — Jami tuşum</small><b style="color:var(--em-dark)">${num(mIncome)} söm</b><em class="flat">${monthRows.length} ta faol yozuv${cancelledMonthCount ? ` (${cancelledMonthCount} bekor qilingan)` : ""}</em></div>
+        <div class="kpi" style="--k:var(--red-soft)"><small>${esc(fmtMonth(month))} — Jami qarz</small><b style="color:#b84343">${num(mDebt)} söm</b><em class="flat">Berilmagan (qarzdor) summa</em></div>
+        <div class="kpi" style="--k:var(--sky-soft)"><small>${esc(year)}-yil boşidan (${esc(fmtMonth(janMonth))} — ${esc(fmtMonth(month))}) jami tuşum</small><b style="color:#1b6ca8">${num(yIncome)} söm</b><em class="up">${ytdRows.length} ta faol yozuv</em></div>
+        <div class="kpi" style="--k:var(--amber-soft)"><small>${esc(year)}-yil boşidan şu oygaça jami qarz</small><b style="color:#9a5b0c">${num(yDebt)} söm</b><em class="flat">Davr böyiça jami qarz</em></div>
       </div>
       <div class="split">
         <div class="card">
           <div class="card__head"><h3>${esc(year)}-yil oylari kesimida (Yanvar — ${esc(fmtMonth(month))})</h3></div>
-          <div class="table-wrap"><table><thead><tr><th>Oy</th><th class="num">Jami tushum</th><th class="num">Jami qarz</th><th class="num">Yozuvlar</th></tr></thead>
+          <div class="table-wrap"><table><thead><tr><th>Oy</th><th class="num">Jami tuşum</th><th class="num">Jami qarz</th><th class="num">Yozuvlar</th></tr></thead>
           <tbody>${monthlySummary.map((m) => `<tr style="${m.ym === month ? "background:var(--em-soft)" : ""}">
             <td><b>${esc(m.label)}</b></td>
-            <td class="num"><b style="color:var(--em-dark)">${num(m.income)} so'm</b></td>
-            <td class="num">${m.debt ? `<b style="color:#b84343">${num(m.debt)} so'm</b>` : "0 so'm"}</td>
+            <td class="num"><b style="color:var(--em-dark)">${num(m.income)} söm</b></td>
+            <td class="num">${m.debt ? `<b style="color:#b84343">${num(m.debt)} söm</b>` : "0 söm"}</td>
             <td class="num">${m.count}</td>
           </tr>`).join("")}
           <tr style="border-top:2px solid var(--line);font-weight:800">
-            <td>JAMI (Yil boshidan)</td>
-            <td class="num" style="color:var(--em-dark)">${num(yIncome)} so'm</td>
-            <td class="num" style="color:#b84343">${num(yDebt)} so'm</td>
+            <td>JAMI (Yil boşidan)</td>
+            <td class="num" style="color:var(--em-dark)">${num(yIncome)} söm</td>
+            <td class="num" style="color:#b84343">${num(yDebt)} söm</td>
             <td class="num">${ytdRows.length}</td>
           </tr></tbody></table></div>
         </div>
         <div class="card">
           <div class="card__head"><h3>${esc(fmtMonth(month))} — Guruhlar kesimida</h3></div>
-          <div class="table-wrap"><table><thead><tr><th>Guruh / Fan</th><th class="num">Tushum</th><th class="num">Qarz</th><th class="num">Yozuvlar</th></tr></thead>
+          <div class="table-wrap"><table><thead><tr><th>Guruh / Fan</th><th class="num">Tuşum</th><th class="num">Qarz</th><th class="num">Yozuvlar</th></tr></thead>
           <tbody>${byGroup.size ? [...byGroup.values()].map((r) => `<tr>
             <td><b>${esc(r.name)}</b><span class="sub">${esc(r.course)}</span></td>
-            <td class="num"><b style="color:var(--em-dark)">${num(r.income)} so'm</b></td>
-            <td class="num">${r.debt ? `<b style="color:#b84343">${num(r.debt)} so'm</b>` : "0 so'm"}</td>
+            <td class="num"><b style="color:var(--em-dark)">${num(r.income)} söm</b></td>
+            <td class="num">${r.debt ? `<b style="color:#b84343">${num(r.debt)} söm</b>` : "0 söm"}</td>
             <td class="num">${r.count}</td>
-          </tr>`).join("") : `<tr><td colspan="4"><div class="empty">Bu oy uchun to'lovlar kiritilmagan</div></td></tr>`}</tbody></table></div>
+          </tr>`).join("") : `<tr><td colspan="4"><div class="empty">Bu oy uçun tölovlar kiritilmagan</div></td></tr>`}</tbody></table></div>
         </div>
       </div>`;
 
@@ -2849,25 +3433,25 @@
       const summarySheet = {
         name: "Umumiy hisobot",
         rows: [
-          ["Ko'rsatkich", "Summa (so'm)", "Izoh"],
-          [`${fmtMonth(month)} — Jami tushum`, mIncome, `${monthRows.length} ta yozuv`],
-          [`${fmtMonth(month)} — Jami qarz`, mDebt, "Tanlangan oy bo'yicha qarz"],
-          [`Yil boshidan (${fmtMonth(janMonth)} — ${fmtMonth(month)}) jami tushum`, yIncome, `${ytdRows.length} ta yozuv`],
-          [`Yil boshidan (${fmtMonth(janMonth)} — ${fmtMonth(month)}) jami qarz`, yDebt, "Davr bo'yicha jami qarz"],
+          ["Körsatkiç", "Summa (söm)", "Izoh"],
+          [`${fmtMonth(month)} — Jami tuşum`, mIncome, `${monthRows.length} ta yozuv`],
+          [`${fmtMonth(month)} — Jami qarz`, mDebt, "Tanlangan oy böyiça qarz"],
+          [`Yil boşidan (${fmtMonth(janMonth)} — ${fmtMonth(month)}) jami tuşum`, yIncome, `${ytdRows.length} ta yozuv`],
+          [`Yil boşidan (${fmtMonth(janMonth)} — ${fmtMonth(month)}) jami qarz`, yDebt, "Davr böyiça jami qarz"],
         ],
       };
       const monthsSheet = {
         name: "Oylar kesimida",
         rows: [
-          ["Oy", "Jami tushum (so'm)", "Jami qarz (so'm)", "Yozuvlar soni", "Qarzdorlar soni"],
+          ["Oy", "Jami tuşum (söm)", "Jami qarz (söm)", "Yozuvlar soni", "Qarzdorlar soni"],
           ...monthlySummary.map((m) => [m.label, m.income, m.debt, m.count, m.debtors]),
-          ["JAMI (Yil boshidan)", yIncome, yDebt, ytdRows.length, ""],
+          ["JAMI (Yil boşidan)", yIncome, yDebt, ytdRows.length, ""],
         ],
       };
       const detailSheet = {
-        name: "Tanlangan oy to'lovlari",
+        name: "Tanlangan oy tölovlari",
         rows: [
-          ["O'quvchi", "Guruh", "Fan", "Belgilangan summa", "Chegirma holati", "To'langan summa", "Holat", "Qarz summasi", "Qarzdor oylar", "To'lov berilgan sana", "Bazaga kiritilgan sana"],
+          ["Öquvçi", "Guruh", "Fan", "Belgilangan summa", "Çegirma holati", "Tölangan summa", "Holat", "Qarz summasi", "Qarzdor oylar", "Tölov berilgan sana", "Bazaga kiritilgan sana"],
           ...monthRows.map((p) => {
             const g = gMap[p.group_id];
             const st = sMap[p.student_id];
@@ -2876,7 +3460,7 @@
               g ? g.name : "—",
               g ? courseName(g.course_id) : "—",
               Number(p.expected_amount || 0),
-              p.has_discount ? "Chegirmali" : "Oddiy",
+              p.has_discount ? "Çegirmali" : "Oddiy",
               Number(p.paid_amount || 0),
               (PSTATUS[p.status] && PSTATUS[p.status][0]) || p.status,
               debtOf(p),
@@ -2958,31 +3542,31 @@
       : st === "blocked"
         ? `<span class="pill pill--rejected">Bloklangan</span>`
         : st === "deleted"
-          ? `<span class="pill pill--rejected">O'chirilgan</span>`
+          ? `<span class="pill pill--rejected">Öçirilgan</span>`
           : `<span class="pill pill--unmarked">Login yaratilmagan</span>`;
     const countBy = (st) => rows.filter((r) => rowState(r) === st).length;
     const noAccCount = countBy("none");
     actions(`
-      ${noAccCount ? `<button class="btn btn--ghost" id="seedAccs">🔄 Barchasiga login yaratish (${noAccCount})</button>` : ""}
+      ${noAccCount ? `<button class="btn btn--ghost" id="seedAccs">🔄 Barçasiga login yaratiş (${noAccCount})</button>` : ""}
       <button class="btn btn--ghost" id="addSubjectBtn">+ Yangi fan</button>
       <button class="btn btn--primary" id="addTeacherAcc">+ Yangi ustoz va login</button>
     `);
 
     $("#view").innerHTML = `
-      <div class="tplhint">👩‍🏫 Ustozlar uchun alohida kirish oynasi: <a class="link" href="../teacher/" target="_blank" rel="noopener"><b>../teacher/</b> ↗</a> — Har bir ustoz o'z login/paroli bilan kirib faqat o'z guruhidagi o'quvchilar davomatini belgilay oladi. Bitta ustoz bir nechta fanda o'qitsa ham ro'yxatda bir marta ko'rinadi.</div>
+      <div class="tplhint">👩‍🏫 Ustozlar uçun alohida kiriş oynasi: <a class="link" href="../teacher/" target="_blank" rel="noopener"><b>../teacher/</b> ↗</a> — Har bir ustoz öz login/paroli bilan kirib faqat öz guruhidagi öquvçilar davomatini belgilay oladi. Bitta ustoz bir neçta fanda öqitsa ham röyxatda bir marta körinadi.</div>
       <div class="card">
         <div class="toolbar">
           <input class="input" id="taq" placeholder="🔍 Ustoz ismi, login yoki fan" />
           <select class="input" id="tas">
-            <option value="">Barcha holatlar (${rows.length})</option>
+            <option value="">Barça holatlar (${rows.length})</option>
             <option value="active">Faol (${countBy("active")})</option>
             <option value="blocked">Bloklangan (${countBy("blocked")})</option>
             <option value="none">Login yaratilmagan (${countBy("none")})</option>
-            <option value="deleted">O'chirilgan (${countBy("deleted")})</option>
+            <option value="deleted">Öçirilgan (${countBy("deleted")})</option>
           </select>
           <span class="count-badge" id="taCount"></span>
         </div>
-        <div class="table-wrap"><table><thead><tr><th>Ustoz</th><th>Fan / Kurs</th><th>Guruhlar</th><th>Login(lar)</th><th>Kabinet holati</th><th>Oxirgi kirish</th><th></th></tr></thead><tbody id="tatb"></tbody></table></div>
+        <div class="table-wrap"><table><thead><tr><th>Ustoz</th><th>Fan / Kurs</th><th>Guruhlar</th><th>Login(lar)</th><th>Kabinet holati</th><th>Oxirgi kiriş</th><th></th></tr></thead><tbody id="tatb"></tbody></table></div>
       </div>`;
 
     let list = [];
@@ -3003,9 +3587,9 @@
             <b class="mono">${esc(a.login)}</b>
             <span class="pill ${a.active ? "pill--done" : "pill--rejected"}">${a.active ? "Faol" : "Bloklangan"}</span>
             <div class="actions">
-              <button class="icon-btn" data-taedit="${esc(a.id)}" title="Login / parolni tahrirlash">🔑</button>
-              <button class="icon-btn" data-tatog="${esc(a.id)}" data-act="${a.active ? "0" : "1"}" title="${a.active ? "Bloklash" : "Faollashtirish"}">${a.active ? "⛔" : "✅"}</button>
-              <button class="icon-btn del" data-tadel="${esc(a.id)}" title="Shu loginni o'chirish">🗑</button>
+              <button class="icon-btn" data-taedit="${esc(a.id)}" title="Login / parolni tahrirlaş">🔑</button>
+              <button class="icon-btn" data-tatog="${esc(a.id)}" data-act="${a.active ? "0" : "1"}" title="${a.active ? "Bloklaş" : "Faollaştiriş"}">${a.active ? "⛔" : "✅"}</button>
+              <button class="icon-btn del" data-tadel="${esc(a.id)}" title="Şu loginni öçiriş">🗑</button>
             </div>
           </div>`).join("") : '<span class="muted">—</span>';
         const last = r.accs.map((a) => a.last_login_at).filter(Boolean).sort().pop();
@@ -3016,7 +3600,7 @@
           <td>${loginCell}</td>
           <td>${statePill(st)}</td>
           <td style="white-space:nowrap">${last ? fmtDate(last) : '<span class="muted">—</span>'}</td>
-          <td><div class="actions">${r.deleted || r.accs.length ? "" : `<button class="btn btn--ghost btn--sm" data-tanew="${idx}">🔑 Login yaratish</button>`}</div></td>
+          <td><div class="actions">${r.deleted || r.accs.length ? "" : `<button class="btn btn--ghost btn--sm" data-tanew="${idx}">🔑 Login yaratiş</button>`}</div></td>
         </tr>`;
       }).join("") : `<tr><td colspan="7"><div class="empty"><b>Ustozlar topilmadi</b></div></td></tr>`;
     };
@@ -3030,7 +3614,7 @@
         title: `${t.name} — Kabinet login va paroli`,
         values: { login: defLogin, password: "", active: a ? a.active : true },
         fields: [
-          { type: "hint", label: a ? "Parolni o'zgartirish uchun yangi parol kiriting. O'zgartirmaslik uchun bo'sh qoldiring." : "Yangi ustoz kabineti uchun login va parol belgilang." },
+          { type: "hint", label: a ? "Parolni özgartiriş uçun yangi parol kiriting. Özgartirmaslik uçun böş qoldiring." : "Yangi ustoz kabineti uçun login va parol belgilang." },
           { group: [{ name: "login", label: "Login", required: true, placeholder: "masalan: azizbek" }, { name: "password", label: a ? "Yangi parol (ixtiyoriy)" : "Parol", required: !a, placeholder: "Kamida 4 ta belgi" }] },
           { name: "active", label: "Kabinet faol (bloklanmagan)", type: "check" },
         ],
@@ -3052,24 +3636,24 @@
 
     if ($("#seedAccs")) $("#seedAccs").onclick = async () => {
       const n = await q(sb.rpc("admin_seed_teacher_accounts"));
-      toast(n ? `${n} ta ustozga login yaratildi (boshlang'ich parol: ustoz123)` : "Yangi login yaratilmadi");
+      toast(n ? `${n} ta ustozga login yaratildi (boşlanğiç parol: ustoz123)` : "Yangi login yaratilmadi");
       viewTeacherAccounts();
     };
     $("#addSubjectBtn").onclick = () => formModal({
-      title: "Yangi fan (kurs) qo'shish",
+      title: "Yangi fan (kurs) qöşiş",
       fields: courseFields(true),
       values: { color: "#22c58b", soft: "#e3f7ee", sort: state.courses.length + 1, active: true },
-      onSave: async (v) => { await q(sb.from("courses").insert(v)); toast("Yangi fan qo'shildi"); viewTeacherAccounts(); },
+      onSave: async (v) => { await q(sb.from("courses").insert(v)); toast("Yangi fan qöşildi"); viewTeacherAccounts(); },
     });
     $("#addTeacherAcc").onclick = () => formModal({
-      title: "Yangi fan / ustoz va kabinet loginini yaratish",
+      title: "Yangi fan / ustoz va kabinet loginini yaratiş",
       values: { active_site: true, active_acc: true, cat: "it" },
       fields: [
-        { type: "hint", label: "Mavjud fanni tanlang yoki kelajakda yangi fan qo'shish uchun pastdagi yangi fan nomini kiriting." },
+        { type: "hint", label: "Mavjud fanni tanlang yoki kelajakda yangi fan qöşiş uçun pastdagi yangi fan nomini kiriting." },
         { group: [{ name: "course_id", label: "Mavjud fan (kurs)", type: "select", options: courseOpts("— yoki yangi fan kiriting —") }, { name: "new_course_title", label: "Yangi fan nomi (ixtiyoriy)", placeholder: "Masalan: Grafik dizayn" }] },
         { group: [{ name: "name", label: "Ustoz ism familiyasi", required: true }, { name: "role", label: "Mutaxassisligi", placeholder: "Masalan: Grafik dizayner" }] },
         { group: [{ name: "login", label: "Kabinet logini", required: true, placeholder: "masalan: jasur.dizayn" }, { name: "password", label: "Parol", required: true, placeholder: "Kamida 4 ta belgi" }] },
-        { group: [{ name: "active_site", label: "Saytda ustozlar ro'yxatida ko'rinsin", type: "check" }, { name: "active_acc", label: "Kabinet darhol faol bo'lsin", type: "check" }] },
+        { group: [{ name: "active_site", label: "Saytda ustozlar röyxatida körinsin", type: "check" }, { name: "active_acc", label: "Kabinet darhol faol bölsin", type: "check" }] },
       ],
       onSave: async (v) => {
         let cid = v.course_id || null;
@@ -3118,17 +3702,17 @@
       const tg = e.target.closest("[data-tatog]");
       if (tg) {
         const nextActive = tg.dataset.act === "1";
-        if (!nextActive && !(await confirmDlg("Ustozning kabinetga kirish huquqi darhol bloklanadi va barcha faol sessiyalari uziladi. Davom etasizmi?", "Ha, bloklash"))) return;
+        if (!nextActive && !(await confirmDlg("Ustozning kabinetga kiriş huquqi darhol bloklanadi va barça faol sessiyalari uziladi. Davom etasizmi?", "Ha, bloklaş"))) return;
         await q(sb.rpc("admin_set_teacher_active", { p_id: tg.dataset.tatog, p_active: nextActive }));
-        toast(nextActive ? "Kabinet faollashtirildi" : "Ustoz kabineti bloklandi");
+        toast(nextActive ? "Kabinet faollaştirildi" : "Ustoz kabineti bloklandi");
         viewTeacherAccounts();
         return;
       }
       const dl = e.target.closest("[data-tadel]");
       if (dl) {
-        if (!(await confirmDlg("Faqat shu kabinet logini va paroli o'chiriladi. Ustozning boshqa fanlari va loginlari saqlanib qoladi. Davom etasizmi?"))) return;
+        if (!(await confirmDlg("Faqat şu kabinet logini va paroli öçiriladi. Ustozning boşqa fanlari va loginlari saqlanib qoladi. Davom etasizmi?"))) return;
         await q(sb.rpc("admin_delete_teacher_account", { p_id: dl.dataset.tadel }));
-        toast("Kabinet logini o'chirildi");
+        toast("Kabinet logini öçirildi");
         viewTeacherAccounts();
       }
     };

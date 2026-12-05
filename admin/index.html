@@ -4,35 +4,35 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Admin panel — IT Park Marg'ilon</title>
+  <title>Admin panel — IT Park Marğilon</title>
   <link rel="icon" type="image/png" href="../images/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css?v=14" />
+  <link rel="stylesheet" href="admin.css?v=15" />
 </head>
 <body>
   <!-- LOGIN -->
   <section class="auth" id="auth" hidden>
     <form class="auth__card" id="loginForm" autocomplete="on">
       <div class="brand"><img class="brand__mark" src="../images/logo.png" alt="IT Park" width="40" height="40" /><span><b>IT Park</b><small>Admin panel</small></span></div>
-      <h1>Tizimga kirish</h1>
-      <p class="muted">Boshqaruv paneliga kirish uchun admin login va parolini kiriting.</p>
+      <h1>Tizimga kiriş</h1>
+      <p class="muted">Boşqaruv paneliga kiriş uçun admin login va parolini kiriting.</p>
       <label class="field"><span>Email (login)</span><input type="email" name="email" required autocomplete="username" /></label>
       <label class="field"><span>Parol</span><input type="password" name="password" required autocomplete="current-password" /></label>
       <div class="auth__err" id="loginErr" role="alert"></div>
-      <button class="btn btn--primary btn--block" type="submit">Kirish</button>
-      <a class="auth__back" href="../teacher/" style="color:var(--em-dark)">👩‍🏫 Ustoz kabinetiga kirish →</a>
-      <a class="auth__back" href="../">← Saytga qaytish</a>
+      <button class="btn btn--primary btn--block" type="submit">Kiriş</button>
+      <a class="auth__back" href="../teacher/" style="color:var(--em-dark)">👩‍🏫 Ustoz kabinetiga kiriş →</a>
+      <a class="auth__back" href="../">← Saytga qaytiş</a>
     </form>
   </section>
 
   <!-- SETUP NEEDED -->
   <section class="auth" id="setup" hidden>
     <div class="auth__card">
-      <h1>Sozlash kerak</h1>
-      <p class="muted">Admin panel ishlashi uchun <code>config.js</code> faylida Supabase manzili va kaliti ko'rsatilishi kerak. Batafsil: <code>supabase/SOZLASH.md</code>.</p>
-      <a class="btn btn--primary btn--block" href="../">Saytga qaytish</a>
+      <h1>Sozlaş kerak</h1>
+      <p class="muted">Admin panel işlaşi uçun <code>config.js</code> faylida Supabase manzili va kaliti körsatilişi kerak. Batafsil: <code>supabase/SOZLASH.md</code>.</p>
+      <a class="btn btn--primary btn--block" href="../">Saytga qaytiş</a>
     </div>
   </section>
 
@@ -43,27 +43,27 @@
       <nav class="side__nav" id="sideNav">
         <a href="#stat" data-view="stat"><i>📊</i>Statistika</a>
         <a href="#leads" data-view="leads"><i>📥</i>Arizalar <em class="count" id="leadsCount"></em></a>
-        <div class="side__label">O'quv jarayoni</div>
+        <div class="side__label">Öquv jarayoni</div>
         <a href="#courses" data-view="courses"><i>📚</i>Kurslar</a>
         <a href="#teachers" data-view="teachers"><i>👩‍🏫</i>Ustozlar</a>
         <a href="#teacher-accounts" data-view="teacher-accounts"><i>🔐</i>Ustozlar kabineti</a>
         <a href="#groups" data-view="groups"><i>👥</i>Guruhlar</a>
-        <a href="#students" data-view="students"><i>🧑‍🎓</i>O'quvchilar</a>
+        <a href="#students" data-view="students"><i>🧑‍🎓</i>Öquvçilar</a>
         <a href="#certs" data-view="certs"><i>🎓</i>Sertifikatlar <em class="count count--warn" id="certsCount"></em></a>
         <div class="side__label">Moliya</div>
-        <a href="#payments" data-view="payments"><i>💳</i>To'lovlar</a>
+        <a href="#payments" data-view="payments"><i>💳</i>Tölovlar</a>
         <a href="#receipts" data-view="receipts"><i>🧾</i>Kvitansiyalar</a>
         <a href="#debtors" data-view="debtors"><i>⚠️</i>Qarzdorlar <em class="count count--warn" id="debtorsCount"></em></a>
         <a href="#finance" data-view="finance"><i>💰</i>Moliyaviy hisobot</a>
-        <div class="side__label">Boshqa</div>
+        <div class="side__label">Boşqa</div>
         <a href="#news" data-view="news"><i>📰</i>Yangiliklar</a>
         <a href="#attendance" data-view="attendance"><i>🗂</i>Ustozlar davomati</a>
         <a href="#settings" data-view="settings"><i>⚙️</i>Sozlamalar</a>
       </nav>
       <div class="side__foot">
-        <a class="side__edit" href="../?edit" target="_blank" rel="noopener">✏️ Saytdagi matnlarni tahrirlash</a>
-        <a class="side__site" href="../" target="_blank" rel="noopener">↗ Saytni ochish</a>
-        <div class="side__user"><span id="userEmail"></span><button id="logout" class="link">Chiqish</button></div>
+        <a class="side__edit" href="../?edit" target="_blank" rel="noopener">✏️ Saytdagi matnlarni tahrirlaş</a>
+        <a class="side__site" href="../" target="_blank" rel="noopener">↗ Saytni oçiş</a>
+        <div class="side__user"><span id="userEmail"></span><button id="logout" class="link">Çiqiş</button></div>
       </div>
     </aside>
     <div class="main">
@@ -82,7 +82,7 @@
   <div class="modal" id="modal" aria-hidden="true">
     <div class="modal__backdrop" data-close></div>
     <div class="modal__box" role="dialog" aria-modal="true">
-      <button class="modal__x" data-close aria-label="Yopish">✕</button>
+      <button class="modal__x" data-close aria-label="Yopiş">✕</button>
       <div id="modalBody"></div>
     </div>
   </div>
@@ -90,8 +90,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="../config.js?v=5"></script>
-  <script src="../cert.js?v=7"></script>
-  <script src="../receipt.js?v=2"></script>
-  <script src="admin.js?v=15"></script>
+  <script src="../cert.js?v=8"></script>
+  <script src="../receipt.js?v=3"></script>
+  <script src="admin.js?v=16"></script>
 </body>
 </html>

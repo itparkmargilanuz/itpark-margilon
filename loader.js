@@ -20,7 +20,8 @@
       if (settings.texts && typeof settings.texts === "object") window.TEXTS = settings.texts;
       if (c.data && c.data.length) window.COURSES = c.data.map((x) => ({ ...x, desc: x.description, tags: x.tags || [] }));
       if (t.data) window.TEACHERS = t.data.map((x) => ({ ...x, course: x.course_id }));
-      window.ATTENDANCE = {}; // davomat endi faqat server orqali tekshiriladi
+      window.ATTENDANCE = {}; // davomat endi faqat server orqali tekşiriladi
+      window.PAYMENTS = {}; // tölovlar faqat server orqali tekşiriladi
       window.DATA_SOURCE = "supabase";
       try {
         const nw = await withTimeout(
@@ -53,7 +54,7 @@
 
   const editMode = new URLSearchParams(location.search).has("edit");
   const s = document.createElement("script");
-  s.src = "app.js?v=7";
-  if (editMode) s.onload = () => { const e = document.createElement("script"); e.src = "editor.js?v=4"; document.body.appendChild(e); };
+  s.src = "app.js?v=8";
+  if (editMode) s.onload = () => { const e = document.createElement("script"); e.src = "editor.js?v=5"; document.body.appendChild(e); };
   document.body.appendChild(s);
 })();

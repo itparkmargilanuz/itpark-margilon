@@ -45,17 +45,17 @@
   const adminUrl = new URL("admin/", location.href).href;
   const exitUrl = location.pathname + location.hash;
 
-  /* ---------- kirish va huquqni tekshirish ---------- */
-  const fail = (msg) => { bar.innerHTML = `<b>✏️ ${msg}</b><span class="hint"></span><a href="${adminUrl}">Admin panelga kirish</a><a href="${exitUrl}">Yopish</a>`; document.body.appendChild(bar); };
-  if (!cfg.supabaseUrl || !window.supabase) return fail("Tahrirlash uchun Supabase ulanmagan");
+  /* ---------- kiriş va huquqni tekşiriş ---------- */
+  const fail = (msg) => { bar.innerHTML = `<b>✏️ ${msg}</b><span class="hint"></span><a href="${adminUrl}">Admin panelga kiriş</a><a href="${exitUrl}">Yopiş</a>`; document.body.appendChild(bar); };
+  if (!cfg.supabaseUrl || !window.supabase) return fail("Tahrirlaş uçun Supabase ulanmagan");
   const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
   const { data: { session } } = await sb.auth.getSession();
-  if (!session) return fail("Tahrirlash uchun avval admin panelga kiring");
+  if (!session) return fail("Tahrirlaş uçun avval admin panelga kiring");
   const { data: isAdmin } = await sb.rpc("is_admin");
-  if (!isAdmin) return fail("Bu hisobda tahrirlash huquqi yo'q");
+  if (!isAdmin) return fail("Bu hisobda tahrirlaş huquqi yöq");
 
   const { data: row, error: rowErr } = await sb.from("settings").select("value").eq("key", "texts").maybeSingle();
-  if (rowErr) return fail("Matnlarni yuklab bo'lmadi: " + rowErr.message);
+  if (rowErr) return fail("Matnlarni yuklab bölmadi: " + rowErr.message);
   let saved = (row && row.value && typeof row.value === "object") ? { ...row.value } : {};
 
   /* ---------- tahrirlash rejimi ---------- */
@@ -91,7 +91,7 @@
     const t = e.target.closest("[data-t]");
     if (t) { e.preventDefault(); e.stopPropagation(); if (document.activeElement !== t) t.focus(); return; }
     const m = e.target.closest("[data-managed]");
-    if (m) { e.preventDefault(); e.stopPropagation(); toast(`Bu qism admin panelning "${m.dataset.managed}" bo'limidan o'zgartiriladi`); }
+    if (m) { e.preventDefault(); e.stopPropagation(); toast(`Bu qism admin panelning "${m.dataset.managed}" bölimidan özgartiriladi`); }
   }, true);
   document.addEventListener("keydown", (e) => {
     const t = e.target.closest && e.target.closest("[data-t]");
@@ -120,7 +120,7 @@
     const t = e.target.closest && e.target.closest("[data-t]"); if (!t) return;
     const k = t.dataset.t;
     let v = t.textContent.replace(/\s+/g, " ").trim();
-    if (!v) { v = current(k); toast("Matn bo'sh bo'lishi mumkin emas — avvalgisi qaytarildi", true); }
+    if (!v) { v = current(k); toast("Matn böş bölişi mumkin emas — avvalgisi qaytarildi", true); }
     same(k).forEach((x) => (x.textContent = v));
     if (v === baseOf(k)) delete changes[k]; else changes[k] = v;
     markChanged(k); refresh();
@@ -130,17 +130,17 @@
 
   /* ---------- panel ---------- */
   bar.innerHTML = `
-    <b>✏️ Tahrirlash rejimi</b>
-    <span class="hint">Matnni bosib yozing, Enter — tasdiqlash. Tugma yoki havolani ishlatish: Ctrl + bosish.</span>
-    <span class="cnt" id="edCnt">O'zgarish yo'q</span>
-    <button id="edReset" title="Tanlangan matnni dastlabki holiga qaytarish">↺ Asl holi</button>
-    <button id="edCancel">Bekor qilish</button>
-    <button class="save" id="edSave" disabled>Saqlash</button>
-    <a href="${exitUrl}" id="edExit">Chiqish</a>`;
+    <b>✏️ Tahrirlaş rejimi</b>
+    <span class="hint">Matnni bosib yozing, Enter — tasdiqlaş. Tugma yoki havolani işlatiş: Ctrl + bosiş.</span>
+    <span class="cnt" id="edCnt">Özgariş yöq</span>
+    <button id="edReset" title="Tanlangan matnni dastlabki holiga qaytariş">↺ Asl holi</button>
+    <button id="edCancel">Bekor qiliş</button>
+    <button class="save" id="edSave" disabled>Saqlaş</button>
+    <a href="${exitUrl}" id="edExit">Çiqiş</a>`;
   document.body.appendChild(bar);
   function refresh() {
     const n = Object.keys(changes).length;
-    const cnt = $("#edCnt"); cnt.textContent = n ? `${n} ta o'zgarish` : "O'zgarish yo'q"; cnt.classList.toggle("has", !!n);
+    const cnt = $("#edCnt"); cnt.textContent = n ? `${n} ta özgariş` : "Özgariş yöq"; cnt.classList.toggle("has", !!n);
     $("#edSave").disabled = !n;
     const k = focused && focused.dataset.t;
     $("#edReset").disabled = !k || DEF[k] == null || current(k) === DEF[k];
@@ -153,11 +153,11 @@
     if (d == null) return;
     same(k).forEach((x) => (x.textContent = d));
     if (d === baseOf(k)) delete changes[k]; else changes[k] = d;
-    markChanged(k); refresh(); toast("Dastlabki matn qaytarildi — saqlashni unutmang");
+    markChanged(k); refresh(); toast("Dastlabki matn qaytarildi — saqlaşni unutmang");
   });
   const clearChanges = () => Object.keys(changes).forEach((k) => delete changes[k]);
   $("#edCancel").addEventListener("click", () => {
-    if (Object.keys(changes).length && !confirm("Saqlanmagan o'zgarishlar bekor qilinsinmi?")) return;
+    if (Object.keys(changes).length && !confirm("Saqlanmagan özgarişlar bekor qilinsinmi?")) return;
     clearChanges(); location.reload();
   });
   $("#edSave").addEventListener("click", async () => {
@@ -165,16 +165,16 @@
     Object.keys(next).forEach((k) => { if (next[k] == null || next[k] === "" || next[k] === DEF[k]) delete next[k]; });
     const btn = $("#edSave"); btn.disabled = true; btn.textContent = "Saqlanmoqda...";
     const { error } = await sb.from("settings").upsert({ key: "texts", value: next, updated_at: new Date().toISOString() });
-    btn.textContent = "Saqlash";
+    btn.textContent = "Saqlaş";
     if (error) { refresh(); toast("Saqlanmadi: " + error.message, true); return; }
     saved = next; clearChanges();
     $$(".is-changed").forEach((x) => x.classList.remove("is-changed"));
-    refresh(); toast("✓ Saqlandi — o'zgarishlar saytda ko'rinadi");
+    refresh(); toast("✓ Saqlandi — özgarişlar saytda körinadi");
   });
   addEventListener("beforeunload", (e) => { if (Object.keys(changes).length) { e.preventDefault(); e.returnValue = ""; } });
   $("#edExit").addEventListener("click", (e) => {
-    if (Object.keys(changes).length && !confirm("Saqlanmagan o'zgarishlar bor. Baribir chiqasizmi?")) { e.preventDefault(); return; }
+    if (Object.keys(changes).length && !confirm("Saqlanmagan özgarişlar bor. Baribir çiqasizmi?")) { e.preventDefault(); return; }
     clearChanges();
   });
-  toast("Tahrirlash rejimi yoqildi");
+  toast("Tahrirlaş rejimi yoqildi");
 })();
