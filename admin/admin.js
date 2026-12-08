@@ -246,10 +246,10 @@
         const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
         const path = `${pick.dataset.folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
         busy(true); prev.innerHTML = "Yuklanmoqda...";
-        const { error } = await sb.storage.from("media").upload(path, file, { cacheControl: "31536000", upsert: false, contentType: file.type });
+        const { error } = await sb.storage.from("images").upload(path, file, { cacheControl: "31536000", upsert: false, contentType: file.type });
         busy(false);
         if (error) { toast(errText(error), true); setPrev(input.value); return; }
-        const url = sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+        const url = sb.storage.from("images").getPublicUrl(path).data.publicUrl;
         input.value = url; setPrev(url); toast("Rasm yuklandi");
       });
     });
@@ -280,10 +280,10 @@
         const safeExt = ext || "mp4";
         const path = `${pick.dataset.folder}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${safeExt}`;
         busy(true); prev.innerHTML = "Video yuklanmoqda...";
-        const { error } = await sb.storage.from("media").upload(path, file, { cacheControl: "31536000", upsert: false, contentType: file.type || "video/mp4" });
+        const { error } = await sb.storage.from("images").upload(path, file, { cacheControl: "31536000", upsert: false, contentType: file.type || "video/mp4" });
         busy(false);
         if (error) { toast(errText(error), true); setPrev(input.value); return; }
-        const url = sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+        const url = sb.storage.from("images").getPublicUrl(path).data.publicUrl;
         input.value = url; setPrev(url); toast("Video yuklandi");
       });
     });
